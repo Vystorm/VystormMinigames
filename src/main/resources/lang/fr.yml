@@ -1,0 +1,731 @@
+feature-off: "<red>Cette fonction est désactivée sur ce serveur."
+not-available-yet: "pas encore disponible dans cette version"
+switches:
+  parkour: "Parcours de saut avec points de contrôle et temps"
+  leaderboards: "Meilleurs temps par parcours, classements et placeholders"
+  menu-tile: "Tuile des mini-jeux dans le menu principal"
+  finish-commands: "Commandes console lancées par un parcours à l'arrivée d'un joueur"
+  hide-players: "Les parcours peuvent cacher les autres joueurs aux coureurs"
+  elytra: "Parcours en élytres avec anneaux, anneaux d'accélération et point de lancement"
+  spleef: "Arènes de spleef avec file d'attente, manches, sol restauré et victoires"
+  minecart: "Parcours en wagonnet (pas encore disponible dans cette version)"
+  spleef-spectators: "Les joueurs éliminés regardent la fin de la manche en spectateurs"
+  join-signs: "Panneaux qui affichent la file d'une arène et la rejoignent d'un clic"
+switch-names:
+  parkour: "Parcours de saut"
+  leaderboards: "Classements"
+  menu-tile: "Tuile du menu principal"
+  finish-commands: "Commandes d'arrivée"
+  hide-players: "Cacher les autres joueurs"
+  elytra: "Parcours en élytres"
+  spleef: "Spleef"
+  minecart: "Parcours en wagonnet"
+  spleef-spectators: "Spectateurs du spleef"
+  join-signs: "Panneaux d'inscription"
+unknown-course: "<red>Il n'y a pas de parcours « {course} »."
+save-failed: "<red>L'enregistrement a échoué ; voir le journal du serveur."
+console-menu: "<gray>Le menu est pour les joueurs. Essayez /games top PARCOURS."
+leave:
+  none: "<gray>Vous n'êtes pas dans une course."
+top:
+  header: "<gold>Meilleurs temps sur {course} :"
+  empty: "<gray>Pas encore de temps."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>Un identifiant de parcours a 1 à 32 caractères : a-z, 0-9, _ et -."
+  mode-unavailable: "<red>Ce mode de jeu n'est pas encore disponible dans cette version."
+  exists: "<red>Le parcours {course} existe déjà."
+  done: "<green>Parcours {course} créé comme brouillon. Marquez la zone avec la baguette (/games wand, puis /games region) et ajoutez des portes (/games gate add start)."
+edit:
+  done: "<green>Vous modifiez {course}. Les commandes de portes, de zone et de sol s'appliquent à lui."
+  none: "<red>Choisissez d'abord un parcours : /games edit PARCOURS"
+wand:
+  name: "Baguette de parcours"
+  given: "<green>Clic gauche : premier coin. Clic droit : second coin. Puis /games region."
+  corner: "<gray>Coin {n} : {pos}"
+gate:
+  added: "<green>{kind} ajouté comme porte {n}."
+  no-such: "<red>Il n'y a pas de porte {n}."
+  removed: "<yellow>Porte {n} supprimée."
+  too-close: "<red>Trop près de la porte {n} ({distance} m). Placez-vous à au moins {min} m."
+  start-exists: "<red>Le parcours a déjà un départ."
+  need-start: "<red>Ajoutez d'abord le départ : /games gate add start"
+  finish-exists: "<red>L'arrivée est la dernière porte. Supprimez-la d'abord pour en ajouter d'autres."
+region:
+  need-corners: "<red>Marquez d'abord les deux coins avec la baguette (/games wand)."
+  done: "<green>Zone de {course} : {min} à {max}."
+floor:
+  done: "<green>Les joueurs sous Y {y} reviennent à leur dernier point de contrôle."
+state:
+  cannot-open: "<red>{course} a besoin d'une zone, d'un départ et d'une arrivée avant d'ouvrir."
+  no-glider: "<red>{course} ne donne aux joueurs rien pour planer. Active la règle « Élytres du parcours » dans /games edit ou mets des élytres dans le kit, puis ouvre-le."
+  open: "<green>{course} est ouvert."
+  closed: "<yellow>{course} est fermé."
+delete:
+  done: "<yellow>{course} a été supprimé. Le fichier est gardé dans courses/deleted."
+kind:
+  start: "Départ"
+  checkpoint: "Point de contrôle"
+  finish: "Arrivée"
+state-name:
+  draft: "brouillon"
+  open: "ouvert"
+  closed: "fermé"
+rule:
+  pearls: "<red>Les perles de l'Ender et les fruits de chorus sont interdits sur ce parcours."
+  command: "<red>Cette commande est interdite pendant une course. /games leave termine la course."
+elytra:
+  item-refused: "<red>Ce parcours n'autorise pas cet objet pendant la course."
+boost:
+  none: "Aucun"
+  facing: "Dans l'axe de l'anneau"
+  look: "Dans la direction du regard"
+  restore: "Rétablir la vitesse minimale"
+ring:
+  boost-set: "<green>Anneau {n} : accélération {kind}, {strength} blocs par tick."
+  not-elytra: "<red>Cela ne marche que sur les parcours en élytres."
+  not-a-ring: "<red>La porte {n} n'est pas un anneau."
+launch:
+  done: "<green>Point de lancement de {course} : {pos}, dans la direction de ton regard. Les joueurs commencent ici en vol plané."
+  past-start: "<red>Place-toi au moins {min} m avant l'anneau de départ (du côté d'où viennent les joueurs)."
+  no-start: "<red>Ajoute d'abord l'anneau de départ : /games gate add start"
+exit:
+  done: "<green>Point de sortie de {course} : {pos}. Les joueurs se retrouvent ici après une course quand ils seraient sinon remis juste devant le départ."
+  cleared: "<green>{course} n'a plus de point de sortie propre ; après une course, les joueurs se retrouvent au point de départ."
+  at-start: "<red>Place-toi à au moins {min} m de la porte de départ ; un point de sortie à cet endroit relancerait aussitôt une course."
+  other-world: "<red>Place-toi dans le monde de {course}."
+check:
+  started: "<gray>Vérification de {course} avec le modèle de vol (sans fusées)..."
+  busy: "<yellow>Une vérification est déjà en cours. Réessaie dans un instant."
+  ok: "<green>{course} : le modèle atteint chaque anneau. Vole toi-même pour être sûr."
+  failed: "<red>La vérification de {course} a échoué ; voir le journal du serveur."
+  header: "<yellow>{course} : {n} avertissements du modèle de vol (un modèle, pas un joueur) :"
+  unreachable: "<red>· L'anneau {n} ne peut pas être atteint depuis le précédent sans fusée."
+  edge: "<yellow>· L'anneau {n} n'est atteint qu'au bord ({value} blocs du centre)."
+  slow: "<yellow>· Après l'anneau {n} les joueurs sont lents : {value} m/s (moins de 15)."
+  climbs-forever: "<yellow>· Jusqu'à l'anneau {n} : des anneaux de rétablissement montent à la suite ; une telle chaîne élève sans voler."
+protect:
+  denied: "<red>C'est un parcours de mini-jeu. Seuls les admins qui le modifient peuvent changer des blocs ici."
+kit-save: "Enregistrer le kit"
+kit-discard: "Abandonner les modifications"
+kit-conflict: "Le kit a changé. Rouvrez l’éditeur."
+waiting-place: "{arena} · File nº {n} · {left} en jeu"
+counted: "Classé"
+practice: "Entraînement"
+off-floor-warning: "Retournez sur le sol · {s}s"
+boundary-warning: "Revenez sur {course} · {s}s"
+limit-warning: "{time} · Limite {limit} · Reste {s}s"
+rearm-hint: "Marchez une seconde à plus de deux blocs du départ."
+interaction-hint: "Les règles du parcours bloquent cette interaction."
+checkpoint-missed: "Revenez au point de contrôle {n}."
+kit-too-large: "Le kit dépasse la capacité de l’inventaire."
+floor-progress: "Lecture du sol de {arena} · {n}%"
+preset-invalid: "Choisissez un parcours du même mode comme modèle."
+rematch-on: "Vous rejoindrez la prochaine manche."
+rematch-off: "Revanche annulée."
+course-staged: "Modifications en attente pour {course}. Coureurs actifs : {n}. /games publish {course}"
+publish-pending: "Aucune modification prête pour {course}. Coureurs : {n}."
+course-published: "{course} publié."
+gate-location: "Porte {n} · {pos}"
+hud-quiet: "Affichage discret"
+hud-normal: "Affichage normal"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Chute"
+reset-ground: "Sol"
+reset-water: "Eau"
+reset-trap: "Piège"
+reset-wall: "Mur"
+reset-manual: "Reprise"
+floor-stale: "Le sol de {arena} a changé. Vérifiez-le puis utilisez /games spleef floor."
+region-preview: "Coins {a} / {b} · {size} blocs"
+vote-hint: "Votez avec /games start."
+invalid-materials: "Matériaux de sol invalides : {names}"
+import-unavailable: "L’import nécessite une arène vide et une archive lisible."
+unsafe-gates: "Portes ou départs dangereux : {positions}"
+run-restarted: "Nouvel essai sur {course}."
+stats-threshold: "Le seuil dépasse la capacité de l’arène. Toutes les manches seront des entraînements."
+recovery-pending: "Restauration en attente. Un administrateur peut réessayer avec /games reload."
+practice-finish: "Entraînement · {course} · {time}"
+wand-full: "Libérez une case pour la baguette."
+start:
+  world-unavailable: "Le monde du parcours est temporairement indisponible."
+  started: "<green>Course sur {course} lancée. Partez !"
+  armed: "<yellow>{course} : passez le départ pour lancer le chrono."
+  in-run: "<red>Vous êtes déjà dans une course. /games leave la termine."
+  course-closed: "<red>{course} est fermé."
+  draft-not-admin: "<red>{course} est encore en construction."
+  vetoed: "<red>La course n'a pas pu démarrer ici."
+  no-start-gate: "<red>{course} a d'abord besoin d'un départ et d'une arrivée."
+  save-failed: "<red>Vos affaires n'ont pas pu être enregistrées, la course ne démarre donc pas. Rien n'a été changé."
+  in-vehicle: "<red>Descendez d'abord du véhicule, puis lancez la course."
+  dead: "<red>Réapparaissez d'abord, puis lancez la course."
+  no-glider: "<red>{course} ne te donne rien pour planer, la course ne peut donc pas commencer. Un admin doit activer « Élytres du parcours » ou mettre des élytres dans le kit."
+  in-arena: "<red>Tu attends ou joues dans une arène de spleef. D'abord /games leave."
+run:
+  started: "<green>Partez ! Le chrono tourne."
+  checkpoint: "<aqua>Point de contrôle {n} <gray>{time}"
+  finish: "<gold>{course} terminé en {time} <gray>({resets} retours) <gold>Rang {rank}"
+  finish-unranked: "<gold>{course} terminé en {time} <gray>({resets} retours)"
+  new-best: "<green>Nouveau record personnel !"
+  aborted: "<yellow>Course terminée : {reason}. Vos affaires sont rendues."
+  timer: "<white>{time} <gray>· {course} · retours {resets}"
+  split-ahead: "<white>{time} <gray>· point de contrôle {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· point de contrôle {n} <red>{split}"
+  armed-bar: "<yellow>{course} : passez le départ"
+  ring-missed: "<red>Anneau {n} manqué : les anneaux suivants ne comptent pas tant que tu ne l'as pas passé. Reviens ou /games reset."
+reason:
+  course-closed: "{course} a fermé"
+  left: "vous l'avez quittée"
+  quit: "vous vous êtes déconnecté"
+  region: "vous avez quitté le parcours"
+  time-limit: "le temps est écoulé"
+  foreign-teleport: "vous avez été téléporté ailleurs"
+  world-change: "vous avez changé de monde"
+  gamemode: "votre mode de jeu a changé"
+  disable: "les mini-jeux se sont arrêtés"
+  rules-changed: "les règles du parcours ont changé"
+  death: "vous êtes mort"
+  course-removed: "le parcours a été retiré ou son fichier contient une erreur"
+reload:
+  done: "<green>Fichiers des parcours et classements relus : {courses} parcours. Courses terminées : {aborted}."
+  changed: "<yellow>Portes ou règles de temps modifiées (nouveau classement) : {list}"
+  broken: "<red>{n} fichiers de parcours contiennent des erreurs et n'ont pas été chargés. La console les nomme."
+menu:
+  title: "Mini-jeux"
+  desc: "Parcours de saut, temps et classements"
+  courses: "Parcours"
+  empty: "Pas encore de parcours ouvert."
+  best: "Votre record : {time}"
+  no-best: "Pas encore de temps"
+  players: "{n} joueurs"
+  play: "Cliquez pour jouer"
+  gone: "Ce parcours n'est plus ouvert."
+  chat-header: "<gold>Parcours ouverts (/games play PARCOURS) :"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} joueurs"
+course:
+  menu-title: "Parcours"
+  unknown: "Ce parcours n'existe plus."
+  title: "Parcours {course}"
+  subtitle: "{state} · {gates} portes · version {version}"
+  rules: "Règles"
+  gates: "Portes"
+  no-gates: "Pas encore de porte. Placez-vous là où va une porte : /games gate add start"
+  gate-line: "{n}. {kind}"
+  gate-tp: "Téléporter"
+  gate-move: "Déplacer ici"
+  gate-delete: "Supprimer"
+  actions: "Actions"
+  test: "Course d'essai"
+  open: "Ouvrir"
+  close: "Fermer"
+  cannot-open: "Le parcours a d'abord besoin d'une zone, d'un départ et d'une arrivée."
+  no-glider: "Les joueurs n'auraient rien pour planer : active d'abord « Élytres du parcours » ou mets des élytres dans le kit."
+  reset-board: "Réinitialiser le classement"
+  reset-confirm-title: "Réinitialiser le classement ?"
+  reset-confirm: "Tous les temps de {course} seront supprimés."
+  reset-done: "Le classement de {course} a été réinitialisé."
+  kit-count: "Objets dans le kit : {n}"
+  effects-count: "Effets définis : {n}"
+  kit-title: "Kit de {course}"
+  kit-saved: "<green>Kit enregistré : {n} objets."
+  layout-changed: "<yellow>Ce changement touche les temps : un nouveau classement commence (version {version}). L'ancien est gardé."
+  elytra: "Élytres"
+  boost: "Accélération"
+  strength: "Force (blocs par tick)"
+  check: "Vérifier le parcours"
+  check-desc: "Fait voler le parcours par un modèle et signale les anneaux difficiles ou impossibles à atteindre"
+  chest:
+    "on": "OUI"
+    "off": "NON"
+    hint-toggle: "Clic : basculer"
+    hint-choice: "Clic gauche : suivant · clic droit : précédent"
+    hint-number: "Clic gauche : +{step} · clic droit : −{step} · avec Maj : dix pas"
+    hint-text: "À changer dans le menu à l'écran (avec le pack de ressources) ou dans le fichier du parcours"
+    hint-kit: "Clic : modifier le kit"
+    hint-effects: "Clic : reprendre tes effets actuels"
+    hint-gate: "Clic gauche : téléporter · clic droit : déplacer ici · Maj + clic droit : supprimer"
+    hint-boost: "Clic gauche/droit : type · Maj + clic gauche/droit : force ±0,05"
+    hint-twice: "Cliquer deux fois pour confirmer"
+    confirm: "Cliquer encore une fois pour confirmer"
+    confirm-delete: "Encore Maj + clic droit pour supprimer"
+    previous: "Page précédente"
+    next: "Page suivante"
+    page: "Page {page} sur {pages}"
+  spleef: "Spleef"
+  arena: "Arène"
+rules:
+  elytra:
+    name: "Élytres autorisées"
+    desc: "Les joueurs peuvent planer avec des élytres"
+  fireworks:
+    name: "Boost de fusées autorisé"
+    desc: "Les joueurs peuvent accélérer avec des fusées"
+  effects:
+    name: "Effets"
+    desc: "Retirés et bloqués pendant la course, ou un ensemble fixe du parcours"
+    values:
+      cleared: "Retirés"
+      fixed: "Ensemble fixe"
+  pearls:
+    name: "Perles de l'Ender autorisées"
+    desc: "Les perles de l'Ender et les fruits de chorus peuvent téléporter"
+  riptide:
+    name: "Impulsion autorisée"
+    desc: "Les tridents à Impulsion du kit gardent leur enchantement"
+  damage:
+    name: "Dégâts"
+    desc: "Dégâts pendant la course ; des dégâts mortels renvoient au point de contrôle"
+    values:
+      "off": "<red>NON"
+      fall_only: "Chute seulement"
+      "on": "<green>OUI"
+  pvp:
+    name: "PvP"
+    desc: "Les joueurs du parcours peuvent se frapper"
+  pushing:
+    name: "Bousculade"
+    desc: "Désactivé : les coureurs ne sont pas poussés et ne poussent personne (tableau de score principal et aucune autre équipe requis)"
+    not-active: "Pas actif pour ce joueur : un autre plugin gère les équipes du tableau de score."
+  interact-redstone:
+    name: "Boutons et leviers"
+    desc: "Les joueurs peuvent utiliser boutons et leviers ; les plaques de pression marchent toujours"
+  hide-players:
+    name: "Cacher les autres joueurs"
+    desc: "Les coureurs ne voient pas les autres joueurs"
+  any-order:
+    name: "Points de contrôle dans n'importe quel ordre"
+    desc: "Les points de contrôle comptent dans tout ordre ; l'arrivée les exige tous"
+  reset-penalty-millis:
+    name: "Pénalité par retour (ms)"
+    desc: "Millisecondes ajoutées au temps pour chaque retour"
+  time-limit-seconds:
+    name: "Limite de temps (s)"
+    desc: "La course se termine quand le temps est écoulé ; 0 = sans limite"
+  start-by-walking:
+    name: "Départ en passant"
+    desc: "Passer le départ lance une course ; désactivé = seulement par menu ou commande"
+  restart-on-start:
+    name: "Recommencer au départ"
+    desc: "Repasser le départ pendant une course la recommence"
+  allowed-commands:
+    name: "Commandes autorisées"
+    desc: "Commandes permises pendant une course, séparées par ;"
+  finish-mode:
+    name: "Commandes d'arrivée lancées"
+    desc: "À la première arrivée, à chaque nouveau record ou à chaque arrivée"
+    values:
+      first: "Première arrivée"
+      best: "Record personnel"
+      every: "Chaque arrivée"
+  finish-cooldown-seconds:
+    name: "Délai des commandes d'arrivée (s)"
+    desc: "Secondes entre deux lancements des commandes d'arrivée (chaque arrivée)"
+  finish-commands:
+    name: "Commandes d'arrivée"
+    desc: "Commandes console à l'arrivée, {player} est le joueur ; séparées par ;"
+  kit:
+    name: "Kit"
+    desc: "Objets reçus pour la course ; cliquez pour modifier"
+  fixed-effects:
+    name: "Effets fixes"
+    desc: "Cliquez pour prendre vos effets actuels comme ensemble fixe du parcours"
+elytra-rules:
+  boost-cap:
+    name: "Vitesse maximale (blocs par tick)"
+    desc: "Aucune accélération ne rend les joueurs plus rapides ; 1 = 20 m/s, par défaut 3.0"
+  start-speed:
+    name: "Vitesse de départ (blocs par tick)"
+    desc: "Vitesse au point de lancement et après une remise à zéro ; par défaut 1.5 (30 m/s)"
+  course-elytra:
+    name: "Élytres du parcours"
+    desc: "Les joueurs reçoivent des élytres incassables pour la course (retirées à la fin)"
+  fireworks:
+    name: "Fusées d'artifice"
+    desc: "Accélération par fusées : interdite, permise, ou seulement les fusées du parcours"
+    values:
+      forbidden: "Interdites"
+      allowed: "Permises"
+      course: "Fusées du parcours seulement"
+  rockets:
+    name: "Fusées du parcours"
+    desc: "Combien de fusées du parcours les joueurs reçoivent au départ"
+  rocket-power:
+    name: "Durée de vol des fusées"
+    desc: "Durée de vol des fusées du parcours, 1 à 3"
+  ground:
+    name: "Toucher le sol"
+    desc: "Retour au dernier anneau, ou permis (redécoller en sautant)"
+    values:
+      reset: "Remise à zéro"
+      allowed: "Permis"
+  water:
+    name: "Eau et lave"
+    desc: "Toucher l'eau ou la lave : retour au dernier anneau, ou permis"
+    values:
+      reset: "Remise à zéro"
+      allowed: "Permis"
+  traps:
+    name: "Toiles et neige poudreuse"
+    desc: "Toiles, neige poudreuse et buissons à baies : pièges, ou remise à zéro"
+    values:
+      trap: "Pièges"
+      reset: "Remise à zéro"
+  wall-penalty-millis:
+    name: "Pénalité contre un mur (ms)"
+    desc: "Un choc contre un mur ne blesse pas et ramène au dernier anneau ; ce temps s'ajoute"
+  movement-items:
+    name: "Charges de vent, masses, lances"
+    desc: "Objets qui poussent leur utilisateur : charges de vent, masses, fentes de lance"
+  foreign-pushes:
+    name: "Poussées des autres"
+    desc: "Recul causé par les autres et poussées des autres plugins (les accélérations du parcours marchent toujours)"
+commands:
+  games:
+    description: "Mini-jeux : parcours de saut et leurs meilleurs temps (/games, /minigames, /vminigames)"
+    aliases: [minijeux]
+    sub:
+      play:
+        name: jouer
+        aliases: []
+        description: "Lancer une course sur un parcours"
+        args:
+          course: PARCOURS
+      leave:
+        name: quitter
+        aliases: []
+        description: "Terminer votre course ; vos affaires reviennent"
+      reset:
+        name: retour
+        aliases: []
+        description: "Retour au dernier point de contrôle"
+      top:
+        name: top
+        aliases: [classement]
+        description: "Meilleurs temps d'un parcours"
+        args:
+          course: PARCOURS
+      create:
+        name: creer
+        aliases: []
+        description: "Créer un parcours (admin)"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: modifier
+        aliases: []
+        description: "Modifier un parcours : menu, portes, zone (admin)"
+        args:
+          course: PARCOURS
+      wand:
+        name: baguette
+        aliases: []
+        description: "Recevoir la baguette pour marquer les coins (admin)"
+      gate:
+        name: porte
+        aliases: []
+        description: "Ajouter ou retirer des portes du parcours modifié (admin)"
+        sub:
+          add:
+            name: ajouter
+            aliases: []
+            description: "Ajouter une porte là où vous êtes, face à votre regard"
+            args:
+              kind: TYPE
+              shape: FORME
+              a: TAILLE
+              b: HAUTEUR
+          remove:
+            name: retirer
+            aliases: []
+            description: "Retirer une porte par son numéro"
+            args:
+              n: NUMERO
+      region:
+        name: zone
+        aliases: []
+        description: "Définir la zone avec les deux coins de la baguette (admin)"
+      floor:
+        name: sol
+        aliases: []
+        description: "Hauteur sous laquelle les joueurs sont renvoyés (admin)"
+        args:
+          y: Y
+      open:
+        name: ouvrir
+        aliases: []
+        description: "Ouvrir un parcours aux joueurs (admin)"
+        args:
+          course: PARCOURS
+      close:
+        name: fermer
+        aliases: []
+        description: "Fermer un parcours (admin)"
+        args:
+          course: PARCOURS
+      delete:
+        name: supprimer
+        aliases: []
+        description: "Supprimer un parcours (admin)"
+        args:
+          course: PARCOURS
+          confirmation: "confirmer"
+      reload:
+        name: recharger
+        aliases: []
+        description: "Relire les fichiers des parcours et les classements (admin)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Réglages d'un anneau du parcours en élytres que tu modifies (admin)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Régler l'accélération d'un anneau : type et force en blocs par tick"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Définir où les joueurs se retrouvent après une course sur le parcours que tu modifies (admin ; clear = point de départ)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Placer le point de lancement et la direction du parcours en élytres là où tu es (admin)"
+      test:
+        name: essai
+        aliases: []
+        description: "Course d'essai, aussi sur un brouillon (admin)"
+        args:
+          course: PARCOURS
+      join:
+        name: "join"
+        aliases: []
+        description: "Rejoindre la file d'une arène de spleef"
+        args:
+          arena: "ARENE"
+      start:
+        name: "start"
+        aliases: []
+        description: "Voter pour lancer la manche de l'arène que tu attends"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Configurer l'arène de spleef que tu modifies (admin)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Chercher le sol dans la région et l'enregistrer"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Points d'apparition de l'arène"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Ajouter un point d'apparition là où tu es"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Supprimer un point d'apparition par son numéro"
+                args:
+                  n: "NUMERO"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Supprimer tous les points d'apparition"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Faire du panneau regardé un panneau d'inscription (encore : plus)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Arrêter la manche d'une arène ; chacun récupère ses affaires"
+            args:
+              arena: "ARENE"
+    values:
+      confirm: "confirmer"
+      parkour: parkour
+      elytra: elytres
+      spleef: spleef
+      minecart: wagonnet
+      start: depart
+      checkpoint: controle
+      finish: arrivee
+      plate: plaque
+      wall: mur
+      ring: anneau
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>Tu attends {arena} : {n} dans la file, une manche commence à partir de {min}. /games start vote pour commencer plus tôt, /games leave quitte la file."
+  unqueued: "<gray>Tu as quitté la file de {arena}."
+  left: "<gray>Tu as quitté la manche de {arena} ; tes affaires sont revenues."
+  countdown-started: "<yellow>La manche de {arena} commence dans {s} secondes."
+  countdown-bar: "<yellow>{arena} : la manche commence dans {s} s"
+  countdown-cancelled: "<gray>Le compte à rebours de {arena} s'est arrêté : trop peu de joueurs attendent."
+  round-started: "<green>C'est parti ! {n} joueurs dans {arena}. Casse le sol sous les autres ; le dernier debout gagne."
+  test-started: "<green>Manche de test dans {arena} : casse des blocs, tomber la termine. Rien ne compte."
+  you-out: "<red>Tu es éliminé ({reason})."
+  out: "<gray>{name} est éliminé. Il en reste {left}."
+  why:
+    fall: "tu es tombé"
+    region: "tu as quitté l'arène"
+    off-floor: "tu es resté trop longtemps hors du sol"
+    death: "tu es mort"
+    left: "tu es parti"
+    quit: "a quitté le serveur"
+  winner: "<gold>{name} gagne dans {arena} !"
+  draw: "<gold>Égalité dans {arena} : {name}."
+  void: "<gray>La manche de {arena} s'est terminée sans gagnant."
+  test-ended: "<gray>La manche de test de {arena} est terminée."
+  bar: "<white>Il en reste {left} <gray>· <yellow>le sol disparaît dans {s} s"
+  bar-decay: "<white>Il en reste {left} <gray>· <red>le sol disparaît !"
+  join:
+    queued: "<green>Tu attends {arena}."
+    already-queued: "<gray>Tu attends déjà {arena} ou y joues."
+    in-other-arena: "<red>Tu attends ou joues dans une autre arène. D'abord /games leave."
+    in-run: "<red>Tu es dans une course. /games leave la termine d'abord."
+    feature-off: "<red>Cette fonction est désactivée sur ce serveur."
+    not-an-arena: "<red>{arena} n'est pas une arène de spleef."
+    closed: "<red>{arena} est fermée."
+    draft-not-admin: "<red>{arena} n'est pas encore ouverte."
+    no-floor: "<red>{arena} n'a pas encore de sol enregistré."
+    full: "<red>La file de {arena} est pleine."
+    dead: "<red>Pas tant que tu es mort."
+    in-vehicle: "<red>Descends d'abord du véhicule."
+    busy: "<red>Une manche est en cours ou des joueurs attendent dans {arena} ; une manche de test demande une arène vide."
+  vote:
+    voted: "<green>Ton vote compte. Il en faut encore {n} pour commencer maintenant."
+    starting: "<green>La manche commence."
+    not-queued: "<red>Tu n'attends aucune arène. /games join ARENE"
+    not-waiting: "<gray>Une manche est déjà en cours ; tu attends la suivante."
+  not-an-arena: "<red>{course} n'est pas une arène de spleef."
+  cannot-open: "<red>{arena} a d'abord besoin d'une région (coins avec la baguette, /games region)."
+  no-floor: "<red>{arena} n'a pas de sol enregistré : construis-le, puis /games spleef floor."
+  stopped: "<gray>La manche de {arena} a été arrêtée ; chacun a récupéré ses affaires."
+  floor:
+    busy: "<red>Une manche est en cours dans {arena} ; enregistre le sol entre les manches."
+    no-region: "<red>{arena} a d'abord besoin d'une région (coins avec la baguette, /games region)."
+    none: "<red>Aucun bloc de sol ({materials}) dans la région de {arena}."
+    region-too-big: "<red>La région est trop grande pour être parcourue (plus de {n} blocs) ; réduis-la."
+    too-big: "<red>Le sol est trop grand (plus de {n} blocs dans ses couches)."
+    palette: "<red>Les couches du sol contiennent plus de {n} blocs différents ; utilise moins de sortes."
+    saved: "<green>Sol de {arena} enregistré : {n} blocs de sol en {layers} couches. Sous Y {y}, on est éliminé (/games floor le change)."
+  top:
+    header: "<gold>Le plus de victoires dans {arena} :"
+    empty: "<gray>Pas encore de victoire."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} victoires <gray>({rounds} manches)"
+  spawn:
+    added: "<green>Point d'apparition {n} en {pos}."
+    removed: "<gray>Point d'apparition {n} supprimé."
+    cleared: "<gray>Points d'apparition de {arena} supprimés ; les joueurs sont répartis sur le sol."
+    no-such: "<red>Il n'y a pas de point d'apparition {n}."
+    outside: "<red>Place-toi dans la région de {arena}."
+  sign:
+    title: "[Spleef]"
+    queue: "{n}/{min} en file"
+    running: "{n} en jeu"
+    join: "Clic : rejoindre"
+    closed: "Fermée"
+    look: "<red>Regarde un panneau (jusqu'à 6 blocs)."
+    added: "<green>Le panneau en {pos} rejoint {arena}."
+    removed: "<gray>Le panneau en {pos} ne rejoint plus {arena}."
+  menu:
+    floor: "Sol : {n} blocs en {layers} couches, éliminé sous Y {y}"
+    no-floor: "Pas encore de sol enregistré"
+    save-floor: "Enregistrer le sol"
+    save-floor-desc: "Cherche les blocs de sol dans la région et enregistre le sol tel qu'il est"
+    round: "Maintenant : {state} · {queue} en file · {alive} en jeu"
+    no-spawns: "Aucun point d'apparition : les joueurs sont répartis sur la couche du haut"
+    spawn-line: "Apparition {n} : {pos}"
+    spawn-add: "Ajouter une apparition ici"
+    spawn-add-desc: "Là où tu te tiens, dans ta direction de regard"
+    hint-spawn: "Clic gauche : téléporter · deux fois maj + clic droit : supprimer"
+    test: "Manche de test"
+    test-desc: "Jouer l'arène seul ; rien ne compte"
+    stop: "Arrêter la manche"
+    reset-stats: "Réinitialiser les statistiques"
+    reset-stats-confirm: "Supprimer toutes les victoires et manches de {arena} ?"
+    reset-stats-done: "Statistiques de {arena} réinitialisées."
+    wins: "Tes victoires : {n}"
+    queue: "{n}/{min} en file"
+    running: "Manche : {n} restants, {queue} en file"
+    join: "Clic : rejoindre la file"
+    title: "Arène {arena}"
+    subtitle: "{state} · {spawns} points d'apparition"
+  state:
+    waiting: "en attente"
+    countdown: "compte à rebours"
+    running: "manche en cours"
+    ended: "manche terminée"
+    restoring: "restauration du sol"
+  created: "<green>Arène {course} créée en brouillon. Construis le sol, marque la région autour avec la baguette (/games wand, puis /games region) et enregistre le sol (/games spleef floor)."
+  lose-height: "<green>Les joueurs sous Y {y} sont éliminés."
+spleef-rules:
+  min-players:
+    name: "Joueurs pour commencer"
+    desc: "Joueurs dans la file qui lancent le compte à rebours"
+  max-players:
+    name: "Joueurs par manche"
+    desc: "Les autres attendent la manche suivante"
+  countdown-seconds:
+    name: "Compte à rebours"
+    desc: "Secondes avant le début d'une manche"
+  decay-seconds:
+    name: "Le sol disparaît après"
+    desc: "Secondes après le début avant que le sol disparaisse depuis le bord, couche par couche (0 = tout de suite)"
+  ring-seconds:
+    name: "Temps par anneau"
+    desc: "Secondes par anneau du sol qui disparaît (les blocs d'un anneau dans un ordre aléatoire)"
+  floor-materials:
+    name: "Blocs du sol"
+    desc: "Types de blocs du sol, séparés par ; (les blocs qui tombent, comme le sable, sont interdits). Enregistre de nouveau le sol après un changement"
+  snowballs:
+    name: "Boules de neige"
+    desc: "Boules de neige dans le kit ; un coup casse un bloc du sol"
+  stats-min-players:
+    name: "Statistiques à partir de"
+    desc: "Joueurs qu'une manche doit avoir pour compter dans les victoires et manches"
+  off-floor-seconds:
+    name: "Temps hors du sol"
+    desc: "Secondes qu'un joueur peut rester sur un bloc qui n'est pas du sol (le bord) avant d'être éliminé"
+
+qol:
+  denied: "Vous devez avoir la permission de jouer."
+  delete: "Supprimer {course} arrête les parties et supprime le parcours et le sol sauvegardé de l’arène. Confirmez avec /games delete {course} confirm."
+  request-delete: "Demandez la suppression avec /games delete {course}."
+  idle: "Aucune manche à arrêter."
+  stop: "Terminer la manche dans {arena} pour tous ?"
+  reset: "Retour au point de contrôle"
+  leave-run: "Quitter le parcours"
+  vote: "Voter pour démarrer"
+  leave-queue: "Quitter la file"
+  stop-watching: "Arrêter de regarder"
+  leave-round: "Quitter la manche"
+  play: "Jouer"
+  boards: "Classements"
+  manage: "Gérer les parcours"
+  hub: "Accueil"
+  back-hub: "Retour à l’accueil"
+  create: "Créer un parcours"
+  gate: "Ajouter une porte ici"
+  radius: "Rayon de l’anneau"
+  width: "Largeur du mur"
+  height: "Hauteur du mur"
+  add: "Ajouter"
+  remove: "Supprimer"
+  back: "Retour"
+  next: "Suivant"
+  entry: "Entrée"
+  edit: "Modifier les entrées"

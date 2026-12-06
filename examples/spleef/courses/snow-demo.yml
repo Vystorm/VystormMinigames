@@ -1,0 +1,16 @@
+id: snow-demo
+name: Snow Demo
+world: world
+mode: SPLEEF
+state: DRAFT
+region:
+  min: [0, 60, 0]
+  max: [4, 69, 4]
+floor-y: 63
+rules:
+  pushing: true
+  start-by-walking: false
+  restart-on-start: false
+spleef:
+  min-players: 2
+  max-players: 4

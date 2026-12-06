@@ -1,0 +1,731 @@
+feature-off: "<red>This feature is switched off on this server."
+not-available-yet: "not available in this version"
+switches:
+  parkour: "Jump and run courses with checkpoints and times"
+  leaderboards: "Best times per course, top lists and placeholders"
+  menu-tile: "Minigames tile in the main menu"
+  finish-commands: "Console commands a course runs when a player finishes"
+  hide-players: "Courses may hide other players from runners"
+  elytra: "Elytra courses with rings, boost rings and a launch point"
+  spleef: "Spleef arenas with a queue, rounds, a floor that comes back, and wins"
+  minecart: "Minecart courses (not available in this version)"
+  spleef-spectators: "Out players watch the rest of the round as spectators"
+  join-signs: "Signs that show an arena's queue and join it on a click"
+switch-names:
+  parkour: "Jump and run"
+  leaderboards: "Leaderboards"
+  menu-tile: "Main menu tile"
+  finish-commands: "Finish commands"
+  hide-players: "Hiding other players"
+  elytra: "Elytra courses"
+  spleef: "Spleef"
+  minecart: "Minecart courses"
+  spleef-spectators: "Spleef spectators"
+  join-signs: "Join signs"
+unknown-course: "<red>There is no course “{course}”."
+save-failed: "<red>Saving failed; see the server log."
+console-menu: "<gray>The menu is for players. Try /games top COURSE."
+leave:
+  none: "<gray>You are not in a run."
+top:
+  header: "<gold>Best times on {course}:"
+  empty: "<gray>No times yet."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>A course id has 1 to 32 characters: a-z, 0-9, _ and -."
+  mode-unavailable: "<red>This game mode is not available in this version."
+  exists: "<red>The course {course} already exists."
+  done: "<green>Course {course} created as a draft. Mark the region with the wand (/games wand, then /games region) and add gates (/games gate add start)."
+edit:
+  done: "<green>You are editing {course}. Gate, region and floor commands now apply to it."
+  none: "<red>Choose a course first: /games edit COURSE"
+wand:
+  name: "Course wand"
+  given: "<green>Left click: first corner. Right click: second corner. Then /games region."
+  corner: "<gray>Corner {n}: {pos}"
+gate:
+  added: "<green>{kind} added as gate {n}."
+  no-such: "<red>There is no gate {n}."
+  removed: "<yellow>Gate {n} removed."
+  too-close: "<red>Too close to gate {n} ({distance} m). Stand at least {min} m away."
+  start-exists: "<red>The course already has a start."
+  need-start: "<red>Add the start first: /games gate add start"
+  finish-exists: "<red>The finish is the last gate. Remove it first to add more gates."
+region:
+  need-corners: "<red>Mark both corners with the wand first (/games wand)."
+  done: "<green>Region of {course}: {min} to {max}."
+floor:
+  done: "<green>Players below Y {y} are put back to their last checkpoint."
+state:
+  cannot-open: "<red>{course} needs a region, a start and a finish before it can open."
+  no-glider: "<red>{course} gives players nothing to glide with. Switch the rule “Course elytra” on in /games edit or put an elytra in the kit, then open it."
+  open: "<green>{course} is open."
+  closed: "<yellow>{course} is closed."
+delete:
+  done: "<yellow>{course} was deleted. The file is kept in courses/deleted."
+kind:
+  start: "Start"
+  checkpoint: "Checkpoint"
+  finish: "Finish"
+state-name:
+  draft: "draft"
+  open: "open"
+  closed: "closed"
+rule:
+  pearls: "<red>Ender pearls and chorus fruit are not allowed on this course."
+  command: "<red>This command is not allowed during a run. /games leave ends the run."
+elytra:
+  item-refused: "<red>This course does not allow that item during the run."
+boost:
+  none: "None"
+  facing: "Along the ring"
+  look: "Along the view"
+  restore: "Restore minimum speed"
+ring:
+  boost-set: "<green>Ring {n}: boost {kind}, {strength} blocks per tick."
+  not-elytra: "<red>This works on elytra courses only."
+  not-a-ring: "<red>Gate {n} is not a ring."
+launch:
+  done: "<green>Launch point of {course}: {pos}, facing where you look. Players start gliding here."
+  past-start: "<red>Stand at least {min} m before the start ring (on the side players come from)."
+  no-start: "<red>Add the start ring first: /games gate add start"
+exit:
+  done: "<green>Exit point of {course}: {pos}. Players stand here after a run when they would otherwise be put back right in front of the start."
+  cleared: "<green>{course} has no own exit point any more; players stand at the start spawn after a run."
+  at-start: "<red>Stand at least {min} m away from the start gate; an exit point there would start the next run at once."
+  other-world: "<red>Stand in the world of {course}."
+check:
+  started: "<gray>Checking {course} with the flight model (no rockets)..."
+  busy: "<yellow>A course check is already running. Try again in a moment."
+  ok: "<green>{course}: every ring can be reached by the model. Fly it yourself to be sure."
+  failed: "<red>The check of {course} failed; see the server log."
+  header: "<yellow>{course}: {n} warnings from the flight model (a model, not a player):"
+  unreachable: "<red>· Ring {n} cannot be reached from the ring before without a rocket."
+  edge: "<yellow>· Ring {n} is reached only at its edge ({value} blocks from the centre)."
+  slow: "<yellow>· After ring {n} players are slow: {value} m/s (below 15)."
+  climbs-forever: "<yellow>· Up to ring {n}: restore rings climb in a row; such a chain lifts players without flying."
+protect:
+  denied: "<red>This is a minigame course. Only admins editing it can change blocks here."
+kit-save: "Save kit"
+kit-discard: "Discard edits"
+kit-conflict: "The kit changed. Reopen the editor to review it."
+waiting-place: "{arena} · Queue #{n} · {left} playing"
+counted: "Ranked"
+practice: "Practice"
+off-floor-warning: "Back onto the floor · {s}s"
+boundary-warning: "Return to {course} · {s}s"
+limit-warning: "{time} · Limit {limit} · {s}s left"
+rearm-hint: "Walk more than two blocks from the start for one second."
+interaction-hint: "Course rules disable this interaction."
+checkpoint-missed: "Return to checkpoint {n}."
+kit-too-large: "The arena kit exceeds the available inventory slots."
+floor-progress: "Scanning {arena} · {n}%"
+preset-invalid: "Choose an existing course of the same mode as the preset."
+rematch-on: "You will queue for another round."
+rematch-off: "Rematch cancelled."
+course-staged: "Edits staged for {course}. Active runners: {n}. Publish with /games publish {course}."
+publish-pending: "No edits ready to publish for {course}. Active runners: {n}."
+course-published: "Published {course}."
+gate-location: "Gate {n} · {pos}"
+hud-quiet: "Quiet HUD"
+hud-normal: "Normal HUD"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Fall"
+reset-ground: "Ground"
+reset-water: "Water"
+reset-trap: "Trap"
+reset-wall: "Wall"
+reset-manual: "Reset"
+floor-stale: "The floor of {arena} changed. Review it and run /games spleef floor."
+region-preview: "Corners {a} / {b} · {size} blocks"
+vote-hint: "Vote with /games start."
+invalid-materials: "Invalid floor materials: {names}"
+import-unavailable: "History requires an empty arena and a readable archive."
+unsafe-gates: "Unsafe gate or spawn positions: {positions}"
+run-restarted: "Restarted {course}."
+stats-threshold: "This ranking threshold exceeds the arena capacity. Every round will be practice."
+recovery-pending: "Your saved state is pending recovery. Staff can retry with /games reload."
+practice-finish: "Practice · {course} · {time}"
+wand-full: "Free one inventory slot for the wand."
+start:
+  world-unavailable: "Course world temporarily unavailable."
+  started: "<green>Run on {course} started. Go!"
+  armed: "<yellow>{course}: cross the start to begin the timer."
+  in-run: "<red>You are already in a run. /games leave ends it."
+  course-closed: "<red>{course} is closed."
+  draft-not-admin: "<red>{course} is still being built."
+  vetoed: "<red>The run could not start here."
+  no-start-gate: "<red>{course} needs a start and a finish first."
+  save-failed: "<red>Your things could not be saved, so the run did not start. Nothing was changed."
+  in-vehicle: "<red>Get out of the vehicle first, then start the run."
+  dead: "<red>Respawn first, then start the run."
+  no-glider: "<red>{course} gives you nothing to glide with, so it cannot start. An admin must switch “Course elytra” on or put an elytra in the kit."
+  in-arena: "<red>You wait for or play on a spleef arena. /games leave first."
+run:
+  started: "<green>Go! The timer runs."
+  checkpoint: "<aqua>Checkpoint {n} <gray>{time}"
+  finish: "<gold>Finished {course} in {time} <gray>({resets} resets) <gold>Rank {rank}"
+  finish-unranked: "<gold>Finished {course} in {time} <gray>({resets} resets)"
+  new-best: "<green>New personal best!"
+  aborted: "<yellow>Run ended: {reason}. Your things are back."
+  timer: "<white>{time} <gray>· {course} · resets {resets}"
+  split-ahead: "<white>{time} <gray>· checkpoint {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· checkpoint {n} <red>{split}"
+  armed-bar: "<yellow>{course}: cross the start"
+  ring-missed: "<red>Ring {n} missed: the next rings do not count until you pass it. Fly back or /games reset."
+reason:
+  course-closed: "{course} was closed"
+  left: "you left"
+  quit: "you logged out"
+  region: "you left the course"
+  time-limit: "time is up"
+  foreign-teleport: "you were teleported away"
+  world-change: "you changed worlds"
+  gamemode: "your game mode changed"
+  disable: "the minigames stopped"
+  rules-changed: "the course rules changed"
+  death: "you died"
+  course-removed: "the course was removed or its file has an error"
+reload:
+  done: "<green>Course files and leaderboards read again: {courses} courses. Runs ended: {aborted}."
+  changed: "<yellow>Gates or timing rules changed (new leaderboard): {list}"
+  broken: "<red>{n} course files have errors and were not loaded. The console names them."
+menu:
+  title: "Minigames"
+  desc: "Jump and run courses, times and leaderboards"
+  courses: "Courses"
+  empty: "No open courses yet."
+  best: "Your best: {time}"
+  no-best: "No time yet"
+  players: "{n} playing"
+  play: "Click to play"
+  gone: "This course is not open any more."
+  chat-header: "<gold>Open courses (/games play COURSE):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} playing"
+course:
+  menu-title: "Course"
+  unknown: "This course does not exist any more."
+  title: "Course {course}"
+  subtitle: "{state} · {gates} gates · layout {version}"
+  rules: "Rules"
+  gates: "Gates"
+  no-gates: "No gates yet. Stand where a gate goes: /games gate add start"
+  gate-line: "{n}. {kind}"
+  gate-tp: "Teleport"
+  gate-move: "Move here"
+  gate-delete: "Delete"
+  actions: "Actions"
+  test: "Test run"
+  open: "Open"
+  close: "Close"
+  cannot-open: "The course needs a region, a start and a finish first."
+  no-glider: "Players would have nothing to glide with: switch “Course elytra” on or put an elytra in the kit first."
+  reset-board: "Reset leaderboard"
+  reset-confirm-title: "Reset the leaderboard?"
+  reset-confirm: "All times of {course} are removed."
+  reset-done: "The leaderboard of {course} was reset."
+  kit-count: "Items in the kit: {n}"
+  effects-count: "Effects set: {n}"
+  kit-title: "Kit of {course}"
+  kit-saved: "<green>Kit saved: {n} items."
+  layout-changed: "<yellow>This change affects times: a new leaderboard starts (layout {version}). The old one is kept."
+  elytra: "Elytra"
+  boost: "Boost"
+  strength: "Strength (blocks per tick)"
+  check: "Check the course"
+  check-desc: "Flies the course with a flight model and warns about rings that are hard or impossible to reach"
+  chest:
+    "on": "ON"
+    "off": "OFF"
+    hint-toggle: "Click: switch"
+    hint-choice: "Left click: next · right click: previous"
+    hint-number: "Left click: +{step} · right click: −{step} · with shift: ten steps"
+    hint-text: "Change it in the screen menu (with the resource pack) or in the course file"
+    hint-kit: "Click: edit the kit"
+    hint-effects: "Click: take your current effects"
+    hint-gate: "Left click: teleport · right click: move here · shift + right click: delete"
+    hint-boost: "Left/right click: kind · shift + left/right click: strength ±0.05"
+    hint-twice: "Click twice to confirm"
+    confirm: "Click again to confirm"
+    confirm-delete: "Shift + right click again to delete"
+    previous: "Previous page"
+    next: "Next page"
+    page: "Page {page} of {pages}"
+  spleef: "Spleef"
+  arena: "Arena"
+rules:
+  elytra:
+    name: "Elytra allowed"
+    desc: "Players may glide with an elytra"
+  fireworks:
+    name: "Firework boost allowed"
+    desc: "Players may boost with rockets"
+  effects:
+    name: "Effects"
+    desc: "Cleared and blocked during the run, or a fixed set from the course"
+    values:
+      cleared: "Cleared"
+      fixed: "Fixed set"
+  pearls:
+    name: "Ender pearls allowed"
+    desc: "Ender pearls and chorus fruit may teleport players"
+  riptide:
+    name: "Riptide allowed"
+    desc: "Riptide tridents from the kit keep their enchantment"
+  damage:
+    name: "Damage"
+    desc: "Damage during the run; deadly damage puts the player back to the checkpoint"
+    values:
+      "off": "<red>OFF"
+      fall_only: "Fall damage only"
+      "on": "<green>ON"
+  pvp:
+    name: "PvP"
+    desc: "Players on the course may hit each other"
+  pushing:
+    name: "Pushing"
+    desc: "Off: runners are not pushed and push nobody (needs the main scoreboard and no other team)"
+    not-active: "Not active for this player: another plugin manages scoreboard teams."
+  interact-redstone:
+    name: "Buttons and levers"
+    desc: "Players may use buttons and levers; pressure plates always work"
+  hide-players:
+    name: "Hide other players"
+    desc: "Runners do not see other players"
+  any-order:
+    name: "Checkpoints in any order"
+    desc: "Checkpoints count in any order; the finish needs all of them"
+  reset-penalty-millis:
+    name: "Penalty per reset (ms)"
+    desc: "Milliseconds added to the time for each reset"
+  time-limit-seconds:
+    name: "Time limit (s)"
+    desc: "The run ends when the time is up; 0 = no limit"
+  start-by-walking:
+    name: "Start by walking"
+    desc: "Walking through the start begins a run; off = only by menu or command"
+  restart-on-start:
+    name: "Restart at the start"
+    desc: "Crossing the start again during a run starts it again"
+  allowed-commands:
+    name: "Allowed commands"
+    desc: "Commands players may use during a run, separated by ;"
+  finish-mode:
+    name: "Finish commands run"
+    desc: "On the first finish, on every new personal best, or on every finish"
+    values:
+      first: "First finish"
+      best: "Personal best"
+      every: "Every finish"
+  finish-cooldown-seconds:
+    name: "Finish command cooldown (s)"
+    desc: "Seconds between two runs of the finish commands (every finish)"
+  finish-commands:
+    name: "Finish commands"
+    desc: "Console commands on finish, {player} is the player; separated by ;"
+  kit:
+    name: "Kit"
+    desc: "Items players get for the run; click to edit"
+  fixed-effects:
+    name: "Fixed effects"
+    desc: "Click to use your current effects as the course's fixed set"
+elytra-rules:
+  boost-cap:
+    name: "Speed cap (blocks per tick)"
+    desc: "No ring boost makes players faster than this; 1 = 20 m/s, default 3.0"
+  start-speed:
+    name: "Start speed (blocks per tick)"
+    desc: "Speed at the launch point and after a reset, along the facing; default 1.5 (30 m/s)"
+  course-elytra:
+    name: "Course elytra"
+    desc: "Players get an unbreakable elytra for the run (taken away at the end)"
+  fireworks:
+    name: "Fireworks"
+    desc: "Rocket boosts: forbidden, allowed, or only the course rockets given at the start"
+    values:
+      forbidden: "Forbidden"
+      allowed: "Allowed"
+      course: "Course rockets only"
+  rockets:
+    name: "Course rockets"
+    desc: "How many course rockets players get at the start"
+  rocket-power:
+    name: "Rocket flight power"
+    desc: "Flight duration of the course rockets, 1 to 3"
+  ground:
+    name: "Touching the ground"
+    desc: "Reset to the last ring, or allowed (take off again by jumping)"
+    values:
+      reset: "Reset"
+      allowed: "Allowed"
+  water:
+    name: "Water and lava"
+    desc: "Touching water or lava: reset to the last ring, or allowed"
+    values:
+      reset: "Reset"
+      allowed: "Allowed"
+  traps:
+    name: "Cobwebs and powder snow"
+    desc: "Cobwebs, powder snow and berry bushes: traps players must avoid, or a reset"
+    values:
+      trap: "Traps"
+      reset: "Reset"
+  wall-penalty-millis:
+    name: "Penalty for a wall hit (ms)"
+    desc: "A wall hit does no damage and resets to the last ring; this time is added on top"
+  movement-items:
+    name: "Wind charges, maces, spears"
+    desc: "Items that push their user: wind charges, mace bursts and spear lunges"
+  foreign-pushes:
+    name: "Pushes from others"
+    desc: "Knockback from others and pushes from other plugins (the course boosts always work)"
+commands:
+  games:
+    description: "Minigames: jump and run courses and their best times (/games, /minigames, /vminigames)"
+    aliases: []
+    sub:
+      play:
+        name: play
+        aliases: []
+        description: "Start a run on a course"
+        args:
+          course: COURSE
+      leave:
+        name: leave
+        aliases: []
+        description: "End your run; your things come back"
+      reset:
+        name: reset
+        aliases: []
+        description: "Back to your last checkpoint"
+      top:
+        name: top
+        aliases: []
+        description: "Best times of a course"
+        args:
+          course: COURSE
+      create:
+        name: create
+        aliases: []
+        description: "Create a course (admin)"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: edit
+        aliases: []
+        description: "Edit a course: menu, gates, region (admin)"
+        args:
+          course: COURSE
+      wand:
+        name: wand
+        aliases: []
+        description: "Get the wand to mark the region corners (admin)"
+      gate:
+        name: gate
+        aliases: []
+        description: "Add or remove gates of the course you edit (admin)"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Add a gate where you stand, facing where you look"
+            args:
+              kind: KIND
+              shape: SHAPE
+              a: SIZE
+              b: HEIGHT
+          remove:
+            name: remove
+            aliases: []
+            description: "Remove a gate by its number"
+            args:
+              n: NUMBER
+      region:
+        name: region
+        aliases: []
+        description: "Set the region from the two wand corners (admin)"
+      floor:
+        name: floor
+        aliases: []
+        description: "Set the height below which players are reset (admin)"
+        args:
+          y: Y
+      open:
+        name: open
+        aliases: []
+        description: "Open a course for players (admin)"
+        args:
+          course: COURSE
+      close:
+        name: close
+        aliases: []
+        description: "Close a course (admin)"
+        args:
+          course: COURSE
+      delete:
+        name: delete
+        aliases: []
+        description: "Delete a course (admin)"
+        args:
+          course: COURSE
+          confirmation: "confirm"
+      reload:
+        name: reload
+        aliases: []
+        description: "Read the course files and leaderboards again (admin)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Settings of a ring on the elytra course you edit (admin)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Set the boost of a ring: kind and strength in blocks per tick"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Set where players stand after a run on the course you edit (admin; clear = the start spawn)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Set the launch point and facing of the elytra course where you are (admin)"
+      test:
+        name: test
+        aliases: []
+        description: "Test run, also on a draft (admin)"
+        args:
+          course: COURSE
+      join:
+        name: "join"
+        aliases: []
+        description: "Join the queue of a spleef arena"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "Vote to start the round of the arena you wait for"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Set up the spleef arena you edit (admin)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Search the region for the floor and save it"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Spawn points of the arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Add a spawn point where you stand"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Remove a spawn point by its number"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Remove every spawn point"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Make the sign you look at a join sign (again: no longer)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "End the round of an arena now; everyone gets their things back"
+            args:
+              arena: "ARENA"
+    values:
+      confirm: "confirm"
+      parkour: parkour
+      elytra: elytra
+      spleef: spleef
+      minecart: minecart
+      start: start
+      checkpoint: checkpoint
+      finish: finish
+      plate: plate
+      wall: wall
+      ring: ring
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>You wait for {arena}: {n} in the queue, a round starts from {min}. /games start votes to start sooner, /games leave leaves the queue."
+  unqueued: "<gray>You left the queue of {arena}."
+  left: "<gray>You left the round on {arena}; your things are back."
+  countdown-started: "<yellow>The round on {arena} starts in {s} seconds."
+  countdown-bar: "<yellow>{arena}: the round starts in {s} s"
+  countdown-cancelled: "<gray>The countdown on {arena} stopped: too few players are waiting."
+  round-started: "<green>Go! {n} players on {arena}. Break the floor under the others; the last one standing wins."
+  test-started: "<green>Test round on {arena}: break blocks, fall to end it. Nothing counts."
+  you-out: "<red>You are out ({reason})."
+  out: "<gray>{name} is out. {left} left."
+  why:
+    fall: "you fell"
+    region: "you left the arena"
+    off-floor: "you stood off the floor too long"
+    death: "you died"
+    left: "you left"
+    quit: "left the server"
+  winner: "<gold>{name} wins on {arena}!"
+  draw: "<gold>A draw on {arena}: {name}."
+  void: "<gray>The round on {arena} ended without a winner."
+  test-ended: "<gray>The test round on {arena} is over."
+  bar: "<white>{left} left <gray>· <yellow>the floor vanishes in {s} s"
+  bar-decay: "<white>{left} left <gray>· <red>the floor vanishes!"
+  join:
+    queued: "<green>You wait for {arena}."
+    already-queued: "<gray>You already wait for {arena} or play on it."
+    in-other-arena: "<red>You wait for or play on another arena. /games leave first."
+    in-run: "<red>You are in a run. /games leave ends it first."
+    feature-off: "<red>This feature is switched off on this server."
+    not-an-arena: "<red>{arena} is not a spleef arena."
+    closed: "<red>{arena} is closed."
+    draft-not-admin: "<red>{arena} is not open yet."
+    no-floor: "<red>{arena} has no saved floor yet."
+    full: "<red>The queue of {arena} is full."
+    dead: "<red>Not while you are dead."
+    in-vehicle: "<red>Get out of the vehicle first."
+    busy: "<red>A round runs or players wait on {arena}; a test round needs the arena empty."
+  vote:
+    voted: "<green>Your vote counts. {n} more needed to start now."
+    starting: "<green>The round starts."
+    not-queued: "<red>You do not wait for an arena. /games join ARENA"
+    not-waiting: "<gray>A round runs already; you wait for the next one."
+  not-an-arena: "<red>{course} is not a spleef arena."
+  cannot-open: "<red>{arena} needs a region first (wand corners, /games region)."
+  no-floor: "<red>{arena} has no saved floor: build it, then /games spleef floor."
+  stopped: "<gray>The round on {arena} was ended; everyone got their things back."
+  floor:
+    busy: "<red>A round runs on {arena}; save the floor between rounds."
+    no-region: "<red>{arena} needs a region first (wand corners, /games region)."
+    none: "<red>No floor blocks ({materials}) in the region of {arena}."
+    region-too-big: "<red>The region is too big to search (more than {n} blocks); make it smaller."
+    too-big: "<red>The floor is too big (more than {n} blocks in its layers)."
+    palette: "<red>The floor layers hold more than {n} different blocks; use fewer kinds."
+    saved: "<green>Floor of {arena} saved: {n} floor blocks in {layers} layers. Players are out below Y {y} (/games floor changes it)."
+  top:
+    header: "<gold>Most wins on {arena}:"
+    empty: "<gray>No wins yet."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} wins <gray>({rounds} rounds)"
+  spawn:
+    added: "<green>Spawn point {n} at {pos}."
+    removed: "<gray>Spawn point {n} removed."
+    cleared: "<gray>Spawn points of {arena} removed; players are spread over the floor."
+    no-such: "<red>There is no spawn point {n}."
+    outside: "<red>Stand inside the region of {arena}."
+  sign:
+    title: "[Spleef]"
+    queue: "{n}/{min} waiting"
+    running: "{n} playing"
+    join: "Click to join"
+    closed: "Closed"
+    look: "<red>Look at a sign (up to 6 blocks away)."
+    added: "<green>The sign at {pos} joins {arena}."
+    removed: "<gray>The sign at {pos} no longer joins {arena}."
+  menu:
+    floor: "Floor: {n} blocks in {layers} layers, out below Y {y}"
+    no-floor: "No floor saved yet"
+    save-floor: "Save the floor"
+    save-floor-desc: "Searches the region for the floor blocks and saves the floor as it is now"
+    round: "Now: {state} · {queue} waiting · {alive} playing"
+    no-spawns: "No spawn points: players are spread over the top layer"
+    spawn-line: "Spawn {n}: {pos}"
+    spawn-add: "Add a spawn here"
+    spawn-add-desc: "Where you stand, looking where you look"
+    hint-spawn: "Left click: teleport · shift right click twice: delete"
+    test: "Test round"
+    test-desc: "Play the arena alone; nothing counts"
+    stop: "End the round"
+    reset-stats: "Reset the statistics"
+    reset-stats-confirm: "Delete every win and round on {arena}?"
+    reset-stats-done: "Statistics of {arena} reset."
+    wins: "Your wins: {n}"
+    queue: "{n}/{min} waiting"
+    running: "Round: {n} left, {queue} waiting"
+    join: "Click to join the queue"
+    title: "Arena {arena}"
+    subtitle: "{state} · {spawns} spawn points"
+  state:
+    waiting: "waiting"
+    countdown: "countdown"
+    running: "round running"
+    ended: "round over"
+    restoring: "restoring the floor"
+  created: "<green>Arena {course} created as a draft. Build the floor, mark the region around it with the wand (/games wand, then /games region) and save the floor (/games spleef floor)."
+  lose-height: "<green>Players below Y {y} are out."
+spleef-rules:
+  min-players:
+    name: "Players to start"
+    desc: "Players in the queue that start the countdown"
+  max-players:
+    name: "Players per round"
+    desc: "More wait for the next round"
+  countdown-seconds:
+    name: "Countdown"
+    desc: "Seconds before a round starts"
+  decay-seconds:
+    name: "Floor vanishes after"
+    desc: "Seconds after the start when the floor starts to vanish from the edge, layer by layer (0 = at once)"
+  ring-seconds:
+    name: "Ring time"
+    desc: "Seconds per ring of the vanishing floor (blocks of a ring go in random order)"
+  floor-materials:
+    name: "Floor blocks"
+    desc: "Block types the floor is made of, separated by ; (blocks that fall, like sand, are not allowed). Save the floor again after a change"
+  snowballs:
+    name: "Snowballs"
+    desc: "Snowballs in the kit; a hit breaks a floor block"
+  stats-min-players:
+    name: "Statistics from"
+    desc: "Players a round needs to count for wins and rounds"
+  off-floor-seconds:
+    name: "Time off the floor"
+    desc: "Seconds a player may stand on a block that is not floor (the rim) before being out"
+
+qol:
+  denied: "You need permission to play."
+  delete: "Deleting {course} ends active play and removes the course and any saved arena floor. Confirm with /games delete {course} confirm."
+  request-delete: "First request deletion with /games delete {course}."
+  idle: "There is no round to stop."
+  stop: "End the round in {arena} for everyone?"
+  reset: "Reset to checkpoint"
+  leave-run: "Leave run"
+  vote: "Vote to start"
+  leave-queue: "Leave queue"
+  stop-watching: "Stop watching"
+  leave-round: "Leave round"
+  play: "Play"
+  boards: "Leaderboards"
+  manage: "Manage courses"
+  hub: "Hub"
+  back-hub: "Back to hub"
+  create: "Create course"
+  gate: "Add gate here"
+  radius: "Ring radius"
+  width: "Wall width"
+  height: "Wall height"
+  add: "Add"
+  remove: "Remove"
+  back: "Back"
+  next: "Next"
+  entry: "Entry"
+  edit: "Edit entries"

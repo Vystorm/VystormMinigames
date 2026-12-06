@@ -1,0 +1,41 @@
+package at.esoren.vystormminigames;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class MinigamesPlugin extends JavaPlugin {
+    private static final Pattern VERSION = Pattern.compile("(\\d+)\\.(\\d+)(?:\\.\\d+)?(?:[-+].+)?");
+    private Runnable shutdown;
+
+    @Override public void onEnable() {
+        Plugin core = getServer().getPluginManager().getPlugin("vystorm_core");
+        if (core == null || !core.isEnabled() || !supportsCore(core.getDescription().getVersion())) {
+            new LiteMode(this).enable();
+            return;
+        }
+        FullMode full = new FullMode(this);
+        shutdown = full::disable;
+        full.enable();
+    }
+
+    /** The full menus require Core 0.66.0 or later. */
+    static boolean supportsCore(String version) {
+        if (version == null) return false;
+        Matcher parts = VERSION.matcher(version);
+        if (!parts.matches()) return false;
+        try {
+            return Integer.parseInt(parts.group(1)) > 0 || Integer.parseInt(parts.group(2)) >= 66;
+        } catch (NumberFormatException invalid) {
+            return false;
+        }
+    }
+
+    @Override public void onDisable() {
+        if (shutdown != null) {
+            shutdown.run();
+            shutdown = null;
+        }
+    }
+}

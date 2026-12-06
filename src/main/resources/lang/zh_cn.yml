@@ -1,0 +1,731 @@
+feature-off: "<red>此功能已在本服务器关闭。"
+not-available-yet: "此版本尚不可用"
+switches:
+  parkour: "带检查点和计时的跑酷赛道"
+  leaderboards: "每条赛道的最佳时间、排行榜和占位符"
+  menu-tile: "主菜单中的小游戏图块"
+  finish-commands: "玩家到达终点时赛道执行的控制台命令"
+  hide-players: "赛道可以对跑者隐藏其他玩家"
+  elytra: "带圆环、加速环和起飞点的鞘翅赛道"
+  spleef: "带排队、回合、可恢复地板和胜场统计的掘一死战竞技场"
+  minecart: "矿车赛道（此版本尚不可用）"
+  spleef-spectators: "被淘汰的玩家以旁观者身份观看本回合剩余部分"
+  join-signs: "显示竞技场排队并可点击加入的告示牌"
+switch-names:
+  parkour: "跑酷"
+  leaderboards: "排行榜"
+  menu-tile: "主菜单图块"
+  finish-commands: "终点命令"
+  hide-players: "隐藏其他玩家"
+  elytra: "鞘翅赛道"
+  spleef: "掘一死战"
+  minecart: "矿车赛道"
+  spleef-spectators: "掘一死战旁观"
+  join-signs: "加入告示牌"
+unknown-course: "<red>没有名为“{course}”的赛道。"
+save-failed: "<red>保存失败；请查看服务器日志。"
+console-menu: "<gray>菜单仅供玩家使用。请试试 /games top 赛道。"
+leave:
+  none: "<gray>你不在比赛中。"
+top:
+  header: "<gold>{course} 的最佳时间："
+  empty: "<gray>还没有成绩。"
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>赛道 ID 为 1 到 32 个字符：a-z、0-9、_ 和 -。"
+  mode-unavailable: "<red>此游戏模式在此版本尚不可用。"
+  exists: "<red>赛道 {course} 已存在。"
+  done: "<green>赛道 {course} 已创建为草稿。用魔杖标记区域（/games wand，然后 /games region），再添加门（/games gate add start）。"
+edit:
+  done: "<green>你正在编辑 {course}。门、区域和底线命令现在作用于它。"
+  none: "<red>请先选择赛道：/games edit 赛道"
+wand:
+  name: "赛道魔杖"
+  given: "<green>左键：第一个角。右键：第二个角。然后 /games region。"
+  corner: "<gray>角 {n}：{pos}"
+gate:
+  added: "<green>已添加{kind}，编号 {n}。"
+  no-such: "<red>没有编号为 {n} 的门。"
+  removed: "<yellow>已移除门 {n}。"
+  too-close: "<red>离门 {n} 太近（{distance} 米）。请至少相距 {min} 米。"
+  start-exists: "<red>此赛道已有起点。"
+  need-start: "<red>请先添加起点：/games gate add start"
+  finish-exists: "<red>终点是最后一道门。要添加更多门，请先移除终点。"
+region:
+  need-corners: "<red>请先用魔杖标记两个角（/games wand）。"
+  done: "<green>{course} 的区域：{min} 到 {max}。"
+floor:
+  done: "<green>低于 Y {y} 的玩家会回到上一个检查点。"
+state:
+  cannot-open: "<red>{course} 需要区域、起点和终点才能开放。"
+  no-glider: "<red>{course} 没有给玩家任何滑翔装备。请在 /games edit 中打开规则“赛道鞘翅”，或在套装中放入鞘翅，然后再开放。"
+  open: "<green>{course} 已开放。"
+  closed: "<yellow>{course} 已关闭。"
+delete:
+  done: "<yellow>{course} 已删除。文件保存在 courses/deleted。"
+kind:
+  start: "起点"
+  checkpoint: "检查点"
+  finish: "终点"
+state-name:
+  draft: "草稿"
+  open: "开放"
+  closed: "关闭"
+rule:
+  pearls: "<red>此赛道不允许使用末影珍珠和紫颂果。"
+  command: "<red>比赛中不允许使用此命令。/games leave 可结束比赛。"
+elytra:
+  item-refused: "<red>此赛道在比赛中不允许使用该物品。"
+boost:
+  none: "无"
+  facing: "沿圆环方向"
+  look: "沿视线方向"
+  restore: "恢复最低速度"
+ring:
+  boost-set: "<green>第 {n} 个圆环：加速 {kind}，每刻 {strength} 格。"
+  not-elytra: "<red>这只适用于鞘翅赛道。"
+  not-a-ring: "<red>第 {n} 个门不是圆环。"
+launch:
+  done: "<green>{course} 的起飞点：{pos}，朝向你的视线方向。玩家从这里开始滑翔。"
+  past-start: "<red>请站在起点圆环前至少 {min} 米处（玩家飞来的一侧）。"
+  no-start: "<red>请先添加起点圆环：/games gate add start"
+exit:
+  done: "<green>{course} 的出口点：{pos}。比赛结束后，原本会被放回起点正前方的玩家会站在这里。"
+  cleared: "<green>{course} 不再有自己的出口点；比赛结束后玩家会站在起点出生点。"
+  at-start: "<red>请离起点门至少 {min} 米；出口点设在那里会立刻开始下一场比赛。"
+  other-world: "<red>请站在 {course} 所在的世界里。"
+check:
+  started: "<gray>正在用飞行模型检查 {course}（不使用火箭）..."
+  busy: "<yellow>已有检查正在进行，请稍后再试。"
+  ok: "<green>{course}：模型能到达每个圆环。请亲自飞一遍确认。"
+  failed: "<red>{course} 的检查失败；请查看服务器日志。"
+  header: "<yellow>{course}：飞行模型给出 {n} 条警告（这是模型，不是玩家）："
+  unreachable: "<red>· 不使用火箭无法从上一个圆环到达第 {n} 个圆环。"
+  edge: "<yellow>· 第 {n} 个圆环只能从边缘穿过（距中心 {value} 格）。"
+  slow: "<yellow>· 经过第 {n} 个圆环后玩家速度很慢：{value} 米/秒（低于 15）。"
+  climbs-forever: "<yellow>· 直到第 {n} 个圆环：连续上升的恢复速度圆环会让玩家不用飞行就能上升。"
+protect:
+  denied: "<red>这是小游戏赛道。只有正在编辑它的管理员才能在这里改动方块。"
+kit-save: "保存套装"
+kit-discard: "放弃更改"
+kit-conflict: "套装已更改，请重新打开编辑器查看。"
+waiting-place: "{arena} · 排队第 {n} 位 · {left} 人正在游戏"
+counted: "计入排名"
+practice: "练习"
+off-floor-warning: "请回到场地 · {s}秒"
+boundary-warning: "请返回 {course} · {s}秒"
+limit-warning: "{time} · 限时 {limit} · 剩余 {s}秒"
+rearm-hint: "请在起点两格以外持续移动一秒。"
+interaction-hint: "赛道规则禁止此操作。"
+checkpoint-missed: "请返回检查点 {n}。"
+kit-too-large: "套装物品数量超出可用物品栏空间。"
+floor-progress: "正在扫描 {arena} · {n}%"
+preset-invalid: "请选择相同模式的现有赛道作为模板。"
+rematch-on: "你将在本局结束后重新排队。"
+rematch-off: "已取消再次排队。"
+course-staged: "已暂存 {course} 的更改。当前选手：{n}。使用 /games publish {course} 发布。"
+publish-pending: "{course} 暂无可发布更改。当前选手：{n}。"
+course-published: "已发布 {course}。"
+gate-location: "第 {n} 个检查点 · {pos}"
+hud-quiet: "安静显示"
+hud-normal: "正常显示"
+reset-feedback: "{reason} → 检查点 {n} · +{time}"
+reset-fall: "坠落"
+reset-ground: "触地"
+reset-water: "落水"
+reset-trap: "陷阱"
+reset-wall: "撞墙"
+reset-manual: "重置"
+floor-stale: "{arena} 的场地已更改。请检查后使用 /games spleef floor 重新扫描。"
+region-preview: "角点 {a} / {b} · {size} 格"
+vote-hint: "使用 /games start 投票。"
+invalid-materials: "无效地板材料：{names}"
+import-unavailable: "导入需要空的竞技场统计和可读取的存档。"
+unsafe-gates: "不安全的检查点或重生点：{positions}"
+run-restarted: "已重新开始 {course}。"
+stats-threshold: "排名所需人数超出竞技场容量，所有对局都将为练习局。"
+recovery-pending: "存档等待恢复。管理员可用 /games reload 重试。"
+practice-finish: "练习 · {course} · {time}"
+wand-full: "请腾出一个物品栏空位来领取工具。"
+start:
+  world-unavailable: "赛道世界暂时不可用。"
+  started: "<green>{course} 的比赛开始了，冲！"
+  armed: "<yellow>{course}：穿过起点开始计时。"
+  in-run: "<red>你已经在比赛中。/games leave 可结束它。"
+  course-closed: "<red>{course} 已关闭。"
+  draft-not-admin: "<red>{course} 仍在建造中。"
+  vetoed: "<red>比赛无法在这里开始。"
+  no-start-gate: "<red>{course} 需要先有起点和终点。"
+  save-failed: "<red>你的物品无法保存，所以比赛没有开始。没有任何改动。"
+  in-vehicle: "<red>请先离开载具，再开始比赛。"
+  dead: "<red>请先重生，再开始比赛。"
+  no-glider: "<red>{course} 没有给你任何滑翔装备，因此无法开始。管理员需要打开“赛道鞘翅”或在套装中放入鞘翅。"
+  in-arena: "<red>你正在掘一死战竞技场排队或游戏。请先 /games leave。"
+run:
+  started: "<green>冲！开始计时。"
+  checkpoint: "<aqua>检查点 {n} <gray>{time}"
+  finish: "<gold>完成 {course}，用时 {time} <gray>（重置 {resets} 次） <gold>第 {rank} 名"
+  finish-unranked: "<gold>完成 {course}，用时 {time} <gray>（重置 {resets} 次）"
+  new-best: "<green>新的个人最佳！"
+  aborted: "<yellow>比赛结束：{reason}。你的物品已归还。"
+  timer: "<white>{time} <gray>· {course} · 重置 {resets}"
+  split-ahead: "<white>{time} <gray>· 检查点 {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· 检查点 {n} <red>{split}"
+  armed-bar: "<yellow>{course}：穿过起点"
+  ring-missed: "<red>错过了第 {n} 个圆环：在穿过它之前，后面的圆环都不计数。飞回去或输入 /games reset。"
+reason:
+  course-closed: "赛道 {course} 已关闭"
+  left: "你离开了"
+  quit: "你下线了"
+  region: "你离开了赛道"
+  time-limit: "时间到了"
+  foreign-teleport: "你被传送走了"
+  world-change: "你换了世界"
+  gamemode: "你的游戏模式改变了"
+  disable: "小游戏已停止"
+  rules-changed: "赛道规则改变了"
+  death: "你死亡了"
+  course-removed: "赛道已被移除或其文件有错误"
+reload:
+  done: "<green>已重新读取赛道文件和排行榜：{courses} 条赛道。已结束的比赛：{aborted}。"
+  changed: "<yellow>门或计时规则已改变（新的排行榜）：{list}"
+  broken: "<red>{n} 个赛道文件有错误，未被加载。控制台列出了它们。"
+menu:
+  title: "小游戏"
+  desc: "跑酷赛道、时间和排行榜"
+  courses: "赛道"
+  empty: "还没有开放的赛道。"
+  best: "你的最佳：{time}"
+  no-best: "还没有成绩"
+  players: "{n} 人在玩"
+  play: "点击开始"
+  gone: "此赛道已不再开放。"
+  chat-header: "<gold>开放的赛道（/games play 赛道）："
+  chat-line: "<gray>· <white>{name} <dark_gray>（{course}） <gray>{n} 人在玩"
+course:
+  menu-title: "赛道"
+  unknown: "此赛道已不存在。"
+  title: "赛道 {course}"
+  subtitle: "{state} · {gates} 道门 · 版本 {version}"
+  rules: "规则"
+  gates: "门"
+  no-gates: "还没有门。站到要放门的位置：/games gate add start"
+  gate-line: "{n}. {kind}"
+  gate-tp: "传送"
+  gate-move: "移到这里"
+  gate-delete: "删除"
+  actions: "操作"
+  test: "试跑"
+  open: "开放"
+  close: "关闭"
+  cannot-open: "赛道需要先有区域、起点和终点。"
+  no-glider: "玩家将没有任何滑翔装备：请先打开“赛道鞘翅”或在套装中放入鞘翅。"
+  reset-board: "重置排行榜"
+  reset-confirm-title: "要重置排行榜吗？"
+  reset-confirm: "{course} 的所有成绩都将被删除。"
+  reset-done: "{course} 的排行榜已重置。"
+  kit-count: "装备中的物品：{n}"
+  effects-count: "已设置的效果：{n}"
+  kit-title: "{course} 的装备"
+  kit-saved: "<green>装备已保存：{n} 个物品。"
+  layout-changed: "<yellow>此更改影响成绩：新的排行榜开始了（版本 {version}）。旧的会保留。"
+  elytra: "鞘翅"
+  boost: "加速"
+  strength: "强度（每刻格数）"
+  check: "检查赛道"
+  check-desc: "用飞行模型飞完赛道，并提示难以到达或无法到达的圆环"
+  chest:
+    "on": "开"
+    "off": "关"
+    hint-toggle: "点击：切换"
+    hint-choice: "左键：下一个 · 右键：上一个"
+    hint-number: "左键：+{step} · 右键：−{step} · 按住 Shift：十步"
+    hint-text: "请在屏幕菜单（需要资源包）或赛道文件中修改"
+    hint-kit: "点击：编辑装备"
+    hint-effects: "点击：采用你当前的效果"
+    hint-gate: "左键：传送 · 右键：移到这里 · Shift + 右键：删除"
+    hint-boost: "左/右键：类型 · Shift + 左/右键：强度 ±0.05"
+    hint-twice: "点击两次以确认"
+    confirm: "再点击一次以确认"
+    confirm-delete: "再按一次 Shift + 右键以删除"
+    previous: "上一页"
+    next: "下一页"
+    page: "第 {page} 页，共 {pages} 页"
+  spleef: "掘一死战"
+  arena: "竞技场"
+rules:
+  elytra:
+    name: "允许鞘翅"
+    desc: "玩家可以用鞘翅滑翔"
+  fireworks:
+    name: "允许烟花加速"
+    desc: "玩家可以用烟花火箭加速"
+  effects:
+    name: "效果"
+    desc: "比赛中清除并阻止，或使用赛道设定的固定效果"
+    values:
+      cleared: "清除"
+      fixed: "固定效果"
+  pearls:
+    name: "允许末影珍珠"
+    desc: "末影珍珠和紫颂果可以传送"
+  riptide:
+    name: "允许激流"
+    desc: "装备中的激流三叉戟保留附魔"
+  damage:
+    name: "伤害"
+    desc: "比赛中的伤害；致命伤害会让玩家回到检查点"
+    values:
+      "off": "<red>关"
+      fall_only: "仅摔落伤害"
+      "on": "<green>开"
+  pvp:
+    name: "PvP"
+    desc: "赛道上的玩家可以互相攻击"
+  pushing:
+    name: "推挤"
+    desc: "关闭：跑者不会被推挤，也不会推挤别人（需要主计分板且不在其他队伍中）"
+    not-active: "对此玩家无效：另一个插件在管理计分板队伍。"
+  interact-redstone:
+    name: "按钮和拉杆"
+    desc: "玩家可以使用按钮和拉杆；压力板始终可用"
+  hide-players:
+    name: "隐藏其他玩家"
+    desc: "跑者看不到其他玩家"
+  any-order:
+    name: "检查点任意顺序"
+    desc: "检查点可按任意顺序计入；终点需要全部检查点"
+  reset-penalty-millis:
+    name: "每次重置罚时（毫秒）"
+    desc: "每次重置加到成绩上的毫秒数"
+  time-limit-seconds:
+    name: "时间限制（秒）"
+    desc: "时间到时比赛结束；0 = 不限"
+  start-by-walking:
+    name: "穿过起点开始"
+    desc: "穿过起点即开始比赛；关闭 = 仅通过菜单或命令"
+  restart-on-start:
+    name: "回到起点重新开始"
+    desc: "比赛中再次穿过起点会重新开始"
+  allowed-commands:
+    name: "允许的命令"
+    desc: "比赛中允许的命令，用 ; 分隔"
+  finish-mode:
+    name: "终点命令何时执行"
+    desc: "首次完成时、每次新个人最佳时或每次完成时"
+    values:
+      first: "首次完成"
+      best: "个人最佳"
+      every: "每次完成"
+  finish-cooldown-seconds:
+    name: "终点命令冷却（秒）"
+    desc: "两次执行终点命令之间的秒数（每次完成）"
+  finish-commands:
+    name: "终点命令"
+    desc: "完成时的控制台命令，{player} 为玩家；用 ; 分隔"
+  kit:
+    name: "装备"
+    desc: "比赛中获得的物品；点击编辑"
+  fixed-effects:
+    name: "固定效果"
+    desc: "点击把你当前的效果设为赛道的固定效果"
+elytra-rules:
+  boost-cap:
+    name: "速度上限（每刻格数）"
+    desc: "任何圆环加速都不会超过此速度；1 = 20 米/秒，默认 3.0"
+  start-speed:
+    name: "起始速度（每刻格数）"
+    desc: "起飞点和重置后的速度；默认 1.5（30 米/秒）"
+  course-elytra:
+    name: "赛道鞘翅"
+    desc: "玩家在比赛中获得不会损坏的鞘翅（结束时收回）"
+  fireworks:
+    name: "烟花火箭"
+    desc: "火箭加速：禁止、允许，或只允许开始时发放的赛道火箭"
+    values:
+      forbidden: "禁止"
+      allowed: "允许"
+      course: "仅限赛道火箭"
+  rockets:
+    name: "赛道火箭数量"
+    desc: "玩家开始时获得的赛道火箭数量"
+  rocket-power:
+    name: "火箭飞行时间"
+    desc: "赛道火箭的飞行时间，1 到 3"
+  ground:
+    name: "接触地面"
+    desc: "重置到上一个圆环，或允许（跳跃再次起飞）"
+    values:
+      reset: "重置"
+      allowed: "允许"
+  water:
+    name: "水和岩浆"
+    desc: "接触水或岩浆：重置到上一个圆环，或允许"
+    values:
+      reset: "重置"
+      allowed: "允许"
+  traps:
+    name: "蜘蛛网和细雪"
+    desc: "蜘蛛网、细雪和浆果丛：作为陷阱，或重置"
+    values:
+      trap: "陷阱"
+      reset: "重置"
+  wall-penalty-millis:
+    name: "撞墙罚时（毫秒）"
+    desc: "撞墙不受伤害并重置到上一个圆环；另加此时间"
+  movement-items:
+    name: "风弹、重锤、长矛"
+    desc: "会推动使用者的物品：风弹、重锤冲击、长矛突刺"
+  foreign-pushes:
+    name: "来自他人的推动"
+    desc: "他人的击退和其他插件的推动（赛道加速始终有效）"
+commands:
+  games:
+    description: "小游戏：跑酷赛道及其最佳时间 (/games, /minigames, /vminigames)"
+    aliases: [小游戏]
+    sub:
+      play:
+        name: 开始
+        aliases: []
+        description: "在赛道上开始比赛"
+        args:
+          course: 赛道
+      leave:
+        name: 离开
+        aliases: []
+        description: "结束你的比赛；物品会归还"
+      reset:
+        name: 重置
+        aliases: []
+        description: "回到上一个检查点"
+      top:
+        name: 排行
+        aliases: []
+        description: "赛道的最佳时间"
+        args:
+          course: 赛道
+      create:
+        name: 创建
+        aliases: []
+        description: "创建赛道（管理员）"
+        args:
+          id: ID
+          mode: 模式
+      edit:
+        name: 编辑
+        aliases: []
+        description: "编辑赛道：菜单、门、区域（管理员）"
+        args:
+          course: 赛道
+      wand:
+        name: 魔杖
+        aliases: []
+        description: "获取标记角的魔杖（管理员）"
+      gate:
+        name: 门
+        aliases: []
+        description: "为正在编辑的赛道添加或移除门（管理员）"
+        sub:
+          add:
+            name: 添加
+            aliases: []
+            description: "在你站的位置按视线方向添加一道门"
+            args:
+              kind: 类型
+              shape: 形状
+              a: 大小
+              b: 高度
+          remove:
+            name: 移除
+            aliases: []
+            description: "按编号移除一道门"
+            args:
+              n: 编号
+      region:
+        name: 区域
+        aliases: []
+        description: "用魔杖的两个角设置区域（管理员）"
+      floor:
+        name: 底线
+        aliases: []
+        description: "设置玩家被重置的高度（管理员）"
+        args:
+          y: Y
+      open:
+        name: 开放
+        aliases: []
+        description: "向玩家开放赛道（管理员）"
+        args:
+          course: 赛道
+      close:
+        name: 关闭
+        aliases: []
+        description: "关闭赛道（管理员）"
+        args:
+          course: 赛道
+      delete:
+        name: 删除
+        aliases: []
+        description: "删除赛道（管理员）"
+        args:
+          course: 赛道
+          confirmation: "确认"
+      reload:
+        name: 重载
+        aliases: []
+        description: "重新读取赛道文件和排行榜（管理员）"
+      ring:
+        name: ring
+        aliases: []
+        description: "你正在编辑的鞘翅赛道中某个圆环的设置（管理员）"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "设置圆环的加速：类型和强度（每刻格数）"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "设置玩家在你编辑的赛道上比赛结束后站的位置（管理员；clear = 起点出生点）"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "将鞘翅赛道的起飞点和方向设为你当前的位置（管理员）"
+      test:
+        name: 试跑
+        aliases: []
+        description: "试跑，草稿也可以（管理员）"
+        args:
+          course: 赛道
+      join:
+        name: "join"
+        aliases: []
+        description: "加入掘一死战竞技场的队列"
+        args:
+          arena: "竞技场"
+      start:
+        name: "start"
+        aliases: []
+        description: "投票开始你所等待竞技场的回合"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "设置你正在编辑的掘一死战竞技场（管理员）"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "在区域中查找并保存地板"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "竞技场的出生点"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "在你所站位置添加出生点"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "按编号移除出生点"
+                args:
+                  n: "编号"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "移除所有出生点"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "将你看着的告示牌设为加入告示牌（再次执行：取消）"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "立即结束竞技场的回合；所有人物品归还"
+            args:
+              arena: "竞技场"
+    values:
+      confirm: "确认"
+      parkour: 跑酷
+      elytra: 鞘翅
+      spleef: 掘一死战
+      minecart: 矿车
+      start: 起点
+      checkpoint: 检查点
+      finish: 终点
+      plate: 压板
+      wall: 墙
+      ring: 圆环
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>你正在等待 {arena}：队列中 {n} 人，满 {min} 人开始一回合。/games start 投票提前开始，/games leave 离开队列。"
+  unqueued: "<gray>你已离开 {arena} 的队列。"
+  left: "<gray>你已离开 {arena} 的回合，物品已归还。"
+  countdown-started: "<yellow>{arena} 的回合将在 {s} 秒后开始。"
+  countdown-bar: "<yellow>{arena}：{s} 秒后开始"
+  countdown-cancelled: "<gray>{arena} 的倒计时已停止：等待的玩家太少。"
+  round-started: "<green>开始！{arena} 上有 {n} 名玩家。破坏别人脚下的地板，最后站着的人获胜。"
+  test-started: "<green>{arena} 测试回合：破坏方块，掉落即结束。不计入统计。"
+  you-out: "<red>你被淘汰了（{reason}）。"
+  out: "<gray>{name} 被淘汰。剩余 {left} 人。"
+  why:
+    fall: "你掉下去了"
+    region: "你离开了竞技场"
+    off-floor: "你在地板外站得太久"
+    death: "你死亡了"
+    left: "你离开了"
+    quit: "离开了服务器"
+  winner: "<gold>{name} 在 {arena} 获胜！"
+  draw: "<gold>{arena} 平局：{name}。"
+  void: "<gray>{arena} 的回合结束，没有获胜者。"
+  test-ended: "<gray>{arena} 的测试回合已结束。"
+  bar: "<white>剩余 {left} 人 <gray>· <yellow>地板将在 {s} 秒后消失"
+  bar-decay: "<white>剩余 {left} 人 <gray>· <red>地板正在消失！"
+  join:
+    queued: "<green>你正在等待 {arena}。"
+    already-queued: "<gray>你已经在等待 {arena} 或正在其中游戏。"
+    in-other-arena: "<red>你正在等待或游玩另一个竞技场。请先 /games leave。"
+    in-run: "<red>你正在比赛中。请先用 /games leave 结束。"
+    feature-off: "<red>此功能在本服务器上已关闭。"
+    not-an-arena: "<red>{arena} 不是掘一死战竞技场。"
+    closed: "<red>{arena} 已关闭。"
+    draft-not-admin: "<red>{arena} 尚未开放。"
+    no-floor: "<red>{arena} 还没有保存的地板。"
+    full: "<red>{arena} 的队列已满。"
+    dead: "<red>死亡时不可加入。"
+    in-vehicle: "<red>请先离开载具。"
+    busy: "<red>{arena} 正在进行回合或有玩家等待；测试回合需要竞技场空闲。"
+  vote:
+    voted: "<green>你的投票已记录。还需 {n} 票即可立即开始。"
+    starting: "<green>回合即将开始。"
+    not-queued: "<red>你没有在等待任何竞技场。/games join 竞技场"
+    not-waiting: "<gray>已有回合在进行；你在等待下一回合。"
+  not-an-arena: "<red>{course} 不是掘一死战竞技场。"
+  cannot-open: "<red>{arena} 需要先设置区域（用魔杖选角，/games region）。"
+  no-floor: "<red>{arena} 没有保存的地板：先建造，然后 /games spleef floor。"
+  stopped: "<gray>{arena} 的回合已结束，所有人的物品已归还。"
+  floor:
+    busy: "<red>{arena} 正在进行回合；请在回合之间保存地板。"
+    no-region: "<red>{arena} 需要先设置区域（用魔杖选角，/games region）。"
+    none: "<red>{arena} 的区域内没有地板方块（{materials}）。"
+    region-too-big: "<red>区域过大无法搜索（超过 {n} 个方块），请缩小。"
+    too-big: "<red>地板过大（各层超过 {n} 个方块）。"
+    palette: "<red>地板层中有超过 {n} 种不同方块，请减少种类。"
+    saved: "<green>{arena} 的地板已保存：{layers} 层共 {n} 个地板方块。低于 Y {y} 即淘汰（/games floor 可修改）。"
+  top:
+    header: "<gold>{arena} 胜场榜："
+    empty: "<gray>暂无胜场。"
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} 胜 <gray>（{rounds} 回合）"
+  spawn:
+    added: "<green>出生点 {n} 位于 {pos}。"
+    removed: "<gray>出生点 {n} 已移除。"
+    cleared: "<gray>{arena} 的出生点已移除；玩家将分散在地板上。"
+    no-such: "<red>不存在出生点 {n}。"
+    outside: "<red>请站在 {arena} 的区域内。"
+  sign:
+    title: "[掘一死战]"
+    queue: "{n}/{min} 等待"
+    running: "{n} 人游戏中"
+    join: "点击加入"
+    closed: "已关闭"
+    look: "<red>请看向一个告示牌（6 格以内）。"
+    added: "<green>位于 {pos} 的告示牌将加入 {arena}。"
+    removed: "<gray>位于 {pos} 的告示牌不再加入 {arena}。"
+  menu:
+    floor: "地板：{layers} 层共 {n} 个方块，低于 Y {y} 淘汰"
+    no-floor: "尚未保存地板"
+    save-floor: "保存地板"
+    save-floor-desc: "在区域中查找地板方块，并按当前状态保存地板"
+    round: "当前：{state} · {queue} 人等待 · {alive} 人游戏中"
+    no-spawns: "没有出生点：玩家将分散在最上层"
+    spawn-line: "出生点 {n}：{pos}"
+    spawn-add: "在此添加出生点"
+    spawn-add-desc: "你所站的位置和朝向"
+    hint-spawn: "左键：传送 · 两次 Shift+右键：删除"
+    test: "测试回合"
+    test-desc: "独自游玩竞技场；不计入统计"
+    stop: "结束回合"
+    reset-stats: "重置统计"
+    reset-stats-confirm: "删除 {arena} 的全部胜场和回合？"
+    reset-stats-done: "{arena} 的统计已重置。"
+    wins: "你的胜场：{n}"
+    queue: "{n}/{min} 等待"
+    running: "回合：剩余 {n} 人，{queue} 人等待"
+    join: "点击加入队列"
+    title: "竞技场 {arena}"
+    subtitle: "{state} · {spawns} 个出生点"
+  state:
+    waiting: "等待中"
+    countdown: "倒计时"
+    running: "回合进行中"
+    ended: "回合结束"
+    restoring: "正在恢复地板"
+  created: "<green>竞技场 {course} 已创建为草稿。建造地板，用魔杖标记周围区域（/games wand，然后 /games region），再保存地板（/games spleef floor）。"
+  lose-height: "<green>低于 Y {y} 的玩家将被淘汰。"
+spleef-rules:
+  min-players:
+    name: "开始所需人数"
+    desc: "队列中达到此人数即开始倒计时"
+  max-players:
+    name: "每回合人数"
+    desc: "其余玩家等待下一回合"
+  countdown-seconds:
+    name: "倒计时"
+    desc: "回合开始前的秒数"
+  decay-seconds:
+    name: "地板消失开始于"
+    desc: "开始后多少秒地板从边缘逐层消失（0 = 立即）"
+  ring-seconds:
+    name: "每圈时间"
+    desc: "消失地板每一圈的秒数（同一圈方块随机顺序消失）"
+  floor-materials:
+    name: "地板方块"
+    desc: "地板所用方块类型，用 ; 分隔（不允许沙子等会下落的方块）。修改后需重新保存地板"
+  snowballs:
+    name: "雪球"
+    desc: "装备中的雪球；击中可破坏一个地板方块"
+  stats-min-players:
+    name: "计入统计人数"
+    desc: "回合需达到的人数才计入胜场和回合"
+  off-floor-seconds:
+    name: "离开地板时间"
+    desc: "玩家站在非地板方块（边缘）上多少秒后被淘汰"
+
+qol:
+  denied: "你需要游戏权限。"
+  delete: "删除 {course} 会结束进行中的游戏并移除赛道及保存的竞技场地板。使用 /games delete {course} confirm 确认。"
+  request-delete: "请先使用 /games delete {course} 请求删除。"
+  idle: "没有可结束的回合。"
+  stop: "为所有玩家结束 {arena} 的回合吗？"
+  reset: "回到检查点"
+  leave-run: "离开赛道"
+  vote: "投票开始"
+  leave-queue: "离开队列"
+  stop-watching: "停止旁观"
+  leave-round: "离开回合"
+  play: "游玩"
+  boards: "排行榜"
+  manage: "管理赛道"
+  hub: "大厅"
+  back-hub: "返回大厅"
+  create: "创建赛道"
+  gate: "在此添加关卡门"
+  radius: "圆环半径"
+  width: "墙壁宽度"
+  height: "墙壁高度"
+  add: "添加"
+  remove: "移除"
+  back: "返回"
+  next: "下一步"
+  entry: "条目"
+  edit: "编辑条目"

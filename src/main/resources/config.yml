@@ -1,0 +1,53 @@
+# Vystorm Minigames: jump and run courses and elytra courses with checkpoints, rules per course, times and leaderboards;
+# spleef arenas with rounds and wins.
+# Courses are built in the game (/games create, /games wand, /games edit) and saved in plugins/VystormMinigames/courses.
+# Texts: plugins/VystormMinigames/lang/<language>.yml (Vystorm Core language system).
+#
+# Every part has an on/off switch, listed in Vystorm Core's /vadmin features; they apply at once without a restart.
+# A switched-off part does nothing and its commands answer "This feature is switched off on this server.".
+# Courses, times and saved player states stay saved.
+
+# Jump and run courses. Off: no run can start; running runs end and every player gets their things back.
+parkour:
+  enabled: true
+
+# Best times per course: /games top, the course menus, placeholders and Vystorm Boards. Off: times are still
+# kept for running runs, but nothing is shown and no new time is saved.
+leaderboards:
+  enabled: true
+
+# A tile for the minigames in Vystorm Core's main menu (/vmenu).
+menu-tile:
+  enabled: true
+
+# Console commands a course runs when a player finishes (set per course in the course menu).
+finish-commands:
+  enabled: true
+
+# Courses may hide other players from runners (set per course).
+hide-players:
+  enabled: true
+
+# Elytra courses with rings, boost rings and a launch point. Off: no elytra run can start; running ones end.
+elytra:
+  enabled: true
+  # Run the reachability check (as the "Check the course" button does) after every ring edit, for courses with at
+  # most 40 rings. It runs off the server thread; off by default.
+  check-after-edit: false
+
+# Spleef arenas: a queue, rounds with a countdown, a floor that breaks at once and is restored after every round,
+# wins and rounds per player. Off: no round starts; running rounds end, every player gets their things back and
+# the floor is restored.
+spleef:
+  enabled: true
+  # Players who are out watch the rest of the round as spectators inside the arena. Off: they get their things back
+  # at once and stand where they were before the round (or at the arena's exit point).
+  spectators: true
+  # Signs an admin registers with /games spleef sign show the arena's queue and join it on a right click.
+  join-signs: true
+  # How many floor blocks are put back per server tick after a round (a 41x41 floor of three layers is about 5,000).
+  restore-blocks-per-tick: 1000
+
+# Minecart courses. Not available in this version.
+minecart:
+  enabled: false

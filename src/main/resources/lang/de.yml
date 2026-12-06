@@ -1,0 +1,731 @@
+feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
+not-available-yet: "in dieser Version noch nicht verfügbar"
+switches:
+  parkour: "Jump-and-Run-Strecken mit Checkpoints und Zeiten"
+  leaderboards: "Bestzeiten pro Strecke, Bestenlisten und Platzhalter"
+  menu-tile: "Minispiele-Kachel im Hauptmenü"
+  finish-commands: "Konsolenbefehle, die eine Strecke beim Zieleinlauf ausführt"
+  hide-players: "Strecken dürfen andere Spieler für Läufer ausblenden"
+  elytra: "Elytra-Strecken mit Ringen, Boost-Ringen und Startpunkt in der Luft"
+  spleef: "Spleef-Arenen mit Warteschlange, Runden, einem Boden, der zurückkommt, und Siegen"
+  minecart: "Lorenstrecken (in dieser Version noch nicht verfügbar)"
+  spleef-spectators: "Ausgeschiedene sehen den Rest der Runde als Zuschauer"
+  join-signs: "Schilder, die die Warteschlange einer Arena zeigen und per Klick beitreten"
+switch-names:
+  parkour: "Jump and Run"
+  leaderboards: "Bestenlisten"
+  menu-tile: "Kachel im Hauptmenü"
+  finish-commands: "Befehle im Ziel"
+  hide-players: "Andere Spieler ausblenden"
+  elytra: "Elytra-Strecken"
+  spleef: "Spleef"
+  minecart: "Lorenstrecken"
+  spleef-spectators: "Spleef-Zuschauer"
+  join-signs: "Beitrittsschilder"
+unknown-course: "<red>Es gibt keine Strecke „{course}“."
+save-failed: "<red>Speichern fehlgeschlagen; siehe Server-Log."
+console-menu: "<gray>Das Menü ist für Spieler. Versuch /games top STRECKE."
+leave:
+  none: "<gray>Du bist in keinem Lauf."
+top:
+  header: "<gold>Bestzeiten auf {course}:"
+  empty: "<gray>Noch keine Zeiten."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>Eine Strecken-ID hat 1 bis 32 Zeichen: a-z, 0-9, _ und -."
+  mode-unavailable: "<red>Dieser Spielmodus ist in dieser Version noch nicht verfügbar."
+  exists: "<red>Die Strecke {course} gibt es schon."
+  done: "<green>Strecke {course} als Entwurf angelegt. Markiere den Bereich mit dem Stab (/games wand, dann /games region) und setze Tore (/games gate add start)."
+edit:
+  done: "<green>Du bearbeitest {course}. Tor-, Bereichs- und Bodenbefehle gelten jetzt dafür."
+  none: "<red>Wähle zuerst eine Strecke: /games edit STRECKE"
+wand:
+  name: "Streckenstab"
+  given: "<green>Linksklick: erste Ecke. Rechtsklick: zweite Ecke. Dann /games region."
+  corner: "<gray>Ecke {n}: {pos}"
+gate:
+  added: "<green>{kind} als Tor {n} gesetzt."
+  no-such: "<red>Es gibt kein Tor {n}."
+  removed: "<yellow>Tor {n} entfernt."
+  too-close: "<red>Zu nah an Tor {n} ({distance} m). Stell dich mindestens {min} m entfernt hin."
+  start-exists: "<red>Die Strecke hat schon einen Start."
+  need-start: "<red>Setze zuerst den Start: /games gate add start"
+  finish-exists: "<red>Das Ziel ist das letzte Tor. Entferne es zuerst, um weitere Tore zu setzen."
+region:
+  need-corners: "<red>Markiere zuerst beide Ecken mit dem Stab (/games wand)."
+  done: "<green>Bereich von {course}: {min} bis {max}."
+floor:
+  done: "<green>Spieler unter Y {y} kommen zurück zu ihrem letzten Checkpoint."
+state:
+  cannot-open: "<red>{course} braucht einen Bereich, einen Start und ein Ziel, bevor sie öffnen kann."
+  no-glider: "<red>{course} gibt Spielern nichts zum Gleiten. Schalte die Regel „Strecken-Elytra“ in /games edit ein oder lege eine Elytra ins Kit, dann öffne sie."
+  open: "<green>{course} ist offen."
+  closed: "<yellow>{course} ist geschlossen."
+delete:
+  done: "<yellow>{course} wurde gelöscht. Die Datei liegt in courses/deleted."
+kind:
+  start: "Start"
+  checkpoint: "Checkpoint"
+  finish: "Ziel"
+state-name:
+  draft: "Entwurf"
+  open: "offen"
+  closed: "geschlossen"
+rule:
+  pearls: "<red>Enderperlen und Chorusfrüchte sind auf dieser Strecke nicht erlaubt."
+  command: "<red>Dieser Befehl ist während eines Laufs nicht erlaubt. /games leave beendet den Lauf."
+elytra:
+  item-refused: "<red>Diese Strecke erlaubt diesen Gegenstand während des Laufs nicht."
+boost:
+  none: "Keiner"
+  facing: "In Ringrichtung"
+  look: "In Blickrichtung"
+  restore: "Mindesttempo wiederherstellen"
+ring:
+  boost-set: "<green>Ring {n}: Boost {kind}, {strength} Blöcke pro Tick."
+  not-elytra: "<red>Das geht nur auf Elytra-Strecken."
+  not-a-ring: "<red>Tor {n} ist kein Ring."
+launch:
+  done: "<green>Startpunkt von {course}: {pos}, in deine Blickrichtung. Spieler starten hier im Gleitflug."
+  past-start: "<red>Stell dich mindestens {min} m vor den Startring (auf die Seite, von der die Spieler kommen)."
+  no-start: "<red>Füge zuerst den Startring hinzu: /games gate add start"
+exit:
+  done: "<green>Ausgangspunkt von {course}: {pos}. Hier stehen Spieler nach einem Lauf, wenn sie sonst direkt vor dem Start landen würden."
+  cleared: "<green>{course} hat keinen eigenen Ausgangspunkt mehr; Spieler stehen nach einem Lauf am Startpunkt."
+  at-start: "<red>Stell dich mindestens {min} m vom Starttor weg; ein Ausgangspunkt dort würde sofort den nächsten Lauf starten."
+  other-world: "<red>Stell dich in die Welt von {course}."
+check:
+  started: "<gray>Prüfe {course} mit dem Flugmodell (ohne Raketen) ..."
+  busy: "<yellow>Es läuft schon eine Streckenprüfung. Versuch es gleich noch einmal."
+  ok: "<green>{course}: Das Modell erreicht jeden Ring. Flieg selbst, um sicher zu sein."
+  failed: "<red>Die Prüfung von {course} ist fehlgeschlagen; siehe Server-Log."
+  header: "<yellow>{course}: {n} Warnungen vom Flugmodell (ein Modell, kein Spieler):"
+  unreachable: "<red>· Ring {n} ist vom Ring davor ohne Rakete nicht erreichbar."
+  edge: "<yellow>· Ring {n} wird nur am Rand erreicht ({value} Blöcke von der Mitte)."
+  slow: "<yellow>· Nach Ring {n} sind Spieler langsam: {value} m/s (unter 15)."
+  climbs-forever: "<yellow>· Bis Ring {n}: Wiederherstell-Ringe steigen hintereinander; so eine Kette hebt Spieler ohne Fliegen."
+protect:
+  denied: "<red>Das ist eine Minispiel-Strecke. Nur Admins, die sie bearbeiten, können hier Blöcke ändern."
+kit-save: "Kit speichern"
+kit-discard: "Änderungen verwerfen"
+kit-conflict: "Das Kit wurde geändert. Öffne den Editor erneut."
+waiting-place: "{arena} · Warteschlange #{n} · {left} spielen"
+counted: "Gewertet"
+practice: "Training"
+off-floor-warning: "Zurück aufs Feld · {s}s"
+boundary-warning: "Zurück zu {course} · {s}s"
+limit-warning: "{time} · Limit {limit} · Noch {s}s"
+rearm-hint: "Bewege dich eine Sekunde lang mehr als zwei Blöcke vom Start entfernt."
+interaction-hint: "Die Kursregeln sperren diese Aktion."
+checkpoint-missed: "Zurück zu Kontrollpunkt {n}."
+kit-too-large: "Das Arenakit überschreitet die freien Inventarplätze."
+floor-progress: "Bodenaufnahme {arena} · {n}%"
+preset-invalid: "Wähle einen Kurs desselben Modus als Vorlage."
+rematch-on: "Du wartest danach auf eine weitere Runde."
+rematch-off: "Revanche abgesagt."
+course-staged: "Änderungen für {course} vorgemerkt. Aktive Läufer: {n}. /games publish {course}"
+publish-pending: "Keine veröffentlichbaren Änderungen für {course}. Aktive Läufer: {n}."
+course-published: "{course} veröffentlicht."
+gate-location: "Tor {n} · {pos}"
+hud-quiet: "Reduzierte Anzeige"
+hud-normal: "Normale Anzeige"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Sturz"
+reset-ground: "Boden"
+reset-water: "Wasser"
+reset-trap: "Falle"
+reset-wall: "Wand"
+reset-manual: "Zurückgesetzt"
+floor-stale: "Der Boden von {arena} wurde geändert. Prüfen und /games spleef floor ausführen."
+region-preview: "Ecken {a} / {b} · {size} Blöcke"
+vote-hint: "Abstimmen mit /games start."
+invalid-materials: "Ungültige Bodenblöcke: {names}"
+import-unavailable: "Der Import benötigt eine leere Arena und ein lesbares Archiv."
+unsafe-gates: "Unsichere Tore oder Startpunkte: {positions}"
+run-restarted: "{course} neu gestartet."
+stats-threshold: "Die Wertungsgrenze überschreitet die Kapazität. Jede Runde ist Training."
+recovery-pending: "Deine Wiederherstellung steht aus. Das Team kann /games reload ausführen."
+practice-finish: "Training · {course} · {time}"
+wand-full: "Mach einen Inventarplatz für den Stab frei."
+start:
+  world-unavailable: "Die Kurswelt ist vorübergehend nicht verfügbar."
+  started: "<green>Lauf auf {course} gestartet. Los!"
+  armed: "<yellow>{course}: lauf durch den Start, dann läuft die Zeit."
+  in-run: "<red>Du bist schon in einem Lauf. /games leave beendet ihn."
+  course-closed: "<red>{course} ist geschlossen."
+  draft-not-admin: "<red>{course} wird noch gebaut."
+  vetoed: "<red>Der Lauf konnte hier nicht starten."
+  no-start-gate: "<red>{course} braucht zuerst einen Start und ein Ziel."
+  save-failed: "<red>Deine Sachen konnten nicht gespeichert werden, darum startet der Lauf nicht. Es wurde nichts geändert."
+  in-vehicle: "<red>Steig zuerst aus dem Fahrzeug aus, dann starte den Lauf."
+  dead: "<red>Erst wiederbeleben, dann den Lauf starten."
+  no-glider: "<red>{course} gibt dir nichts zum Gleiten und kann deshalb nicht starten. Ein Admin muss „Strecken-Elytra“ einschalten oder eine Elytra ins Kit legen."
+  in-arena: "<red>Du wartest auf eine Spleef-Arena oder spielst dort. Erst /games leave."
+run:
+  started: "<green>Los! Die Zeit läuft."
+  checkpoint: "<aqua>Checkpoint {n} <gray>{time}"
+  finish: "<gold>{course} geschafft in {time} <gray>({resets} Resets) <gold>Platz {rank}"
+  finish-unranked: "<gold>{course} geschafft in {time} <gray>({resets} Resets)"
+  new-best: "<green>Neue persönliche Bestzeit!"
+  aborted: "<yellow>Lauf beendet: {reason}. Deine Sachen sind zurück."
+  timer: "<white>{time} <gray>· {course} · Resets {resets}"
+  split-ahead: "<white>{time} <gray>· Checkpoint {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· Checkpoint {n} <red>{split}"
+  armed-bar: "<yellow>{course}: lauf durch den Start"
+  ring-missed: "<red>Ring {n} verpasst: Die nächsten Ringe zählen erst, wenn du ihn durchfliegst. Flieg zurück oder /games reset."
+reason:
+  course-closed: "{course} wurde geschlossen"
+  left: "du hast ihn verlassen"
+  quit: "du hast dich ausgeloggt"
+  region: "du hast die Strecke verlassen"
+  time-limit: "die Zeit ist um"
+  foreign-teleport: "du wurdest wegteleportiert"
+  world-change: "du hast die Welt gewechselt"
+  gamemode: "dein Spielmodus hat sich geändert"
+  disable: "die Minispiele wurden beendet"
+  rules-changed: "die Regeln der Strecke haben sich geändert"
+  death: "du bist gestorben"
+  course-removed: "die Strecke wurde entfernt oder ihre Datei hat einen Fehler"
+reload:
+  done: "<green>Streckendateien und Bestenlisten neu gelesen: {courses} Strecken. Beendete Läufe: {aborted}."
+  changed: "<yellow>Tore oder Zeitregeln geändert (neue Bestenliste): {list}"
+  broken: "<red>{n} Streckendateien haben Fehler und wurden nicht geladen. Die Konsole nennt sie."
+menu:
+  title: "Minispiele"
+  desc: "Jump-and-Run-Strecken, Zeiten und Bestenlisten"
+  courses: "Strecken"
+  empty: "Noch keine offenen Strecken."
+  best: "Deine Bestzeit: {time}"
+  no-best: "Noch keine Zeit"
+  players: "{n} spielen"
+  play: "Klicken zum Spielen"
+  gone: "Diese Strecke ist nicht mehr offen."
+  chat-header: "<gold>Offene Strecken (/games play STRECKE):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} spielen"
+course:
+  menu-title: "Strecke"
+  unknown: "Diese Strecke gibt es nicht mehr."
+  title: "Strecke {course}"
+  subtitle: "{state} · {gates} Tore · Layout {version}"
+  rules: "Regeln"
+  gates: "Tore"
+  no-gates: "Noch keine Tore. Stell dich dorthin, wo ein Tor hin soll: /games gate add start"
+  gate-line: "{n}. {kind}"
+  gate-tp: "Teleport"
+  gate-move: "Hierher"
+  gate-delete: "Löschen"
+  actions: "Aktionen"
+  test: "Testlauf"
+  open: "Öffnen"
+  close: "Schließen"
+  cannot-open: "Die Strecke braucht zuerst einen Bereich, einen Start und ein Ziel."
+  no-glider: "Spieler hätten nichts zum Gleiten: schalte zuerst „Strecken-Elytra“ ein oder lege eine Elytra ins Kit."
+  reset-board: "Bestenliste zurücksetzen"
+  reset-confirm-title: "Bestenliste zurücksetzen?"
+  reset-confirm: "Alle Zeiten von {course} werden entfernt."
+  reset-done: "Die Bestenliste von {course} wurde zurückgesetzt."
+  kit-count: "Gegenstände im Kit: {n}"
+  effects-count: "Gesetzte Effekte: {n}"
+  kit-title: "Kit von {course}"
+  kit-saved: "<green>Kit gespeichert: {n} Gegenstände."
+  layout-changed: "<yellow>Diese Änderung betrifft die Zeiten: eine neue Bestenliste beginnt (Layout {version}). Die alte bleibt erhalten."
+  elytra: "Elytra"
+  boost: "Boost"
+  strength: "Stärke (Blöcke pro Tick)"
+  check: "Strecke prüfen"
+  check-desc: "Fliegt die Strecke mit einem Flugmodell und warnt vor schwer oder nicht erreichbaren Ringen"
+  chest:
+    "on": "AN"
+    "off": "AUS"
+    hint-toggle: "Klick: umschalten"
+    hint-choice: "Linksklick: weiter · Rechtsklick: zurück"
+    hint-number: "Linksklick: +{step} · Rechtsklick: −{step} · mit Shift: zehn Schritte"
+    hint-text: "Im Bildschirmmenü (mit dem Ressourcenpaket) oder in der Streckendatei ändern"
+    hint-kit: "Klick: Ausrüstung bearbeiten"
+    hint-effects: "Klick: deine aktuellen Effekte übernehmen"
+    hint-gate: "Linksklick: teleportieren · Rechtsklick: hierher versetzen · Shift + Rechtsklick: löschen"
+    hint-boost: "Links-/Rechtsklick: Art · Shift + Links-/Rechtsklick: Stärke ±0,05"
+    hint-twice: "Zum Bestätigen zweimal klicken"
+    confirm: "Zum Bestätigen noch einmal klicken"
+    confirm-delete: "Zum Löschen noch einmal Shift + Rechtsklick"
+    previous: "Vorherige Seite"
+    next: "Nächste Seite"
+    page: "Seite {page} von {pages}"
+  spleef: "Spleef"
+  arena: "Arena"
+rules:
+  elytra:
+    name: "Elytra erlaubt"
+    desc: "Spieler dürfen mit Elytren gleiten"
+  fireworks:
+    name: "Raketenschub erlaubt"
+    desc: "Spieler dürfen sich mit Raketen beschleunigen"
+  effects:
+    name: "Effekte"
+    desc: "Während des Laufs entfernt und gesperrt, oder feste Effekte der Strecke"
+    values:
+      cleared: "Entfernt"
+      fixed: "Feste Effekte"
+  pearls:
+    name: "Enderperlen erlaubt"
+    desc: "Enderperlen und Chorusfrüchte dürfen teleportieren"
+  riptide:
+    name: "Sog erlaubt"
+    desc: "Dreizacke mit Sog aus dem Kit behalten die Verzauberung"
+  damage:
+    name: "Schaden"
+    desc: "Schaden während des Laufs; tödlicher Schaden bringt zum Checkpoint zurück"
+    values:
+      "off": "<red>AUS"
+      fall_only: "Nur Fallschaden"
+      "on": "<green>AN"
+  pvp:
+    name: "PvP"
+    desc: "Spieler auf der Strecke dürfen sich schlagen"
+  pushing:
+    name: "Schubsen"
+    desc: "Aus: Läufer werden nicht geschubst und schubsen niemanden (braucht das Haupt-Scoreboard und kein anderes Team)"
+    not-active: "Für diesen Spieler nicht aktiv: ein anderes Plugin verwaltet die Scoreboard-Teams."
+  interact-redstone:
+    name: "Knöpfe und Hebel"
+    desc: "Spieler dürfen Knöpfe und Hebel benutzen; Druckplatten gehen immer"
+  hide-players:
+    name: "Andere Spieler ausblenden"
+    desc: "Läufer sehen keine anderen Spieler"
+  any-order:
+    name: "Checkpoints in beliebiger Reihenfolge"
+    desc: "Checkpoints zählen in jeder Reihenfolge; das Ziel braucht alle"
+  reset-penalty-millis:
+    name: "Strafe pro Reset (ms)"
+    desc: "Millisekunden, die pro Reset zur Zeit kommen"
+  time-limit-seconds:
+    name: "Zeitlimit (s)"
+    desc: "Der Lauf endet, wenn die Zeit um ist; 0 = kein Limit"
+  start-by-walking:
+    name: "Start durch Hindurchlaufen"
+    desc: "Durch den Start laufen beginnt einen Lauf; aus = nur über Menü oder Befehl"
+  restart-on-start:
+    name: "Neustart am Start"
+    desc: "Wer im Lauf erneut durch den Start läuft, beginnt von vorn"
+  allowed-commands:
+    name: "Erlaubte Befehle"
+    desc: "Befehle, die im Lauf erlaubt sind, getrennt durch ;"
+  finish-mode:
+    name: "Befehle im Ziel laufen"
+    desc: "Beim ersten Zieleinlauf, bei jeder neuen Bestzeit oder bei jedem Zieleinlauf"
+    values:
+      first: "Erster Zieleinlauf"
+      best: "Persönliche Bestzeit"
+      every: "Jeder Zieleinlauf"
+  finish-cooldown-seconds:
+    name: "Abklingzeit der Zielbefehle (s)"
+    desc: "Sekunden zwischen zwei Ausführungen der Zielbefehle (jeder Zieleinlauf)"
+  finish-commands:
+    name: "Befehle im Ziel"
+    desc: "Konsolenbefehle im Ziel, {player} ist der Spieler; getrennt durch ;"
+  kit:
+    name: "Kit"
+    desc: "Gegenstände für den Lauf; klicken zum Bearbeiten"
+  fixed-effects:
+    name: "Feste Effekte"
+    desc: "Klicken, um deine aktuellen Effekte als feste Effekte der Strecke zu nehmen"
+elytra-rules:
+  boost-cap:
+    name: "Tempolimit (Blöcke pro Tick)"
+    desc: "Kein Ring-Boost macht Spieler schneller; 1 = 20 m/s, Standard 3.0"
+  start-speed:
+    name: "Starttempo (Blöcke pro Tick)"
+    desc: "Tempo am Startpunkt und nach einem Reset, in Blickrichtung; Standard 1.5 (30 m/s)"
+  course-elytra:
+    name: "Strecken-Elytra"
+    desc: "Spieler bekommen für den Lauf eine unzerstörbare Elytra (danach weg)"
+  fireworks:
+    name: "Raketen"
+    desc: "Raketen-Boosts: verboten, erlaubt, oder nur die Strecken-Raketen vom Start"
+    values:
+      forbidden: "Verboten"
+      allowed: "Erlaubt"
+      course: "Nur Strecken-Raketen"
+  rockets:
+    name: "Strecken-Raketen"
+    desc: "Wie viele Strecken-Raketen Spieler am Start bekommen"
+  rocket-power:
+    name: "Flugdauer der Raketen"
+    desc: "Flugdauer der Strecken-Raketen, 1 bis 3"
+  ground:
+    name: "Boden berühren"
+    desc: "Zurück zum letzten Ring, oder erlaubt (durch Springen wieder abheben)"
+    values:
+      reset: "Zurücksetzen"
+      allowed: "Erlaubt"
+  water:
+    name: "Wasser und Lava"
+    desc: "Wasser oder Lava berühren: zurück zum letzten Ring, oder erlaubt"
+    values:
+      reset: "Zurücksetzen"
+      allowed: "Erlaubt"
+  traps:
+    name: "Spinnweben und Pulverschnee"
+    desc: "Spinnweben, Pulverschnee und Beerensträucher: Fallen, oder ein Reset"
+    values:
+      trap: "Fallen"
+      reset: "Zurücksetzen"
+  wall-penalty-millis:
+    name: "Strafe bei Wandtreffer (ms)"
+    desc: "Ein Wandtreffer macht keinen Schaden und setzt zum letzten Ring zurück; diese Zeit kommt dazu"
+  movement-items:
+    name: "Windkugeln, Streitkolben, Speere"
+    desc: "Gegenstände, die ihren Nutzer schieben: Windkugeln, Streitkolben-Stöße, Speer-Ausfälle"
+  foreign-pushes:
+    name: "Stöße von anderen"
+    desc: "Rückstoß von anderen und Stöße anderer Plugins (Strecken-Boosts wirken immer)"
+commands:
+  games:
+    description: "Minispiele: Jump-and-Run-Strecken und ihre Bestzeiten (/games, /minigames, /vminigames)"
+    aliases: [minispiele]
+    sub:
+      play:
+        name: spielen
+        aliases: []
+        description: "Einen Lauf auf einer Strecke starten"
+        args:
+          course: STRECKE
+      leave:
+        name: verlassen
+        aliases: []
+        description: "Deinen Lauf beenden; deine Sachen kommen zurück"
+      reset:
+        name: reset
+        aliases: []
+        description: "Zurück zum letzten Checkpoint"
+      top:
+        name: top
+        aliases: [bestenliste]
+        description: "Bestzeiten einer Strecke"
+        args:
+          course: STRECKE
+      create:
+        name: erstellen
+        aliases: []
+        description: "Eine Strecke anlegen (Admin)"
+        args:
+          id: ID
+          mode: MODUS
+      edit:
+        name: bearbeiten
+        aliases: []
+        description: "Eine Strecke bearbeiten: Menü, Tore, Bereich (Admin)"
+        args:
+          course: STRECKE
+      wand:
+        name: stab
+        aliases: []
+        description: "Den Stab zum Markieren der Ecken holen (Admin)"
+      gate:
+        name: tor
+        aliases: []
+        description: "Tore der bearbeiteten Strecke setzen oder entfernen (Admin)"
+        sub:
+          add:
+            name: setzen
+            aliases: []
+            description: "Ein Tor dort setzen, wo du stehst, in Blickrichtung"
+            args:
+              kind: ART
+              shape: FORM
+              a: GRÖSSE
+              b: HÖHE
+          remove:
+            name: entfernen
+            aliases: []
+            description: "Ein Tor über seine Nummer entfernen"
+            args:
+              n: NUMMER
+      region:
+        name: bereich
+        aliases: []
+        description: "Den Bereich aus den zwei Stab-Ecken setzen (Admin)"
+      floor:
+        name: boden
+        aliases: []
+        description: "Die Höhe setzen, unter der Spieler zurückgesetzt werden (Admin)"
+        args:
+          y: Y
+      open:
+        name: öffnen
+        aliases: [oeffnen]
+        description: "Eine Strecke für Spieler öffnen (Admin)"
+        args:
+          course: STRECKE
+      close:
+        name: schließen
+        aliases: [schliessen]
+        description: "Eine Strecke schließen (Admin)"
+        args:
+          course: STRECKE
+      delete:
+        name: löschen
+        aliases: [loeschen]
+        description: "Eine Strecke löschen (Admin)"
+        args:
+          course: STRECKE
+          confirmation: "bestätigen"
+      reload:
+        name: neuladen
+        aliases: []
+        description: "Streckendateien und Bestenlisten neu lesen (Admin)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Einstellungen eines Rings der Elytra-Strecke, die du bearbeitest (Admin)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Boost eines Rings setzen: Art und Stärke in Blöcken pro Tick"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Festlegen, wo Spieler nach einem Lauf auf der bearbeiteten Strecke stehen (Admin; clear = Startpunkt)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Startpunkt und Richtung der Elytra-Strecke dort setzen, wo du bist (Admin)"
+      test:
+        name: test
+        aliases: []
+        description: "Testlauf, auch auf einem Entwurf (Admin)"
+        args:
+          course: STRECKE
+      join:
+        name: "join"
+        aliases: []
+        description: "Der Warteschlange einer Spleef-Arena beitreten"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "Für den Start der Runde deiner Arena stimmen"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Die Spleef-Arena einrichten, die du bearbeitest (Admin)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Den Boden in der Region suchen und speichern"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Startpunkte der Arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Startpunkt hinzufügen, wo du stehst"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Startpunkt nach Nummer entfernen"
+                args:
+                  n: "NUMMER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Alle Startpunkte entfernen"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Das Schild, auf das du schaust, zum Beitrittsschild machen (nochmal: nicht mehr)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Die Runde einer Arena jetzt beenden; alle bekommen ihre Sachen zurück"
+            args:
+              arena: "ARENA"
+    values:
+      confirm: "bestätigen"
+      parkour: parkour
+      elytra: elytra
+      spleef: spleef
+      minecart: lore
+      start: start
+      checkpoint: checkpoint
+      finish: ziel
+      plate: platte
+      wall: wand
+      ring: ring
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>Du wartest auf {arena}: {n} in der Warteschlange, eine Runde beginnt ab {min}. /games start stimmt für einen früheren Start, /games leave verlässt die Warteschlange."
+  unqueued: "<gray>Du hast die Warteschlange von {arena} verlassen."
+  left: "<gray>Du hast die Runde in {arena} verlassen; deine Sachen sind zurück."
+  countdown-started: "<yellow>Die Runde in {arena} beginnt in {s} Sekunden."
+  countdown-bar: "<yellow>{arena}: die Runde beginnt in {s} s"
+  countdown-cancelled: "<gray>Der Countdown in {arena} wurde gestoppt: zu wenige Spieler warten."
+  round-started: "<green>Los! {n} Spieler in {arena}. Brich den Boden unter den anderen weg; wer zuletzt steht, gewinnt."
+  test-started: "<green>Testrunde in {arena}: Blöcke abbauen, fallen beendet sie. Nichts zählt."
+  you-out: "<red>Du bist raus ({reason})."
+  out: "<gray>{name} ist raus. Noch {left}."
+  why:
+    fall: "gefallen"
+    region: "Arena verlassen"
+    off-floor: "zu lange neben dem Boden gestanden"
+    death: "gestorben"
+    left: "verlassen"
+    quit: "Server verlassen"
+  winner: "<gold>{name} gewinnt in {arena}!"
+  draw: "<gold>Unentschieden in {arena}: {name}."
+  void: "<gray>Die Runde in {arena} endete ohne Sieger."
+  test-ended: "<gray>Die Testrunde in {arena} ist vorbei."
+  bar: "<white>Noch {left} <gray>· <yellow>der Boden verschwindet in {s} s"
+  bar-decay: "<white>Noch {left} <gray>· <red>der Boden verschwindet!"
+  join:
+    queued: "<green>Du wartest auf {arena}."
+    already-queued: "<gray>Du wartest schon auf {arena} oder spielst dort."
+    in-other-arena: "<red>Du wartest auf eine andere Arena oder spielst dort. Erst /games leave."
+    in-run: "<red>Du bist in einem Lauf. /games leave beendet ihn zuerst."
+    feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
+    not-an-arena: "<red>{arena} ist keine Spleef-Arena."
+    closed: "<red>{arena} ist geschlossen."
+    draft-not-admin: "<red>{arena} ist noch nicht geöffnet."
+    no-floor: "<red>{arena} hat noch keinen gespeicherten Boden."
+    full: "<red>Die Warteschlange von {arena} ist voll."
+    dead: "<red>Nicht, solange du tot bist."
+    in-vehicle: "<red>Steig zuerst aus dem Fahrzeug aus."
+    busy: "<red>In {arena} läuft eine Runde oder Spieler warten; eine Testrunde braucht die Arena leer."
+  vote:
+    voted: "<green>Deine Stimme zählt. Noch {n} für einen Start jetzt."
+    starting: "<green>Die Runde beginnt."
+    not-queued: "<red>Du wartest auf keine Arena. /games join ARENA"
+    not-waiting: "<gray>Es läuft schon eine Runde; du wartest auf die nächste."
+  not-an-arena: "<red>{course} ist keine Spleef-Arena."
+  cannot-open: "<red>{arena} braucht zuerst eine Region (Ecken mit dem Stab, /games region)."
+  no-floor: "<red>{arena} hat keinen gespeicherten Boden: bauen, dann /games spleef floor."
+  stopped: "<gray>Die Runde in {arena} wurde beendet; alle haben ihre Sachen zurück."
+  floor:
+    busy: "<red>In {arena} läuft eine Runde; speichere den Boden zwischen den Runden."
+    no-region: "<red>{arena} braucht zuerst eine Region (Ecken mit dem Stab, /games region)."
+    none: "<red>Keine Bodenblöcke ({materials}) in der Region von {arena}."
+    region-too-big: "<red>Die Region ist zu groß zum Durchsuchen (mehr als {n} Blöcke); mach sie kleiner."
+    too-big: "<red>Der Boden ist zu groß (mehr als {n} Blöcke in seinen Lagen)."
+    palette: "<red>Die Bodenlagen enthalten mehr als {n} verschiedene Blöcke; nimm weniger Sorten."
+    saved: "<green>Boden von {arena} gespeichert: {n} Bodenblöcke in {layers} Lagen. Unter Y {y} ist man raus (/games floor ändert das)."
+  top:
+    header: "<gold>Meiste Siege in {arena}:"
+    empty: "<gray>Noch keine Siege."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} Siege <gray>({rounds} Runden)"
+  spawn:
+    added: "<green>Startpunkt {n} bei {pos}."
+    removed: "<gray>Startpunkt {n} entfernt."
+    cleared: "<gray>Startpunkte von {arena} entfernt; Spieler werden über den Boden verteilt."
+    no-such: "<red>Es gibt keinen Startpunkt {n}."
+    outside: "<red>Stell dich in die Region von {arena}."
+  sign:
+    title: "[Spleef]"
+    queue: "{n}/{min} warten"
+    running: "{n} spielen"
+    join: "Klick: beitreten"
+    closed: "Geschlossen"
+    look: "<red>Schau auf ein Schild (bis 6 Blöcke entfernt)."
+    added: "<green>Das Schild bei {pos} tritt {arena} bei."
+    removed: "<gray>Das Schild bei {pos} tritt {arena} nicht mehr bei."
+  menu:
+    floor: "Boden: {n} Blöcke in {layers} Lagen, raus unter Y {y}"
+    no-floor: "Noch kein Boden gespeichert"
+    save-floor: "Boden speichern"
+    save-floor-desc: "Sucht die Bodenblöcke in der Region und speichert den Boden, wie er jetzt ist"
+    round: "Jetzt: {state} · {queue} warten · {alive} spielen"
+    no-spawns: "Keine Startpunkte: Spieler werden über die oberste Lage verteilt"
+    spawn-line: "Start {n}: {pos}"
+    spawn-add: "Startpunkt hier"
+    spawn-add-desc: "Wo du stehst, mit deiner Blickrichtung"
+    hint-spawn: "Linksklick: teleportieren · zweimal Shift-Rechtsklick: löschen"
+    test: "Testrunde"
+    test-desc: "Die Arena allein spielen; nichts zählt"
+    stop: "Runde beenden"
+    reset-stats: "Statistik zurücksetzen"
+    reset-stats-confirm: "Alle Siege und Runden in {arena} löschen?"
+    reset-stats-done: "Statistik von {arena} zurückgesetzt."
+    wins: "Deine Siege: {n}"
+    queue: "{n}/{min} warten"
+    running: "Runde: noch {n}, {queue} warten"
+    join: "Klick: in die Warteschlange"
+    title: "Arena {arena}"
+    subtitle: "{state} · {spawns} Startpunkte"
+  state:
+    waiting: "wartet"
+    countdown: "Countdown"
+    running: "Runde läuft"
+    ended: "Runde vorbei"
+    restoring: "Boden wird wiederhergestellt"
+  created: "<green>Arena {course} als Entwurf angelegt. Boden bauen, Region darum mit dem Stab markieren (/games wand, dann /games region) und den Boden speichern (/games spleef floor)."
+  lose-height: "<green>Spieler unter Y {y} sind raus."
+spleef-rules:
+  min-players:
+    name: "Spieler zum Start"
+    desc: "Spieler in der Warteschlange, die den Countdown starten"
+  max-players:
+    name: "Spieler pro Runde"
+    desc: "Weitere warten auf die nächste Runde"
+  countdown-seconds:
+    name: "Countdown"
+    desc: "Sekunden bis eine Runde beginnt"
+  decay-seconds:
+    name: "Boden verschwindet nach"
+    desc: "Sekunden nach dem Start, ab denen der Boden vom Rand her verschwindet, Lage für Lage (0 = sofort)"
+  ring-seconds:
+    name: "Zeit pro Ring"
+    desc: "Sekunden pro Ring des verschwindenden Bodens (die Blöcke eines Rings in zufälliger Reihenfolge)"
+  floor-materials:
+    name: "Bodenblöcke"
+    desc: "Blocksorten des Bodens, getrennt durch ; (fallende Blöcke wie Sand sind nicht erlaubt). Danach den Boden neu speichern"
+  snowballs:
+    name: "Schneebälle"
+    desc: "Schneebälle im Kit; ein Treffer bricht einen Bodenblock"
+  stats-min-players:
+    name: "Statistik ab"
+    desc: "Spieler, die eine Runde braucht, damit sie für Siege und Runden zählt"
+  off-floor-seconds:
+    name: "Zeit neben dem Boden"
+    desc: "Sekunden, die ein Spieler auf einem Block stehen darf, der kein Boden ist (der Rand), bevor er raus ist"
+
+qol:
+  denied: "Du brauchst eine Spielberechtigung."
+  delete: "Das Löschen von {course} beendet laufende Spiele und entfernt den Kurs und den gespeicherten Arenaboden. Bestätige mit /games delete {course} confirm."
+  request-delete: "Fordere das Löschen zuerst mit /games delete {course} an."
+  idle: "Es läuft keine Runde."
+  stop: "Die Runde in {arena} für alle beenden?"
+  reset: "Zum Kontrollpunkt"
+  leave-run: "Lauf verlassen"
+  vote: "Für Start stimmen"
+  leave-queue: "Warteschlange verlassen"
+  stop-watching: "Zuschauen beenden"
+  leave-round: "Runde verlassen"
+  play: "Spielen"
+  boards: "Ranglisten"
+  manage: "Kurse verwalten"
+  hub: "Zentrale"
+  back-hub: "Zur Zentrale"
+  create: "Kurs erstellen"
+  gate: "Tor hier hinzufügen"
+  radius: "Ringradius"
+  width: "Wandbreite"
+  height: "Wandhöhe"
+  add: "Hinzufügen"
+  remove: "Entfernen"
+  back: "Zurück"
+  next: "Weiter"
+  entry: "Eintrag"
+  edit: "Einträge bearbeiten"

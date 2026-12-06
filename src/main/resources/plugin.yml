@@ -1,0 +1,15 @@
+name: VystormMinigames
+version: '${version}'
+main: at.esoren.vystormminigames.MinigamesPlugin
+api-version: '1.20.6'
+author: Esoren
+softdepend: [vystorm_core]
+website: https://vystorm.net
+description: "Minigames on Vystorm Core: jump and run courses and elytra courses with checkpoints, rules per course, times and leaderboards; spleef arenas with rounds and wins."
+permissions:
+  vystormminigames.play:
+    description: Play open courses, see leaderboards.
+    default: true
+  vystormminigames.admin:
+    description: Create, edit, open, close and test courses; run draft courses.
+    default: op

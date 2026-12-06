@@ -1,0 +1,731 @@
+feature-off: "<red>Эта функция выключена на этом сервере."
+not-available-yet: "пока недоступно в этой версии"
+switches:
+  parkour: "Паркур-трассы с чекпоинтами и временем"
+  leaderboards: "Лучшее время на трассе, таблицы рекордов и плейсхолдеры"
+  menu-tile: "Плитка мини-игр в главном меню"
+  finish-commands: "Консольные команды, которые трасса выполняет на финише игрока"
+  hide-players: "Трассы могут скрывать других игроков от бегущих"
+  elytra: "Трассы на элитрах с кольцами, кольцами ускорения и точкой старта"
+  spleef: "Арены сплифа с очередью, раундами, восстановлением пола и победами"
+  minecart: "Трассы на вагонетках (пока недоступно в этой версии)"
+  spleef-spectators: "Выбывшие игроки смотрят остаток раунда как зрители"
+  join-signs: "Таблички, которые показывают очередь арены и записывают в неё по клику"
+switch-names:
+  parkour: "Паркур"
+  leaderboards: "Таблицы рекордов"
+  menu-tile: "Плитка в главном меню"
+  finish-commands: "Команды на финише"
+  hide-players: "Скрытие других игроков"
+  elytra: "Трассы на элитрах"
+  spleef: "Сплиф"
+  minecart: "Трассы на вагонетках"
+  spleef-spectators: "Зрители сплифа"
+  join-signs: "Таблички входа"
+unknown-course: "<red>Трассы «{course}» нет."
+save-failed: "<red>Не удалось сохранить; смотрите лог сервера."
+console-menu: "<gray>Меню только для игроков. Попробуйте /games top ТРАССА."
+leave:
+  none: "<gray>Вы не в забеге."
+top:
+  header: "<gold>Лучшее время на {course}:"
+  empty: "<gray>Пока нет результатов."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>ID трассы: от 1 до 32 символов a-z, 0-9, _ и -."
+  mode-unavailable: "<red>Этот режим пока недоступен в этой версии."
+  exists: "<red>Трасса {course} уже есть."
+  done: "<green>Трасса {course} создана как черновик. Отметьте область жезлом (/games wand, затем /games region) и добавьте ворота (/games gate add start)."
+edit:
+  done: "<green>Вы редактируете {course}. Команды ворот, области и пола теперь относятся к ней."
+  none: "<red>Сначала выберите трассу: /games edit ТРАССА"
+wand:
+  name: "Жезл трассы"
+  given: "<green>Левый клик: первый угол. Правый клик: второй угол. Затем /games region."
+  corner: "<gray>Угол {n}: {pos}"
+gate:
+  added: "<green>{kind} добавлен как ворота {n}."
+  no-such: "<red>Ворот {n} нет."
+  removed: "<yellow>Ворота {n} удалены."
+  too-close: "<red>Слишком близко к воротам {n} ({distance} м). Встаньте не ближе {min} м."
+  start-exists: "<red>У трассы уже есть старт."
+  need-start: "<red>Сначала добавьте старт: /games gate add start"
+  finish-exists: "<red>Финиш — последние ворота. Удалите его, чтобы добавить ещё."
+region:
+  need-corners: "<red>Сначала отметьте оба угла жезлом (/games wand)."
+  done: "<green>Область {course}: от {min} до {max}."
+floor:
+  done: "<green>Игроки ниже Y {y} возвращаются на последний чекпоинт."
+state:
+  cannot-open: "<red>Для открытия {course} нужны область, старт и финиш."
+  no-glider: "<red>{course} не даёт игрокам ничего для полёта. Включите правило «Элитры трассы» в /games edit или положите элитры в набор, затем откройте трассу."
+  open: "<green>{course} открыта."
+  closed: "<yellow>{course} закрыта."
+delete:
+  done: "<yellow>{course} удалена. Файл сохранён в courses/deleted."
+kind:
+  start: "Старт"
+  checkpoint: "Чекпоинт"
+  finish: "Финиш"
+state-name:
+  draft: "черновик"
+  open: "открыта"
+  closed: "закрыта"
+rule:
+  pearls: "<red>Жемчуг Края и плоды хоруса на этой трассе запрещены."
+  command: "<red>Эта команда запрещена во время забега. /games leave завершает забег."
+elytra:
+  item-refused: "<red>На этой трассе этот предмет во время забега запрещён."
+boost:
+  none: "Нет"
+  facing: "По направлению кольца"
+  look: "По направлению взгляда"
+  restore: "Вернуть минимальную скорость"
+ring:
+  boost-set: "<green>Кольцо {n}: ускорение {kind}, {strength} блоков за тик."
+  not-elytra: "<red>Это работает только на трассах на элитрах."
+  not-a-ring: "<red>Ворота {n} — не кольцо."
+launch:
+  done: "<green>Точка старта {course}: {pos}, по направлению взгляда. Игроки начинают здесь в полёте."
+  past-start: "<red>Встань хотя бы в {min} м перед стартовым кольцом (со стороны, откуда летят игроки)."
+  no-start: "<red>Сначала добавь стартовое кольцо: /games gate add start"
+exit:
+  done: "<green>Точка выхода {course}: {pos}. Здесь игроки оказываются после забега, если иначе их вернуло бы прямо перед стартом."
+  cleared: "<green>У {course} больше нет своей точки выхода; после забега игроки оказываются на точке старта."
+  at-start: "<red>Встань хотя бы в {min} м от стартовых ворот; точка выхода там сразу начала бы следующий забег."
+  other-world: "<red>Встань в мире трассы {course}."
+check:
+  started: "<gray>Проверка {course} моделью полёта (без ракет)..."
+  busy: "<yellow>Проверка уже идёт. Попробуй чуть позже."
+  ok: "<green>{course}: модель достаёт до каждого кольца. Пролети сам, чтобы убедиться."
+  failed: "<red>Проверка {course} не удалась; см. журнал сервера."
+  header: "<yellow>{course}: {n} предупреждений модели полёта (это модель, а не игрок):"
+  unreachable: "<red>· Кольцо {n} недостижимо от предыдущего без ракеты."
+  edge: "<yellow>· Кольцо {n} достигается только краем ({value} блоков от центра)."
+  slow: "<yellow>· После кольца {n} игроки медленные: {value} м/с (меньше 15)."
+  climbs-forever: "<yellow>· До кольца {n}: кольца восстановления идут вверх подряд; такая цепочка поднимает без полёта."
+protect:
+  denied: "<red>Это трасса мини-игры. Менять блоки здесь могут только админы, которые её редактируют."
+kit-save: "Сохранить набор"
+kit-discard: "Отменить изменения"
+kit-conflict: "Набор изменён. Откройте редактор снова."
+waiting-place: "{arena} · Очередь №{n} · В игре {left}"
+counted: "Рейтинговый раунд"
+practice: "Тренировка"
+off-floor-warning: "Вернитесь на поле · {s}с"
+boundary-warning: "Вернитесь на {course} · {s}с"
+limit-warning: "{time} · Лимит {limit} · Осталось {s}с"
+rearm-hint: "Пройдитесь секунду дальше двух блоков от старта."
+interaction-hint: "Правила трассы запрещают это действие."
+checkpoint-missed: "Вернитесь к точке {n}."
+kit-too-large: "Набор не помещается в инвентарь."
+floor-progress: "Сканирование {arena} · {n}%"
+preset-invalid: "Выберите трассу того же режима в качестве шаблона."
+rematch-on: "Вы встанете в очередь на следующий раунд."
+rematch-off: "Повторная игра отменена."
+course-staged: "Изменения {course} подготовлены. Участников: {n}. /games publish {course}"
+publish-pending: "Нет готовых изменений {course}. Участников: {n}."
+course-published: "Трасса {course} опубликована."
+gate-location: "Ворота {n} · {pos}"
+hud-quiet: "Тихий интерфейс"
+hud-normal: "Обычный интерфейс"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Падение"
+reset-ground: "Земля"
+reset-water: "Вода"
+reset-trap: "Ловушка"
+reset-wall: "Стена"
+reset-manual: "Возврат"
+floor-stale: "Пол {arena} изменён. Проверьте его и выполните /games spleef floor."
+region-preview: "Углы {a} / {b} · {size} блоков"
+vote-hint: "Голосуйте через /games start."
+invalid-materials: "Недопустимые материалы: {names}"
+import-unavailable: "Нужны пустая статистика арены и доступный архив."
+unsafe-gates: "Небезопасные ворота или позиции: {positions}"
+run-restarted: "Новая попытка на {course}."
+stats-threshold: "Порог выше вместимости арены. Все раунды будут тренировочными."
+recovery-pending: "Восстановление ожидает помощи администратора. Повторите через /games reload."
+practice-finish: "Тренировка · {course} · {time}"
+wand-full: "Освободите ячейку для жезла."
+start:
+  world-unavailable: "Мир трассы временно недоступен."
+  started: "<green>Забег на {course} начат. Вперёд!"
+  armed: "<yellow>{course}: пересеките старт, чтобы пошло время."
+  in-run: "<red>Вы уже в забеге. /games leave завершает его."
+  course-closed: "<red>{course} закрыта."
+  draft-not-admin: "<red>{course} ещё строится."
+  vetoed: "<red>Забег не может начаться здесь."
+  no-start-gate: "<red>Сначала у {course} должны быть старт и финиш."
+  save-failed: "<red>Ваши вещи не удалось сохранить, поэтому забег не начался. Ничего не изменено."
+  in-vehicle: "<red>Сначала выйдите из транспорта, затем начните забег."
+  dead: "<red>Сначала возродитесь, затем начните забег."
+  no-glider: "<red>{course} не даёт вам ничего для полёта, поэтому забег не начнётся. Админ должен включить «Элитры трассы» или положить элитры в набор."
+  in-arena: "<red>Ты в очереди или играешь на арене сплифа. Сначала /games leave."
+run:
+  started: "<green>Вперёд! Время пошло."
+  checkpoint: "<aqua>Чекпоинт {n} <gray>{time}"
+  finish: "<gold>{course} пройдена за {time} <gray>(возвратов: {resets}) <gold>Место {rank}"
+  finish-unranked: "<gold>{course} пройдена за {time} <gray>(возвратов: {resets})"
+  new-best: "<green>Новый личный рекорд!"
+  aborted: "<yellow>Забег окончен: {reason}. Ваши вещи возвращены."
+  timer: "<white>{time} <gray>· {course} · возвратов {resets}"
+  split-ahead: "<white>{time} <gray>· чекпоинт {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· чекпоинт {n} <red>{split}"
+  armed-bar: "<yellow>{course}: пересеките старт"
+  ring-missed: "<red>Кольцо {n} пропущено: следующие кольца не засчитываются, пока ты его не пролетишь. Вернись или /games reset."
+reason:
+  course-closed: "трасса {course} закрыта"
+  left: "вы вышли"
+  quit: "вы вышли с сервера"
+  region: "вы покинули трассу"
+  time-limit: "время вышло"
+  foreign-teleport: "вас телепортировали"
+  world-change: "вы сменили мир"
+  gamemode: "ваш режим игры изменился"
+  disable: "мини-игры остановлены"
+  rules-changed: "правила трассы изменились"
+  death: "вы погибли"
+  course-removed: "трасса удалена или в её файле ошибка"
+reload:
+  done: "<green>Файлы трасс и таблицы рекордов перечитаны: трасс {courses}. Завершено забегов: {aborted}."
+  changed: "<yellow>Изменены ворота или правила времени (новая таблица рекордов): {list}"
+  broken: "<red>В {n} файлах трасс ошибки, они не загружены. Консоль называет их."
+menu:
+  title: "Мини-игры"
+  desc: "Паркур-трассы, время и таблицы рекордов"
+  courses: "Трассы"
+  empty: "Открытых трасс пока нет."
+  best: "Ваш рекорд: {time}"
+  no-best: "Пока нет времени"
+  players: "Играют: {n}"
+  play: "Нажмите, чтобы играть"
+  gone: "Эта трасса больше не открыта."
+  chat-header: "<gold>Открытые трассы (/games play ТРАССА):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>играют: {n}"
+course:
+  menu-title: "Трасса"
+  unknown: "Этой трассы больше нет."
+  title: "Трасса {course}"
+  subtitle: "{state} · ворот: {gates} · версия {version}"
+  rules: "Правила"
+  gates: "Ворота"
+  no-gates: "Ворот пока нет. Встаньте туда, где будут ворота: /games gate add start"
+  gate-line: "{n}. {kind}"
+  gate-tp: "Телепорт"
+  gate-move: "Сюда"
+  gate-delete: "Удалить"
+  actions: "Действия"
+  test: "Тестовый забег"
+  open: "Открыть"
+  close: "Закрыть"
+  cannot-open: "Сначала у трассы должны быть область, старт и финиш."
+  no-glider: "Игрокам нечем будет лететь: сначала включите «Элитры трассы» или положите элитры в набор."
+  reset-board: "Сбросить рекорды"
+  reset-confirm-title: "Сбросить таблицу рекордов?"
+  reset-confirm: "Все результаты {course} будут удалены."
+  reset-done: "Таблица рекордов {course} сброшена."
+  kit-count: "Предметов в наборе: {n}"
+  effects-count: "Задано эффектов: {n}"
+  kit-title: "Набор {course}"
+  kit-saved: "<green>Набор сохранён: {n} предметов."
+  layout-changed: "<yellow>Это изменение влияет на время: начинается новая таблица (версия {version}). Старая сохранена."
+  elytra: "Элитры"
+  boost: "Ускорение"
+  strength: "Сила (блоков за тик)"
+  check: "Проверить трассу"
+  check-desc: "Пролетает трассу моделью и предупреждает о труднодоступных или недостижимых кольцах"
+  chest:
+    "on": "ВКЛ"
+    "off": "ВЫКЛ"
+    hint-toggle: "Клик: переключить"
+    hint-choice: "ЛКМ: следующее · ПКМ: предыдущее"
+    hint-number: "ЛКМ: +{step} · ПКМ: −{step} · с Shift: десять шагов"
+    hint-text: "Меняется в экранном меню (с пакетом ресурсов) или в файле трассы"
+    hint-kit: "Клик: изменить набор"
+    hint-effects: "Клик: взять ваши текущие эффекты"
+    hint-gate: "ЛКМ: телепорт · ПКМ: перенести сюда · Shift + ПКМ: удалить"
+    hint-boost: "ЛКМ/ПКМ: вид · Shift + ЛКМ/ПКМ: сила ±0,05"
+    hint-twice: "Нажмите дважды для подтверждения"
+    confirm: "Нажмите ещё раз для подтверждения"
+    confirm-delete: "Ещё раз Shift + ПКМ, чтобы удалить"
+    previous: "Предыдущая страница"
+    next: "Следующая страница"
+    page: "Страница {page} из {pages}"
+  spleef: "Сплиф"
+  arena: "Арена"
+rules:
+  elytra:
+    name: "Элитры разрешены"
+    desc: "Игроки могут планировать на элитрах"
+  fireworks:
+    name: "Ускорение фейерверками"
+    desc: "Игроки могут ускоряться фейерверками"
+  effects:
+    name: "Эффекты"
+    desc: "Снимаются и блокируются во время забега или задаются трассой"
+    values:
+      cleared: "Сняты"
+      fixed: "Набор трассы"
+  pearls:
+    name: "Жемчуг Края разрешён"
+    desc: "Жемчуг Края и плоды хоруса могут телепортировать"
+  riptide:
+    name: "Тягун разрешён"
+    desc: "Трезубцы с Тягуном из набора сохраняют чары"
+  damage:
+    name: "Урон"
+    desc: "Урон во время забега; смертельный урон возвращает на чекпоинт"
+    values:
+      "off": "<red>ВЫКЛ"
+      fall_only: "Только от падения"
+      "on": "<green>ВКЛ"
+  pvp:
+    name: "PvP"
+    desc: "Игроки на трассе могут бить друг друга"
+  pushing:
+    name: "Толкание"
+    desc: "Выкл.: бегущих не толкают и они никого не толкают (нужны основное табло и никакой другой команды)"
+    not-active: "Не действует для этого игрока: командами табло управляет другой плагин."
+  interact-redstone:
+    name: "Кнопки и рычаги"
+    desc: "Игроки могут нажимать кнопки и рычаги; нажимные плиты работают всегда"
+  hide-players:
+    name: "Скрыть других игроков"
+    desc: "Бегущие не видят других игроков"
+  any-order:
+    name: "Чекпоинты в любом порядке"
+    desc: "Чекпоинты засчитываются в любом порядке; для финиша нужны все"
+  reset-penalty-millis:
+    name: "Штраф за возврат (мс)"
+    desc: "Миллисекунды, добавляемые ко времени за каждый возврат"
+  time-limit-seconds:
+    name: "Лимит времени (с)"
+    desc: "Забег заканчивается, когда время вышло; 0 = без лимита"
+  start-by-walking:
+    name: "Старт проходом"
+    desc: "Проход через старт начинает забег; выкл. = только через меню или команду"
+  restart-on-start:
+    name: "Перезапуск на старте"
+    desc: "Повторный проход через старт начинает забег заново"
+  allowed-commands:
+    name: "Разрешённые команды"
+    desc: "Команды, разрешённые во время забега, через ;"
+  finish-mode:
+    name: "Когда выполняются команды финиша"
+    desc: "При первом финише, при каждом новом рекорде или при каждом финише"
+    values:
+      first: "Первый финиш"
+      best: "Личный рекорд"
+      every: "Каждый финиш"
+  finish-cooldown-seconds:
+    name: "Пауза команд финиша (с)"
+    desc: "Секунды между двумя запусками команд финиша (каждый финиш)"
+  finish-commands:
+    name: "Команды финиша"
+    desc: "Консольные команды на финише, {player} — игрок; через ;"
+  kit:
+    name: "Набор"
+    desc: "Предметы для забега; нажмите, чтобы изменить"
+  fixed-effects:
+    name: "Эффекты трассы"
+    desc: "Нажмите, чтобы взять ваши текущие эффекты как эффекты трассы"
+elytra-rules:
+  boost-cap:
+    name: "Предел скорости (блоков за тик)"
+    desc: "Никакое ускорение не разгонит быстрее; 1 = 20 м/с, по умолчанию 3.0"
+  start-speed:
+    name: "Стартовая скорость (блоков за тик)"
+    desc: "Скорость в точке старта и после сброса; по умолчанию 1.5 (30 м/с)"
+  course-elytra:
+    name: "Элитры трассы"
+    desc: "Игроки получают неразрушимые элитры на забег (забираются в конце)"
+  fireworks:
+    name: "Фейерверки"
+    desc: "Ускорение ракетами: запрещено, разрешено или только ракеты трассы"
+    values:
+      forbidden: "Запрещены"
+      allowed: "Разрешены"
+      course: "Только ракеты трассы"
+  rockets:
+    name: "Ракеты трассы"
+    desc: "Сколько ракет трассы игроки получают на старте"
+  rocket-power:
+    name: "Длительность полёта ракет"
+    desc: "Длительность полёта ракет трассы, от 1 до 3"
+  ground:
+    name: "Касание земли"
+    desc: "Возврат к последнему кольцу или разрешено (взлететь снова прыжком)"
+    values:
+      reset: "Сброс"
+      allowed: "Разрешено"
+  water:
+    name: "Вода и лава"
+    desc: "Касание воды или лавы: возврат к последнему кольцу или разрешено"
+    values:
+      reset: "Сброс"
+      allowed: "Разрешено"
+  traps:
+    name: "Паутина и рыхлый снег"
+    desc: "Паутина, рыхлый снег и кусты ягод: ловушки или сброс"
+    values:
+      trap: "Ловушки"
+      reset: "Сброс"
+  wall-penalty-millis:
+    name: "Штраф за удар о стену (мс)"
+    desc: "Удар о стену без урона возвращает к последнему кольцу; это время добавляется"
+  movement-items:
+    name: "Заряды ветра, булавы, копья"
+    desc: "Предметы, толкающие владельца: заряды ветра, булавы, выпады копьём"
+  foreign-pushes:
+    name: "Толчки от других"
+    desc: "Отбрасывание другими и толчки других плагинов (ускорения трассы работают всегда)"
+commands:
+  games:
+    description: "Мини-игры: паркур-трассы и лучшее время (/games, /minigames, /vminigames)"
+    aliases: [миниигры]
+    sub:
+      play:
+        name: играть
+        aliases: []
+        description: "Начать забег на трассе"
+        args:
+          course: ТРАССА
+      leave:
+        name: выйти
+        aliases: []
+        description: "Завершить забег; вещи вернутся"
+      reset:
+        name: назад
+        aliases: []
+        description: "Вернуться на последний чекпоинт"
+      top:
+        name: топ
+        aliases: []
+        description: "Лучшее время трассы"
+        args:
+          course: ТРАССА
+      create:
+        name: создать
+        aliases: []
+        description: "Создать трассу (админ)"
+        args:
+          id: ID
+          mode: РЕЖИМ
+      edit:
+        name: изменить
+        aliases: []
+        description: "Редактировать трассу: меню, ворота, область (админ)"
+        args:
+          course: ТРАССА
+      wand:
+        name: жезл
+        aliases: []
+        description: "Получить жезл для отметки углов (админ)"
+      gate:
+        name: ворота
+        aliases: []
+        description: "Добавить или убрать ворота редактируемой трассы (админ)"
+        sub:
+          add:
+            name: добавить
+            aliases: []
+            description: "Добавить ворота там, где вы стоите, по направлению взгляда"
+            args:
+              kind: ТИП
+              shape: ФОРМА
+              a: РАЗМЕР
+              b: ВЫСОТА
+          remove:
+            name: убрать
+            aliases: []
+            description: "Убрать ворота по номеру"
+            args:
+              n: НОМЕР
+      region:
+        name: область
+        aliases: []
+        description: "Задать область по двум углам жезла (админ)"
+      floor:
+        name: пол
+        aliases: []
+        description: "Высота, ниже которой игроков возвращает (админ)"
+        args:
+          y: Y
+      open:
+        name: открыть
+        aliases: []
+        description: "Открыть трассу для игроков (админ)"
+        args:
+          course: ТРАССА
+      close:
+        name: закрыть
+        aliases: []
+        description: "Закрыть трассу (админ)"
+        args:
+          course: ТРАССА
+      delete:
+        name: удалить
+        aliases: []
+        description: "Удалить трассу (админ)"
+        args:
+          course: ТРАССА
+          confirmation: "подтвердить"
+      reload:
+        name: перезагрузить
+        aliases: []
+        description: "Заново прочитать файлы трасс и таблицы рекордов (админ)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Настройки кольца трассы на элитрах, которую ты редактируешь (админ)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Задать ускорение кольца: тип и сила в блоках за тик"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Задать, где игроки оказываются после забега на редактируемой трассе (админ; clear = точка старта)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Задать точку старта и направление трассы на элитрах там, где ты стоишь (админ)"
+      test:
+        name: тест
+        aliases: []
+        description: "Тестовый забег, также на черновике (админ)"
+        args:
+          course: ТРАССА
+      join:
+        name: "join"
+        aliases: []
+        description: "Встать в очередь на арену сплифа"
+        args:
+          arena: "АРЕНА"
+      start:
+        name: "start"
+        aliases: []
+        description: "Голосовать за старт раунда на твоей арене"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Настроить редактируемую арену сплифа (админ)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Найти пол в регионе и сохранить"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Точки старта арены"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Добавить точку старта там, где стоишь"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Удалить точку старта по номеру"
+                args:
+                  n: "НОМЕР"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Удалить все точки старта"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Сделать табличку перед тобой табличкой входа (повторно: отменить)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Завершить раунд арены сейчас; всем вернут вещи"
+            args:
+              arena: "АРЕНА"
+    values:
+      confirm: "подтвердить"
+      parkour: паркур
+      elytra: элитры
+      spleef: сплиф
+      minecart: вагонетка
+      start: старт
+      checkpoint: чекпоинт
+      finish: финиш
+      plate: плита
+      wall: стена
+      ring: кольцо
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>Ты в очереди на {arena}: {n} в очереди, раунд начинается от {min}. /games start — голос за ранний старт, /games leave — выйти из очереди."
+  unqueued: "<gray>Ты вышел из очереди на {arena}."
+  left: "<gray>Ты вышел из раунда на {arena}; твои вещи возвращены."
+  countdown-started: "<yellow>Раунд на {arena} начнётся через {s} с."
+  countdown-bar: "<yellow>{arena}: раунд через {s} с"
+  countdown-cancelled: "<gray>Отсчёт на {arena} остановлен: ждёт слишком мало игроков."
+  round-started: "<green>Старт! {n} игроков на {arena}. Ломай пол под другими; побеждает последний устоявший."
+  test-started: "<green>Тестовый раунд на {arena}: ломай блоки, падение завершает его. Ничего не засчитывается."
+  you-out: "<red>Ты выбыл ({reason})."
+  out: "<gray>{name} выбыл. Осталось {left}."
+  why:
+    fall: "ты упал"
+    region: "ты покинул арену"
+    off-floor: "ты слишком долго стоял не на полу"
+    death: "ты погиб"
+    left: "ты вышел"
+    quit: "вышел с сервера"
+  winner: "<gold>{name} побеждает на {arena}!"
+  draw: "<gold>Ничья на {arena}: {name}."
+  void: "<gray>Раунд на {arena} закончился без победителя."
+  test-ended: "<gray>Тестовый раунд на {arena} окончен."
+  bar: "<white>Осталось {left} <gray>· <yellow>пол исчезнет через {s} с"
+  bar-decay: "<white>Осталось {left} <gray>· <red>пол исчезает!"
+  join:
+    queued: "<green>Ты в очереди на {arena}."
+    already-queued: "<gray>Ты уже в очереди на {arena} или играешь там."
+    in-other-arena: "<red>Ты в очереди или играешь на другой арене. Сначала /games leave."
+    in-run: "<red>Ты в забеге. Сначала заверши его: /games leave."
+    feature-off: "<red>Эта функция отключена на этом сервере."
+    not-an-arena: "<red>{arena} — не арена сплифа."
+    closed: "<red>{arena} закрыта."
+    draft-not-admin: "<red>{arena} ещё не открыта."
+    no-floor: "<red>У {arena} ещё нет сохранённого пола."
+    full: "<red>Очередь на {arena} заполнена."
+    dead: "<red>Не пока ты мёртв."
+    in-vehicle: "<red>Сначала выйди из транспорта."
+    busy: "<red>На {arena} идёт раунд или ждут игроки; для теста арена должна быть пустой."
+  vote:
+    voted: "<green>Голос учтён. Для старта сейчас нужно ещё {n}."
+    starting: "<green>Раунд начинается."
+    not-queued: "<red>Ты не в очереди ни на одну арену. /games join АРЕНА"
+    not-waiting: "<gray>Раунд уже идёт; ты ждёшь следующий."
+  not-an-arena: "<red>{course} — не арена сплифа."
+  cannot-open: "<red>Сначала задай для {arena} регион (углы жезлом, /games region)."
+  no-floor: "<red>У {arena} нет сохранённого пола: построй его, затем /games spleef floor."
+  stopped: "<gray>Раунд на {arena} завершён; всем вернули вещи."
+  floor:
+    busy: "<red>На {arena} идёт раунд; сохраняй пол между раундами."
+    no-region: "<red>Сначала задай для {arena} регион (углы жезлом, /games region)."
+    none: "<red>В регионе {arena} нет блоков пола ({materials})."
+    region-too-big: "<red>Регион слишком велик для поиска (больше {n} блоков); уменьши его."
+    too-big: "<red>Пол слишком большой (больше {n} блоков в слоях)."
+    palette: "<red>В слоях пола больше {n} разных блоков; используй меньше видов."
+    saved: "<green>Пол {arena} сохранён: {n} блоков пола в {layers} слоях. Ниже Y {y} игрок выбывает (/games floor меняет это)."
+  top:
+    header: "<gold>Больше всего побед на {arena}:"
+    empty: "<gray>Побед пока нет."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} побед <gray>({rounds} раундов)"
+  spawn:
+    added: "<green>Точка старта {n}: {pos}."
+    removed: "<gray>Точка старта {n} удалена."
+    cleared: "<gray>Точки старта {arena} удалены; игроки распределяются по полу."
+    no-such: "<red>Точки старта {n} нет."
+    outside: "<red>Встань внутри региона {arena}."
+  sign:
+    title: "[Сплиф]"
+    queue: "{n}/{min} ждут"
+    running: "{n} играют"
+    join: "Клик: войти"
+    closed: "Закрыта"
+    look: "<red>Посмотри на табличку (до 6 блоков)."
+    added: "<green>Табличка на {pos} записывает в {arena}."
+    removed: "<gray>Табличка на {pos} больше не записывает в {arena}."
+  menu:
+    floor: "Пол: {n} блоков в {layers} слоях, выбывание ниже Y {y}"
+    no-floor: "Пол ещё не сохранён"
+    save-floor: "Сохранить пол"
+    save-floor-desc: "Ищет блоки пола в регионе и сохраняет пол в нынешнем виде"
+    round: "Сейчас: {state} · {queue} ждут · {alive} играют"
+    no-spawns: "Нет точек старта: игроки распределяются по верхнему слою"
+    spawn-line: "Старт {n}: {pos}"
+    spawn-add: "Добавить старт здесь"
+    spawn-add-desc: "Где ты стоишь, с твоим направлением взгляда"
+    hint-spawn: "ЛКМ: телепорт · дважды Shift+ПКМ: удалить"
+    test: "Тестовый раунд"
+    test-desc: "Сыграть на арене одному; ничего не засчитывается"
+    stop: "Завершить раунд"
+    reset-stats: "Сбросить статистику"
+    reset-stats-confirm: "Удалить все победы и раунды на {arena}?"
+    reset-stats-done: "Статистика {arena} сброшена."
+    wins: "Твои победы: {n}"
+    queue: "{n}/{min} ждут"
+    running: "Раунд: осталось {n}, ждут {queue}"
+    join: "Клик: встать в очередь"
+    title: "Арена {arena}"
+    subtitle: "{state} · точек старта: {spawns}"
+  state:
+    waiting: "ожидание"
+    countdown: "отсчёт"
+    running: "идёт раунд"
+    ended: "раунд окончен"
+    restoring: "восстановление пола"
+  created: "<green>Арена {course} создана как черновик. Построй пол, отметь регион вокруг жезлом (/games wand, затем /games region) и сохрани пол (/games spleef floor)."
+  lose-height: "<green>Игроки ниже Y {y} выбывают."
+spleef-rules:
+  min-players:
+    name: "Игроков для старта"
+    desc: "Игроков в очереди для начала отсчёта"
+  max-players:
+    name: "Игроков за раунд"
+    desc: "Остальные ждут следующий раунд"
+  countdown-seconds:
+    name: "Отсчёт"
+    desc: "Секунд до начала раунда"
+  decay-seconds:
+    name: "Пол исчезает через"
+    desc: "Секунд после старта до начала исчезновения пола с краёв, слой за слоем (0 = сразу)"
+  ring-seconds:
+    name: "Время на кольцо"
+    desc: "Секунд на одно кольцо исчезающего пола (блоки кольца в случайном порядке)"
+  floor-materials:
+    name: "Блоки пола"
+    desc: "Типы блоков пола через ; (падающие блоки, как песок, запрещены). После изменения сохрани пол заново"
+  snowballs:
+    name: "Снежки"
+    desc: "Снежки в наборе; попадание ломает блок пола"
+  stats-min-players:
+    name: "Статистика от"
+    desc: "Сколько игроков нужно, чтобы раунд засчитывался в победы и раунды"
+  off-floor-seconds:
+    name: "Время вне пола"
+    desc: "Сколько секунд можно стоять на блоке не из пола (на краю), прежде чем выбыть"
+
+qol:
+  denied: "Требуется разрешение на игру."
+  delete: "Удаление {course} завершит игры и удалит трассу и сохранённый пол арены. Подтвердите командой /games delete {course} confirm."
+  request-delete: "Сначала запросите удаление командой /games delete {course}."
+  idle: "Нет раунда для остановки."
+  stop: "Завершить раунд на арене {arena} для всех?"
+  reset: "К контрольной точке"
+  leave-run: "Покинуть забег"
+  vote: "Голосовать за старт"
+  leave-queue: "Выйти из очереди"
+  stop-watching: "Перестать наблюдать"
+  leave-round: "Покинуть раунд"
+  play: "Играть"
+  boards: "Таблицы лидеров"
+  manage: "Управление трассами"
+  hub: "Хаб"
+  back-hub: "Вернуться в хаб"
+  create: "Создать трассу"
+  gate: "Добавить ворота здесь"
+  radius: "Радиус кольца"
+  width: "Ширина стены"
+  height: "Высота стены"
+  add: "Добавить"
+  remove: "Удалить"
+  back: "Назад"
+  next: "Далее"
+  entry: "Запись"
+  edit: "Изменить записи"

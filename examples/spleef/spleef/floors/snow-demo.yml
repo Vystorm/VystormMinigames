@@ -1,0 +1,7 @@
+arena: snow-demo
+materials: [SNOW_BLOCK]
+palette: ['minecraft:snow_block']
+layers:
+  - min: [0, 64, 0]
+    max: [4, 64, 4]
+    cells: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==

@@ -1,0 +1,73 @@
+# Changelog
+
+## 0.4.0 — 2026-12-06
+
+- Timed starts check the course world. Admin test runs are marked as practice. Snapshot recovery retains unreadable items and blocked return destinations, and staff can retry online recovery with `/games reload`.
+- Finish rewards and cooldowns survive restarts independently of public standings. Players can inspect past layouts and join a rematch queue. Builders can reuse course settings, preview floors and place lobby signs in another world.
+- Course edits are written before they affect live runs. Checkpoints can be inserted before the finish. Spleef recovery waits for the arena world, and extra players can queue for later rounds.
+
+- The games menu now includes session controls, rankings, a return to the hub and an admin course picker. The inventory menu pages through every available course. Use `/vminigames` as another name for `/games`.
+- Admins can create courses, place gates and edit command lists and floor blocks from the menus. Course deletion and the End round button ask for confirmation.
+- Walking starts and join signs respect play permission. Participants can always leave. Course suggestions and the play menu follow the enabled modes.
+
+- Servers can now run timed parkour without Vystorm Core. Players walk through the start, pass checkpoints in order and see their finish time in chat. Lite mode reads your open parkour courses when the server starts.
+- Install or update to Vystorm Core 0.66.0 or newer for elytra, spleef, in-game course setup, menus and saved scores.
+
+## 0.3.0 — unreleased
+
+- Spleef arenas: a queue (`/games join`, the player menu, join signs), a countdown when enough players wait, a vote
+  to start with fewer (`/games start`), rounds where the arena tool breaks floor blocks at once and without drops,
+  optional snowballs that break floor, out below the lose height, out of the arena or after standing on the rim too
+  long, the last one standing wins, players who are out together share a draw.
+- The floor vanishes from the edge after a time per arena (layer by layer from the top), so no round lasts for ever.
+- The floor is saved by the admin (`/games spleef floor`) and restored after every round, after a server stop and
+  after a crash; nothing melts, forms or spreads inside an arena.
+- Players' things are put away for a round and given back after it exactly as for a run (also after a quit, a
+  death or a crash). Out players watch as spectators inside the arena (switch "spectators in spleef").
+- Wins and rounds per player: `/games top ARENA`, placeholders and the Boards source `minigames:<arena>:wins`.
+- Arena menu (screen and chest): spleef settings, floor, spawn points, test round, end the round, reset statistics.
+- A player waiting for or playing on an arena cannot start a run, and a runner cannot join an arena.
+
+## 0.2.0 — unreleased
+
+- Elytra courses: rings in the air flown in order, a launch point where players start gliding, boost rings (along the
+  ring, along the view, or restore a minimum speed) with a speed cap, rules for fireworks (forbidden, allowed, only
+  course rockets), the ground, water, traps and walls, and a course elytra.
+- During an elytra run riptide, wind charges, mace bursts, spear lunges, knockback and pushes from other plugins are
+  refused unless the course allows them; a missed ring is reported and the next rings do not count.
+- Rings are shown to players as block displays visible from far away; the next ring glows for each runner.
+- "Check the course" flies an elytra course with a flight model and warns about rings that are hard or impossible to
+  reach.
+- Setup: `/games create ID elytra`, `/games launch`, `/games ring boost`, elytra rows in the course menu.
+- An elytra course with "Course elytra" off and no glider in the kit cannot be opened, and runs on it do not start
+  (the message names the fix), instead of putting players back to the start again and again.
+- A course check that fails is written to the server log with the course id.
+- Course files keep their layout fingerprint: a course file whose gates or timing rules were edited while the server
+  was off starts a new leaderboard at the next start, as `/games reload` does.
+- After a run ends (any reason, also a quit or a crash) the player is no longer thrown into a new run at once: walking
+  starts wait until the player kept moving away from every START gate for a second, and a player whose old position lies at
+  a START gate is put at the course's exit point (`/games exit`, default the START spawn). Before, a course whose
+  start is entered by falling restarted at once after every finish and put the player's things away again.
+- Players without the resource pack get the player menu (`/games`) as a chest with one item per open course (best
+  time, players on it, a click plays it); before, they only got the list in the chat.
+- Course menu: the "Damage" rule shows off and on as the other rules do (red OFF, green ON, in the words Vystorm Core
+  uses in each language); "Fall damage only" and the other choices stay in the choice colour, as in Core's own lists.
+- Admins without the resource pack get the course menu (`/games edit`) as a chest in the order of the screen: a title
+  item for rules, elytra settings, gates and actions, then one item per row with its value, description and what a
+  click does (left and right click step through values, shift for ten steps; deleting a gate and resetting the
+  leaderboard need a second click). Before, Core's automatic dialog listed all section titles first and every rule
+  after "Actions". Lists of commands are shown but can only be changed on the screen or in the course file.
+
+## 0.1.0 — unreleased
+
+- First version: jump and run courses with start, checkpoints and finish gates (wall, ring or pressure-plate box),
+  rules per course in the course menu, crash-safe saving of the player's things, times in milliseconds,
+  leaderboards with placeholders and a source for Vystorm Boards, setup with `/games` commands and a wand.
+- `/games reload` reads hand-edited course files and leaderboards without a restart; runs on courses whose gates or
+  timing rules changed end, the others go on.
+- Split times against the personal best at every checkpoint, in the action bar.
+- The pushing rule works for players on the main scoreboard in no other team; the course menu says when it cannot.
+- Fixed course effects come back when they run out or are removed during a run; hidden players stay hidden for
+  players who join during a run and are all shown again afterwards.
+- A run cannot start in a vehicle or while dead; a death without the damage rule restores the player after the
+  respawn; no fall damage after a reset to a checkpoint.
