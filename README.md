@@ -24,7 +24,7 @@ instead of runs (see "Spleef arenas"). Minecart courses follow in a later versio
 
 ## Building from source
 
-Use JDK 25 and the Gradle wrapper. Supply a compatible Vystorm Core JAR and the libraries directory of a Paper 1.20.6 installation. The standard build compiles Java 21 bytecode, checks compatibility with those libraries and runs the full and Lite test suites.
+Use JDK 25 and the Gradle wrapper. Supply a compatible Vystorm Core JAR and the libraries directory of a Paper 1.20.6 installation. The standard build compiles Java 21 bytecode, checks compatibility with those libraries and runs the test suite.
 
 ```sh
 ./gradlew build --no-daemon -q -PvystormCoreJar=/path/to/Vystorm_Core.jar -Ppaper1206Libraries=/path/to/paper-1.20.6/libraries
@@ -32,35 +32,12 @@ Use JDK 25 and the Gradle wrapper. Supply a compatible Vystorm Core JAR and the 
 
 The plugin JAR is written to `build/libs/VystormMinigames-<version>.jar`.
 
-## Lite mode
-
-Without an enabled Vystorm Core 0.66.0 or newer, players can walk through the start of an open parkour course,
-pass its checkpoints in order and see their time in chat at the finish. Falling below the course floor returns
-them to their last checkpoint. Walking out of the region, changing worlds, dying or disconnecting ends the run.
-Players use their own inventory. Times are local to each run. Course protection, kits, custom rules, saved
-scores, elytra, spleef and the in-game commands and menus require [Vystorm Core](https://github.com/Vystorm/Vystorm_Core).
-
-Lite reads existing course files at startup. For a first course, build a path in the world and save a file like
-this as `plugins/VystormMinigames/courses/demo.yml` before starting the server. Change the world and coordinates
-to match your build. The three boxes mark where players cross each gate, and each respawn is a safe place to stand.
-
-```yaml
-world: world
-state: OPEN
-region: {min: [-2, 60, -2], max: [12, 72, 2]}
-floor-y: 61
-gates:
-  - {kind: start, shape: {type: plate, min: [0,64,0], max: [1,64.1,1]}, respawn: [0,64,0]}
-  - {kind: checkpoint, shape: {type: plate, min: [4,64,0], max: [5,64.1,1]}, respawn: [4,64,0]}
-  - {kind: finish, shape: {type: plate, min: [8,64,0], max: [9,64.1,1]}, respawn: [8,64,0]}
-```
-
-With Core, `/games`, `/minigames` and `/vminigames` open the same menu. Choose Play or Leaderboards,
+`/games`, `/minigames` and `/vminigames` open the same menu. Choose Play or Leaderboards,
 manage your current run or round, or return to the hub. Admins can choose Manage courses to create or edit a course.
 To delete a course, use `/games delete COURSE` and confirm the named course in the dialog or with
 `/games delete COURSE confirm`. This ends active play and removes the course and its saved arena floor.
 
-## Setup in five steps (with Core)
+## Setup in five steps
 
 1. `/games create sky parkour` creates the draft course `sky` in your world and puts you in edit mode.
 2. `/games wand`, then left click one corner and right click the opposite corner of the course area;

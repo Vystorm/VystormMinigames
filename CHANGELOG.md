@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-12-07
+
+- Requires Vystorm Core (the no-Core Lite mode was removed).
+
 ## 0.4.0 — 2026-12-06
 
 - Timed starts check the course world. Admin test runs are marked as practice. Snapshot recovery retains unreadable items and blocked return destinations, and staff can retry online recovery with `/games reload`.

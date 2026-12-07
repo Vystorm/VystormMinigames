@@ -3,7 +3,7 @@ version: '${version}'
 main: at.esoren.vystormminigames.MinigamesPlugin
 api-version: '1.20.6'
 author: Esoren
-softdepend: [vystorm_core]
+depend: [vystorm_core]
 website: https://vystorm.net
 description: "Minigames on Vystorm Core: jump and run courses and elytra courses with checkpoints, rules per course, times and leaderboards; spleef arenas with rounds and wins."
 permissions:

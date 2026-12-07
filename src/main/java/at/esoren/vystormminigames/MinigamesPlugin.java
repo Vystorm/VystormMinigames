@@ -7,12 +7,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class MinigamesPlugin extends JavaPlugin {
     private static final Pattern VERSION = Pattern.compile("(\\d+)\\.(\\d+)(?:\\.\\d+)?(?:[-+].+)?");
+    static final String MIN_CORE = "0.66.0";
     private Runnable shutdown;
 
     @Override public void onEnable() {
         Plugin core = getServer().getPluginManager().getPlugin("vystorm_core");
         if (core == null || !core.isEnabled() || !supportsCore(core.getDescription().getVersion())) {
-            new LiteMode(this).enable();
+            getLogger().severe("Vystorm Core " + MIN_CORE + " or newer is required; please install or update Core first.");
+            getServer().getPluginManager().disablePlugin(this);
             return;
         }
         FullMode full = new FullMode(this);
@@ -20,7 +22,7 @@ public final class MinigamesPlugin extends JavaPlugin {
         full.enable();
     }
 
-    /** The full menus require Core 0.66.0 or later. */
+    /** The plugin requires Core 0.66.0 or later. */
     static boolean supportsCore(String version) {
         if (version == null) return false;
         Matcher parts = VERSION.matcher(version);
