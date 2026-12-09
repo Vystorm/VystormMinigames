@@ -11,6 +11,7 @@ switches:
   minecart: "Parcours en wagonnet (pas encore disponible dans cette version)"
   spleef-spectators: "Les joueurs éliminés regardent la fin de la manche en spectateurs"
   join-signs: "Panneaux qui affichent la file d'une arène et la rejoignent d'un clic"
+  iceball: "Arènes de boules de glace : les cœurs sont les vies, points de recharge, équipes et chrono de manche"
 switch-names:
   parkour: "Parcours de saut"
   leaderboards: "Classements"
@@ -22,6 +23,7 @@ switch-names:
   minecart: "Parcours en wagonnet"
   spleef-spectators: "Spectateurs du spleef"
   join-signs: "Panneaux d'inscription"
+  iceball: "Bataille de boules de glace"
 unknown-course: "<red>Il n'y a pas de parcours « {course} »."
 save-failed: "<red>L'enregistrement a échoué ; voir le journal du serveur."
 console-menu: "<gray>Le menu est pour les joueurs. Essayez /games top PARCOURS."
@@ -252,6 +254,7 @@ course:
     next: "Page suivante"
     page: "Page {page} sur {pages}"
   spleef: "Spleef"
+  iceball: "Bataille de boules de glace"
   arena: "Arène"
 rules:
   elytra:
@@ -551,11 +554,73 @@ commands:
             description: "Arrêter la manche d'une arène ; chacun récupère ses affaires"
             args:
               arena: "ARENE"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Configurer l'arène de boules de glace que vous éditez (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Points d'apparition de l'arène"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Ajouter un point d'apparition là où vous êtes (équipe : 0 = toutes)"
+                args:
+                  team: "ÉQUIPE"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Retirer un point par son numéro"
+                args:
+                  n: "NUMÉRO"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Retirer tous les points"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Points de recharge de l'arène"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Ajouter un point de recharge là où vous êtes (équipe : 0 = toutes)"
+                args:
+                  team: "ÉQUIPE"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Retirer un point par son numéro"
+                args:
+                  n: "NUMÉRO"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Retirer tous les points"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Type de manche de l'arène que tu modifies : élimination ou score"
+            args:
+              mode: "TYPE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Terminer la manche d'une arène maintenant ; chacun récupère ses affaires"
+            args:
+              arena: "ARÈNE"
     values:
+      elimination: "elimination"
+      highscore: "score"
       confirm: "confirmer"
       parkour: parkour
       elytra: elytres
       spleef: spleef
+      iceball: iceball
       minecart: wagonnet
       start: depart
       checkpoint: controle
@@ -729,3 +794,145 @@ qol:
   next: "Suivant"
   entry: "Entrée"
   edit: "Modifier les entrées"
+iceball:
+  created: "<green>Arène de boules de glace {course} créée. Marquez ses coins avec la baguette et utilisez /games region, puis ajoutez des points d'apparition et de recharge dans son menu."
+  not-an-arena: "<red>{course} n'est pas une arène de boules de glace."
+  no-spawns: "<red>{arena} a besoin d'au moins un point d'apparition."
+  spawn:
+    added: "<green>Point d'apparition {n} en {pos} (équipe {team} ; 0 = tous)."
+  refill:
+    added: "<green>Point de recharge {n} en {pos} (équipe {team} ; 0 = tous)."
+    removed: "<gray>Point de recharge {n} retiré."
+    cleared: "<gray>Tous les points de recharge de {arena} retirés."
+  join:
+    joined: "<green>Vous êtes dans {arena}."
+    already-joined: "<gray>Vous êtes déjà dans {arena}."
+    in-other-arena: "<red>Vous êtes dans une autre arène. D'abord /games leave."
+    in-run: "<red>Vous êtes dans une course. /games leave la termine."
+    feature-off: "<red>Cette fonction est désactivée sur ce serveur."
+    not-an-arena: "<red>{arena} n'est pas une arène de boules de glace."
+    closed: "<red>{arena} est fermée."
+    draft-not-admin: "<red>{arena} n'est pas encore ouverte."
+    no-spawns: "<red>{arena} n'a pas encore de point d'apparition."
+    full: "<red>{arena} est pleine."
+    running: "<gray>Une manche se joue dans {arena} ; elle finit au plus tard dans {s} s."
+    dead: "<red>Pas pendant que vous êtes mort."
+    in-vehicle: "<red>Descendez d'abord du véhicule."
+    busy: "<red>{arena} ne peut pas vous accueillir maintenant (des joueurs y attendent, ou votre état n'a pas pu être sauvegardé)."
+  state:
+    waiting: "en attente"
+    countdown: "compte à rebours"
+    running: "en cours"
+    ended: "terminée"
+  team:
+    1: "Rouge"
+    2: "Bleu"
+    3: "Vert"
+    4: "Jaune"
+    5: "Turquoise"
+    6: "Rose"
+    7: "Orange"
+    8: "Blanc"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Partez !"
+    team: "Vous êtes équipe {team}"
+    free-for-all: "<gray>Chacun pour soi"
+    test: "<gray>Manche de test : rien ne compte"
+    out: "<red>Éliminé"
+    wins: "<gold>{name} gagne"
+    team-wins: "L'équipe {team} gagne"
+    draw: "<gold>Égalité"
+    void: "<gray>Pas de vainqueur"
+    test-over: "<gray>Manche de test terminée"
+    time-up: "<gray>Le temps est écoulé"
+    score: "<gray>Ton score : <white>{score}"
+    score-best: "<gray>Ton score : <white>{score} <gray>· ton record : {best}"
+    score-new-best: "<gold>Score {score} · nouveau record personnel !"
+  why:
+    hearts: "<gray>Touché par {name}"
+    region: "<gray>Vous avez quitté l'arène"
+    death: "<gray>Vous êtes mort"
+    left: "<gray>Vous êtes parti"
+    quit: "<gray>A quitté le serveur"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} touches <gray>· <aqua>{time} <gray>· {left} en jeu"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(équipe {left}) · <white>{hits} touches <gray>· <aqua>{time}"
+  bar-watching: "<gray>Spectateur · {left} en jeu · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} joueurs · la manche commence quand il y en a assez"
+  bar-countdown: "<aqua>{arena} <gray>· la manche commence dans {s} s"
+  bar-score: "<white>Score {score} <gray>· place {place}/{of} · meilleur {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>toi {score} <gray>· {time}"
+  bar-score-watching: "<gray>Spectateur · ton score {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Meilleurs scores de {arena}"
+    week-header: "<gold>Cette semaine"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Pas encore de score."
+  mode:
+    set: "<green>{arena} se joue maintenant en {mode} (dès la prochaine manche)."
+    unknown: "<red>Type de manche inconnu {mode} : elimination ou score."
+  menu:
+    title: "Arène de boules de glace {arena}"
+    subtitle: "{state} · {spawns} points d'apparition · {refills} points de recharge"
+    round: "Manche : {state} · {joined} en attente · {alive} en jeu"
+    running: "{n} en jeu · encore {s} s"
+    no-spawns: "Pas encore de point d'apparition. Placez-vous où les joueurs commencent et appuyez sur « Point d'apparition ici »."
+    no-refills: "Pas encore de point de recharge. Les joueurs n'ont alors que les boules du départ."
+    spawn-line: "Départ {n} · {pos}"
+    refill-line: "Recharge {n} · {pos}"
+    team: "Équipe"
+    team-desc: "0 = pour tous ; 1 à 8 = seulement cette équipe dans les manches en équipes"
+    spawn-add: "Point d'apparition ici"
+    spawn-add-desc: "Les joueurs commencent ici ; avec des équipes, réglez le numéro d'équipe du point"
+    refill-add: "Point de recharge ici"
+    refill-add-desc: "Qui marche dessus reçoit des boules de glace ; plein, il montre des flocons"
+    hint-spot: "Clic : téléportation · clic droit : équipe suivante · deux fois maj-clic droit : retirer"
+iceball-rules:
+  mode:
+    name: "Type de manche"
+    desc: "Élimination : les cœurs sont les vies, le dernier en jeu gagne. Score : personne n'est éliminé, chaque touche rapporte des points, le meilleur score à la fin du temps gagne"
+    values:
+      elimination: "Élimination"
+      highscore: "Score"
+  hit-points:
+    name: "Points par touche"
+    desc: "Score : ce que rapporte une touche sur un adversaire"
+  auto-refill-seconds:
+    name: "Recharge automatique (s)"
+    desc: "Une boule de glace toutes les N secondes, jusqu'à la quantité de départ ; 0 = désactivé"
+  hearts:
+    name: "Cœurs"
+    desc: "Vies de chaque joueur ; rien ne les soigne pendant une manche"
+  hit-hearts:
+    name: "Cœurs par touche"
+    desc: "Ce que coûte une touche d'un adversaire (demi-cœurs possibles)"
+  projectiles:
+    name: "Boules de glace au départ"
+    desc: "Boules de glace (boules de neige avant 26.4) avec lesquelles chacun commence"
+  refill-amount:
+    name: "Boules par recharge"
+    desc: "Ce que donne un point de recharge"
+  refill-seconds:
+    name: "Temps de recharge (s)"
+    desc: "Temps pour qu’un point de recharge vidé se remplisse"
+  round-seconds:
+    name: "Durée de manche (s)"
+    desc: "À la fin, le plus de cœurs restants gagne, puis le plus de touches"
+  countdown-seconds:
+    name: "Compte à rebours (s)"
+    desc: "Compte à rebours avant la manche"
+  min-players:
+    name: "Joueurs pour démarrer"
+    desc: "Joueurs dans l'arène qui lancent le compte à rebours"
+  max-players:
+    name: "Joueurs par manche"
+    desc: "D'autres ne peuvent rejoindre qu'après la manche"
+  teams:
+    name: "Équipes"
+    desc: "0 = chacun pour soi ; 2 à 8 équipes, réparties équitablement au départ"
+  stats-min-players:
+    name: "Joueurs pour une manche classée"
+    desc: "Moins de joueurs : entraînement, aucune victoire comptée"

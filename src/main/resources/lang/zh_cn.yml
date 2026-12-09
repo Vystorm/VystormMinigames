@@ -11,6 +11,7 @@ switches:
   minecart: "矿车赛道（此版本尚不可用）"
   spleef-spectators: "被淘汰的玩家以旁观者身份观看本回合剩余部分"
   join-signs: "显示竞技场排队并可点击加入的告示牌"
+  iceball: "冰球竞技场：以心为命、补给点、队伍和回合计时"
 switch-names:
   parkour: "跑酷"
   leaderboards: "排行榜"
@@ -22,6 +23,7 @@ switch-names:
   minecart: "矿车赛道"
   spleef-spectators: "掘一死战旁观"
   join-signs: "加入告示牌"
+  iceball: "冰球大战"
 unknown-course: "<red>没有名为“{course}”的赛道。"
 save-failed: "<red>保存失败；请查看服务器日志。"
 console-menu: "<gray>菜单仅供玩家使用。请试试 /games top 赛道。"
@@ -252,6 +254,7 @@ course:
     next: "下一页"
     page: "第 {page} 页，共 {pages} 页"
   spleef: "掘一死战"
+  iceball: "冰球大战"
   arena: "竞技场"
 rules:
   elytra:
@@ -551,11 +554,73 @@ commands:
             description: "立即结束竞技场的回合；所有人物品归还"
             args:
               arena: "竞技场"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "设置你正在编辑的冰球竞技场（管理员）"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "竞技场的出生点"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "在你所站的位置添加出生点（队伍：0 = 所有）"
+                args:
+                  team: "队伍"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "按编号移除一个点"
+                args:
+                  n: "编号"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "移除所有点"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "竞技场的补给点"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "在你所站的位置添加补给点（队伍：0 = 所有）"
+                args:
+                  team: "队伍"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "按编号移除一个点"
+                args:
+                  n: "编号"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "移除所有点"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "你正在编辑的竞技场的回合类型：淘汰或积分"
+            args:
+              mode: "类型"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "立即结束竞技场的回合；所有人拿回物品"
+            args:
+              arena: "竞技场"
     values:
+      elimination: "淘汰"
+      highscore: "积分"
       confirm: "确认"
       parkour: 跑酷
       elytra: 鞘翅
       spleef: 掘一死战
+      iceball: 冰球
       minecart: 矿车
       start: 起点
       checkpoint: 检查点
@@ -729,3 +794,145 @@ qol:
   next: "下一步"
   entry: "条目"
   edit: "编辑条目"
+iceball:
+  created: "<green>已创建冰球竞技场 {course}。用魔杖标出角落并使用 /games region，然后在其菜单中添加出生点和补给点。"
+  not-an-arena: "<red>{course} 不是冰球竞技场。"
+  no-spawns: "<red>{arena} 至少需要一个出生点。"
+  spawn:
+    added: "<green>出生点 {n} 位于 {pos}（队伍 {team}；0 = 所有人）。"
+  refill:
+    added: "<green>补给点 {n} 位于 {pos}（队伍 {team}；0 = 所有人）。"
+    removed: "<gray>已移除补给点 {n}。"
+    cleared: "<gray>已移除 {arena} 的所有补给点。"
+  join:
+    joined: "<green>你已进入 {arena}。"
+    already-joined: "<gray>你已经在 {arena} 中。"
+    in-other-arena: "<red>你在另一个竞技场中。请先 /games leave。"
+    in-run: "<red>你正在跑道中。/games leave 可结束。"
+    feature-off: "<red>此功能在本服务器上已关闭。"
+    not-an-arena: "<red>{arena} 不是冰球竞技场。"
+    closed: "<red>{arena} 已关闭。"
+    draft-not-admin: "<red>{arena} 尚未开放。"
+    no-spawns: "<red>{arena} 还没有出生点。"
+    full: "<red>{arena} 已满。"
+    running: "<gray>{arena} 正在进行回合；最迟 {s} 秒后结束。"
+    dead: "<red>死亡时不可。"
+    in-vehicle: "<red>请先离开载具。"
+    busy: "<red>{arena} 现在无法接纳你（有玩家在等待，或无法保存你的状态）。"
+  state:
+    waiting: "等待中"
+    countdown: "倒计时"
+    running: "进行中"
+    ended: "已结束"
+  team:
+    1: "红队"
+    2: "蓝队"
+    3: "绿队"
+    4: "黄队"
+    5: "青队"
+    6: "粉队"
+    7: "橙队"
+    8: "白队"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>开始！"
+    team: "你属于{team}"
+    free-for-all: "<gray>各自为战"
+    test: "<gray>测试回合：不计成绩"
+    out: "<red>出局"
+    wins: "<gold>{name} 获胜"
+    team-wins: "{team}获胜"
+    draw: "<gold>平局"
+    void: "<gray>无人获胜"
+    test-over: "<gray>测试回合结束"
+    time-up: "<gray>时间到"
+    score: "<gray>你的得分：<white>{score}"
+    score-best: "<gray>你的得分：<white>{score} <gray>· 个人最佳：{best}"
+    score-new-best: "<gold>{score} 分 · 新的个人最佳！"
+  why:
+    hearts: "<gray>被 {name} 击中"
+    region: "<gray>你离开了竞技场"
+    death: "<gray>你死了"
+    left: "<gray>你离开了"
+    quit: "<gray>离开了服务器"
+  bar: "<red>❤ {hearts} <gray>· <white>命中 {hits} <gray>· <aqua>{time} <gray>· 场上 {left} 人"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>（队伍 {left}） · <white>命中 {hits} <gray>· <aqua>{time}"
+  bar-watching: "<gray>观战 · 场上 {left} 人 · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} 名玩家 · 人数足够时回合开始"
+  bar-countdown: "<aqua>{arena} <gray>· 回合将在 {s} 秒后开始"
+  bar-score: "<white>{score} 分 <gray>· 第 {place}/{of} 名 · 最高 {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>你 {score} <gray>· {time}"
+  bar-score-watching: "<gray>观战 · 你的得分 {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>{arena} 最高分"
+    week-header: "<gold>本周"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>还没有得分。"
+  mode:
+    set: "<green>{arena} 现在进行{mode}回合（从下一回合起）。"
+    unknown: "<red>未知的回合类型 {mode}：淘汰或积分。"
+  menu:
+    title: "冰球竞技场 {arena}"
+    subtitle: "{state} · {spawns} 个出生点 · {refills} 个补给点"
+    round: "回合：{state} · {joined} 人等待 · 场上 {alive} 人"
+    running: "场上 {n} 人 · 剩余 {s} 秒"
+    no-spawns: "还没有出生点。站在玩家开始的位置并按\"此处设出生点\"。"
+    no-refills: "还没有补给点。玩家只有开局时的冰球。"
+    spawn-line: "出生 {n} · {pos}"
+    refill-line: "补给 {n} · {pos}"
+    team: "队伍"
+    team-desc: "0 = 所有人；1 到 8 = 组队回合中仅该队"
+    spawn-add: "此处设出生点"
+    spawn-add-desc: "玩家从这里开始；组队时请设置该点的队伍编号"
+    refill-add: "此处设补给点"
+    refill-add-desc: "踩上来的玩家获得冰球；满时显示雪花"
+    hint-spot: "点击：传送 · 右键：下一队伍 · 两次 Shift+右键：移除"
+iceball-rules:
+  mode:
+    name: "回合类型"
+    desc: "淘汰：红心就是生命，最后留下的人获胜。积分：没有人出局，每次命中都得分，计时结束时得分最高者获胜"
+    values:
+      elimination: "淘汰"
+      highscore: "积分"
+  hit-points:
+    name: "每次命中得分"
+    desc: "积分：命中对手一次得多少分"
+  auto-refill-seconds:
+    name: "自动补充（秒）"
+    desc: "每隔这么多秒补一个冰球，最多到初始数量；0 = 关闭"
+  hearts:
+    name: "心数"
+    desc: "每名玩家的生命；回合中不会恢复"
+  hit-hearts:
+    name: "每次命中扣心"
+    desc: "对手一次命中扣除的心（可为半心）"
+  projectiles:
+    name: "开局冰球数"
+    desc: "每人开局拥有的冰球（26.4 之前为雪球）"
+  refill-amount:
+    name: "每次补给冰球数"
+    desc: "补给点给予的数量"
+  refill-seconds:
+    name: "补给时间（秒）"
+    desc: "被取空的补给点重新装满所需时间"
+  round-seconds:
+    name: "回合时间（秒）"
+    desc: "结束时剩余心数最多者获胜，其次比命中数"
+  countdown-seconds:
+    name: "倒计时（秒）"
+    desc: "回合开始前的倒计时"
+  min-players:
+    name: "开局人数"
+    desc: "竞技场中启动倒计时的玩家数"
+  max-players:
+    name: "每回合人数"
+    desc: "更多玩家需等回合结束后才能加入"
+  teams:
+    name: "队伍"
+    desc: "0 = 各自为战；2 到 8 队，开局时平均分配"
+  stats-min-players:
+    name: "计入排名的人数"
+    desc: "人数更少：练习回合，不计胜场"

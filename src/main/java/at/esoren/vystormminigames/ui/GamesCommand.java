@@ -68,11 +68,19 @@ public final class GamesCommand {
         if (allOff(player)) return;
         course(player, id).ifPresent(course -> {
             if (course.mode() == Mode.SPLEEF) join(player, course);
+            else if (course.mode() == Mode.ICEBALL) joinIce(host, player, course);
             else host.startRun(player, course, RunManager.StartCause.COMMAND);
         });
     }
 
     public void leave(Player player) {
+        at.esoren.vystormminigames.iceball.IceRounds ice = host.ice();
+        if (ice != null && ice.busy(player.getUniqueId())) {
+            String arena = ice.arenaOf(player.getUniqueId()).flatMap(id -> host.courses().editable(id)).map(Course::name).orElse("");
+            ice.leave(player.getUniqueId());
+            host.say(player, "spleef.left", "arena", arena);
+            return;
+        }
         at.esoren.vystormminigames.spleef.SpleefRounds spleef = host.spleef();
         if (spleef != null && spleef.busy(player.getUniqueId())) {
             String arena = spleef.arenaOf(player.getUniqueId()).flatMap(id -> host.courses().editable(id)).map(Course::name).orElse("");
@@ -105,8 +113,9 @@ public final class GamesCommand {
     }
 
     public void join(Player player, String id) {
-        if (off(player, Feature.SPLEEF)) return;
         course(player, id).ifPresent(course -> {
+            if (course.mode() == Mode.ICEBALL) { joinIce(host, player, course); return; }
+            if (off(player, Feature.SPLEEF)) return;
             if (course.mode() != Mode.SPLEEF) { host.say(player, "spleef.not-an-arena", "course", course.name()); return; }
             join(player, course);
         });
@@ -176,6 +185,103 @@ public final class GamesCommand {
         editedArena(player).ifPresent(course -> host.registerSign(player, course));
     }
 
+    // ------------------------------------------------------------------ ice-ball arenas
+
+    /** Language key of an ice-ball join result: {@code iceball.join.<kebab>}. */
+    static String iceJoinKey(at.esoren.vystormminigames.iceball.IceRounds.JoinResult result) {
+        return "iceball.join." + result.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    /** Joins an ice-ball arena (the player is put into the arena at once); refusals are told here. */
+    public static at.esoren.vystormminigames.iceball.IceRounds.JoinResult joinIce(Host host, Player player, Course arena) {
+        at.esoren.vystormminigames.iceball.IceRounds ice = host.ice();
+        if (ice == null || !host.on(Feature.ICEBALL)) { host.say(player, "feature-off"); return at.esoren.vystormminigames.iceball.IceRounds.JoinResult.FEATURE_OFF; }
+        at.esoren.vystormminigames.iceball.IceRounds.JoinResult result = ice.join(player.getUniqueId(), arena);
+        if (!result.ok()) host.say(player, iceJoinKey(result), "arena", arena.name(), "s", ice.secondsLeft(arena.id()));
+        return result;
+    }
+
+    /** An admin's test round alone in an ice-ball arena (also a draft). */
+    public static void testIce(Host host, Player player, Course arena) {
+        at.esoren.vystormminigames.iceball.IceRounds ice = host.ice();
+        if (ice == null || !host.on(Feature.ICEBALL)) { host.say(player, "feature-off"); return; }
+        at.esoren.vystormminigames.iceball.IceRounds.JoinResult result = ice.testRound(player.getUniqueId(), arena);
+        if (!result.ok()) host.say(player, iceJoinKey(result), "arena", arena.name(), "s", ice.secondsLeft(arena.id()));
+    }
+
+    /** The ice-ball arena the admin edits (told and empty when it is none). */
+    private Optional<Course> editedIce(Player player) {
+        if (off(player, Feature.ICEBALL)) return Optional.empty();
+        Optional<Course> course = edited(player);
+        if (course.isPresent() && course.get().mode() != Mode.ICEBALL) { host.say(player, "iceball.not-an-arena", "course", course.get().name()); return Optional.empty(); }
+        return course;
+    }
+
+    /** A spot where the admin stands, inside the arena; null (told) when outside. */
+    private Course.Spot spotHere(Player player, Course course, Integer team) {
+        Location here = player.getLocation();
+        if (course.world() != null && here.getWorld() != null && !course.world().equals(here.getWorld().getName())) { host.say(player, "exit.other-world", "course", course.name()); return null; }
+        Vec feet = MoveAdapter.vec(here);
+        if (!course.inRegion(feet)) { host.say(player, "spleef.spawn.outside", "arena", course.name()); return null; }
+        return new Course.Spot(feet, here.getYaw(), here.getPitch(), team == null ? 0 : team);
+    }
+
+    /** {@code /games iceball spawn|refill add [team]}: a spawn or refill point where the admin stands. */
+    public void iceAdd(Player player, boolean refill, Integer team) {
+        editedIce(player).ifPresent(course -> {
+            Course.Spot spot = spotHere(player, course, team);
+            if (spot == null) return;
+            List<Course.Spot> list = new java.util.ArrayList<>(refill ? course.refills() : course.iceSpawns());
+            list.add(spot);
+            try { host.courses().update(course.id(), c -> { if (refill) c.refills(list); else c.iceSpawns(list); }); }
+            catch (IOException failure) { save(player, failure); return; }
+            host.say(player, refill ? "iceball.refill.added" : "iceball.spawn.added", "n", list.size(), "pos", pos(spot.feet()), "team", spot.team());
+        });
+    }
+
+    /** {@code /games iceball spawn|refill remove <n>} (1-based). */
+    public void iceRemove(Player player, boolean refill, int n) {
+        editedIce(player).ifPresent(course -> {
+            List<Course.Spot> list = new java.util.ArrayList<>(refill ? course.refills() : course.iceSpawns());
+            if (n < 1 || n > list.size()) { host.say(player, "spleef.spawn.no-such", "n", n); return; }
+            list.remove(n - 1);
+            try { host.courses().update(course.id(), c -> { if (refill) c.refills(list); else c.iceSpawns(list); }); }
+            catch (IOException failure) { save(player, failure); return; }
+            host.say(player, refill ? "iceball.refill.removed" : "spleef.spawn.removed", "n", n);
+        });
+    }
+
+    public void iceClear(Player player, boolean refill) {
+        editedIce(player).ifPresent(course -> {
+            try { host.courses().update(course.id(), c -> { if (refill) c.refills(List.of()); else c.iceSpawns(List.of()); }); }
+            catch (IOException failure) { save(player, failure); return; }
+            host.say(player, refill ? "iceball.refill.cleared" : "spleef.spawn.cleared", "arena", course.name());
+        });
+    }
+
+    /** {@code /games iceball mode <elimination|highscore>}: the kind of round of the arena the admin edits (from the next round on). */
+    public void iceMode(Player player, String mode) {
+        editedIce(player).ifPresent(course -> {
+            at.esoren.vystormminigames.course.IceSettings.Play play;
+            try { play = at.esoren.vystormminigames.course.IceSettings.Play.of(mode); }
+            catch (IllegalArgumentException unknown) { host.say(player, "iceball.mode.unknown", "mode", mode); return; }
+            try { host.courses().update(course.id(), c -> c.ice(c.ice().with("mode", play))); }
+            catch (IOException failure) { save(player, failure); return; }
+            host.say(player, "iceball.mode.set", "arena", course.name(), "mode", host.text(player, "iceball-rules.mode.values." + play.key()));
+        });
+    }
+
+    /** {@code /games iceball stop <arena>}: ends the round now (void; everyone gets their things back). */
+    public void stopIce(CommandSender sender, String id) {
+        at.esoren.vystormminigames.iceball.IceRounds ice = host.ice();
+        if (ice == null || off(sender, Feature.ICEBALL)) return;
+        course(sender, id).ifPresent(course -> {
+            if (course.mode() != Mode.ICEBALL) { host.say(sender, "iceball.not-an-arena", "course", course.name()); return; }
+            ice.stop(course.id());
+            host.say(sender, "spleef.stopped", "arena", course.name());
+        });
+    }
+
     /** {@code /games spleef stop <arena>}: ends the arena's round now (void; everyone gets their things back). */
     public void stopRound(CommandSender sender, String id) {
         at.esoren.vystormminigames.spleef.SpleefRounds spleef = host.spleef();
@@ -189,6 +295,11 @@ public final class GamesCommand {
 
     public void stopActiveRound(Player player, Course arena) {
         if (!player.hasPermission(Host.ADMIN)) { host.say(player, "qol.denied"); return; }
+        if (arena.mode() == Mode.ICEBALL) {
+            if (host.courses().get(arena.id()).orElse(null) != arena || host.ice() == null || !host.ice().stoppable(arena.id())) { host.say(player, "qol.idle"); return; }
+            stopIce(player, arena.id());
+            return;
+        }
         if (host.courses().get(arena.id()).orElse(null) != arena || host.spleef() == null || !host.spleef().stoppable(arena.id())) {
             host.say(player, "qol.idle");
             return;
@@ -211,7 +322,20 @@ public final class GamesCommand {
 
     /** The same top ten and localized messages for the command and both menu presentations. */
     void ranking(Course course, RankingLine out) {
-        if (course.mode() == Mode.SPLEEF) {
+        var scores = host.iceScores();
+        if (course.mode() == Mode.ICEBALL && course.ice().highscore() && scores != null) {
+            // highscore arenas: the best scores of all time, then this week
+            var all = scores.top(course.id(), 10, false);
+            out.add("iceball.top.header", "arena", course.name());
+            if (all.isEmpty()) out.add("iceball.top.empty");
+            for (int i = 0; i < all.size(); i++) out.add("iceball.top.line", "rank", i + 1, "name", all.get(i).name(), "score", all.get(i).score());
+            var week = scores.top(course.id(), 5, true);
+            out.add("iceball.top.week-header");
+            if (week.isEmpty()) out.add("iceball.top.empty");
+            for (int i = 0; i < week.size(); i++) out.add("iceball.top.line", "rank", i + 1, "name", week.get(i).name(), "score", week.get(i).score());
+            return;
+        }
+        if (course.mode().arena()) {
             var stats = host.spleefStats();
             List<at.esoren.vystormminigames.spleef.SpleefStats.Line> top = stats == null ? List.of() : stats.top(course.id(), 10);
             out.add("spleef.top.header", "arena", course.name());
@@ -236,7 +360,7 @@ public final class GamesCommand {
         if (!Course.validId(id)) { host.say(sender, "create.bad-id"); return; }
         Mode m;
         try { m = Mode.valueOf(mode.toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException | NullPointerException bad) { host.say(sender, "create.mode-unavailable"); return; }
-        if (!RunManager.playable(m) && m != Mode.SPLEEF) { host.say(sender, "create.mode-unavailable"); return; }
+        if (!RunManager.playable(m) && !m.arena()) { host.say(sender, "create.mode-unavailable"); return; }
         if (off(sender, Feature.of(m))) return;
         if (host.courses().exists(id)) { host.say(sender, "create.exists", "course", id); return; }
         Course course = new Course(id, id, m, world, Vec.ZERO, Vec.ZERO, -64);
@@ -249,11 +373,12 @@ public final class GamesCommand {
             course.rules(source.rules());
             course.elytra(source.elytra());
             course.spleef(source.spleef());
+            course.ice(source.ice());
         }
-        try { if (m == Mode.SPLEEF) host.prepareNewArena(id); host.courses().add(course); }
+        try { if (m.arena()) host.prepareNewArena(id); host.courses().add(course); }
         catch (IOException failure) { save(sender, failure); return; }
         if (sender instanceof Player player) host.wand().edit(player.getUniqueId(), id);
-        host.say(sender, m == Mode.SPLEEF ? "spleef.created" : "create.done", "course", id);
+        host.say(sender, m == Mode.SPLEEF ? "spleef.created" : m == Mode.ICEBALL ? "iceball.created" : "create.done", "course", id);
     }
 
     public void edit(Player player, String id) {
@@ -407,7 +532,7 @@ public final class GamesCommand {
             if (corners.isEmpty()) { host.say(player, "region.need-corners"); return; }
             String world = host.wand().cornerWorld(player.getUniqueId()).orElse(null);
             boolean emptyDraft = course.state() == Course.State.DRAFT && course.gates().isEmpty() && course.exit().isEmpty()
-                    && course.spawns().isEmpty() && course.joinSigns().isEmpty() && (course.mode() != Mode.SPLEEF || host.spleef().floor(course.id()).isEmpty());
+                    && course.spawns().isEmpty() && course.joinSigns().isEmpty() && course.iceSpawns().isEmpty() && course.refills().isEmpty() && (course.mode() != Mode.SPLEEF || host.spleef().floor(course.id()).isEmpty());
             if (!java.util.Objects.equals(world, course.world()) && !(relocating && emptyDraft)) { host.say(player, "exit.other-world", "course", course.name()); return; }
             Vec[] c = corners.get();
             try { host.courses().update(course.id(), k -> { k.world(world); k.region(c[0], c[1]); if (k.floorY() < k.regionMin().y()) k.floorY(k.regionMin().y()); }); }
@@ -423,7 +548,7 @@ public final class GamesCommand {
         edited(player).ifPresent(course -> {
             try { host.courses().update(course.id(), c -> { c.floorY(y); c.manualFloor(true); }); }
             catch (IOException failure) { save(player, failure); return; }
-            host.say(player, course.mode() == Mode.SPLEEF ? "spleef.lose-height" : "floor.done", "y", String.format(Locale.ROOT, "%.1f", y));
+            host.say(player, course.mode().arena() ? "spleef.lose-height" : "floor.done", "y", String.format(Locale.ROOT, "%.1f", y));
         });
     }
 
@@ -431,7 +556,7 @@ public final class GamesCommand {
     public static boolean playable(Course course) {
         Vec size = course.regionMax().minus(course.regionMin());
         boolean region = course.world() != null && size.x() > 0 && size.z() > 0;
-        if (course.mode() == Mode.SPLEEF) return region;
+        if (course.mode().arena()) return region;
         return region && course.start() != null && course.finish() != null;
     }
 
@@ -443,11 +568,18 @@ public final class GamesCommand {
         }
         for (Course.Exit spawn : course.spawns())
             if (!course.inRegion(spawn.feet()) || spawn.feet().y() < course.floorY()) problems.add(pos(spawn.feet()));
+        for (Course.Spot spot : course.iceSpawns()) if (!course.inRegion(spot.feet())) problems.add(pos(spot.feet()));
+        for (Course.Spot spot : course.refills()) if (!course.inRegion(spot.feet())) problems.add(pos(spot.feet()));
         return String.join(", ", problems);
     }
 
     /** Why an arena cannot open (a language key), or null: it needs a region and a saved floor. */
     static String arenaRefusal(Host host, Course course) {
+        if (course.mode() == Mode.ICEBALL) {
+            if (!playable(course)) return "spleef.cannot-open";
+            if (course.iceSpawns().isEmpty()) return "iceball.no-spawns";
+            return null;
+        }
         if (course.mode() != Mode.SPLEEF) return null;
         if (course.rules().kit().size() > (course.spleef().snowballs() > 0 ? 34 : 35)) return "kit-too-large";
         if (!playable(course)) return "spleef.cannot-open";
@@ -485,13 +617,14 @@ public final class GamesCommand {
                 host.say(sender, "qol.request-delete", "course", course.id());
                 return;
             }
+            if (course.mode() == Mode.ICEBALL && host.ice() != null) host.ice().stop(course.id());
             if (course.mode() == Mode.SPLEEF && host.spleef() != null) {
                 host.spleef().stop(course.id());
                 if (host.spleef().busyArena(course.id())) { host.say(sender, "spleef.floor.busy", "arena", course.name()); return; }
             }
             try {
                 host.courses().delete(course.id());
-                if (course.mode() == Mode.SPLEEF) host.arenaDeleted(course.id());
+                if (course.mode().arena()) host.arenaDeleted(course.id());
             }
             catch (IOException failure) { save(sender, failure); return; }
             host.say(sender, "delete.done", "course", course.name());
@@ -502,6 +635,7 @@ public final class GamesCommand {
         if (allOff(player)) return;
         course(player, id).ifPresent(course -> {
             if (course.mode() == Mode.SPLEEF) testRound(player, course);
+            else if (course.mode() == Mode.ICEBALL) testIce(host, player, course);
             else host.startRun(player, course, RunManager.StartCause.TEST);
         });
     }
@@ -533,14 +667,14 @@ public final class GamesCommand {
 
     List<String> enterableIds(CommandSender sender, String prefix, boolean arenasOnly) {
         return host.courses().all().stream().filter(c -> host.on(Feature.of(c.mode())))
-                .filter(c -> !arenasOnly || c.mode() == Mode.SPLEEF)
+                .filter(c -> !arenasOnly || c.mode().arena())
                 .filter(c -> c.state() == Course.State.OPEN || c.state() == Course.State.DRAFT && sender.hasPermission(Host.ADMIN))
                 .map(Course::id).filter(id -> id.startsWith(prefix.toLowerCase(Locale.ROOT))).toList();
     }
 
     List<String> modes(String prefix) {
         return java.util.Arrays.stream(Mode.values()).filter(m -> host.on(Feature.of(m)))
-                .filter(m -> RunManager.playable(m) || m == Mode.SPLEEF)
+                .filter(m -> RunManager.playable(m) || m.arena())
                 .map(m -> m.name().toLowerCase(Locale.ROOT)).filter(m -> m.startsWith(prefix.toLowerCase(Locale.ROOT))).toList();
     }
 
@@ -549,8 +683,15 @@ public final class GamesCommand {
         if (course.isEmpty()) return List.of();
         Course c = course.get();
         if (kind.equals("spawn")) return java.util.stream.IntStream.rangeClosed(1, c.spawns().size()).mapToObj(Integer::toString).toList();
+        if (kind.equals("ice-spawn")) return java.util.stream.IntStream.rangeClosed(1, c.iceSpawns().size()).mapToObj(Integer::toString).toList();
+        if (kind.equals("refill")) return java.util.stream.IntStream.rangeClosed(1, c.refills().size()).mapToObj(Integer::toString).toList();
         return c.gates().stream().filter(g -> !kind.equals("ring") || g.shape() instanceof at.esoren.vystormminigames.course.GateShape.Ring)
                 .map(g -> Integer.toString(g.index())).toList();
+    }
+
+    private List<String> iceIds(String prefix) {
+        String p = prefix == null ? "" : prefix.toLowerCase(Locale.ROOT);
+        return host.courses().all().stream().filter(c -> c.mode() == Mode.ICEBALL).map(Course::id).filter(id -> id.startsWith(p)).toList();
     }
 
     private List<String> arenaIds(String prefix) {
@@ -588,7 +729,7 @@ public final class GamesCommand {
                 .sub("play", s -> shared(s).permission(Host.PLAY).playerOnly().arg(Arg.word("course").suggests((ctx, prefix) -> c.enterableIds(ctx.sender(), prefix, false)))
                         .executes(ctx -> c.play(ctx.player(), ctx.get("course"))))
                 .sub("leave", s -> s.playerOnly().executes(ctx -> c.leave(ctx.player())))
-                .sub("join", s -> gate(s, Feature.SPLEEF).permission(Host.PLAY).playerOnly().arg(Arg.word("arena").suggests((ctx, prefix) -> c.enterableIds(ctx.sender(), prefix, true)))
+                .sub("join", s -> s.visibleWhen(() -> Feature.SPLEEF.on() || Feature.ICEBALL.on()).permission(Host.PLAY).playerOnly().arg(Arg.word("arena").suggests((ctx, prefix) -> c.enterableIds(ctx.sender(), prefix, true)))
                         .executes(ctx -> c.join(ctx.player(), ctx.<String>get("arena"))))
                 .sub("next", s -> shared(s).permission(Host.PLAY).playerOnly().executes(ctx -> c.host.nextGate(ctx.player())))
                 .sub("hud", s -> shared(s).permission(Host.PLAY).playerOnly().arg(Arg.choice("mode", "quiet", "normal"))
@@ -616,7 +757,7 @@ public final class GamesCommand {
                             String candidate = id;
                             for (int n = 2; c.host.courses().exists(candidate); n++) candidate = id.substring(0, Math.min(24, id.length())) + n;
                             return List.of(candidate);
-                        })).arg(Arg.choice("mode", "parkour", "elytra", "spleef").suggests((ctx, prefix) -> c.modes("").stream().map(ctx::valueName).toList()))
+                        })).arg(Arg.choice("mode", "parkour", "elytra", "spleef", "iceball").suggests((ctx, prefix) -> c.modes("").stream().map(ctx::valueName).toList()))
                         .arg(Arg.word("preset").suggests((ctx, prefix) -> c.courseIds(prefix)).optional())
                         .executes(ctx -> c.create(ctx.sender(), ctx.get("id"), ctx.get("mode"), ctx.player().getWorld().getName(), ctx.get("preset"))))
                 .sub("edit", s -> shared(s).permission(Host.ADMIN).playerOnly().arg(Arg.word("course").suggests((ctx, prefix) -> c.courseIds(prefix)))
@@ -648,6 +789,21 @@ public final class GamesCommand {
                                 .sub("clear", x -> x.playerOnly().executes(ctx -> c.spawnClear(ctx.player()))))
                         .sub("sign", g -> g.playerOnly().visibleWhen(Feature.JOIN_SIGNS::on).executes(ctx -> c.sign(ctx.player())))
                         .sub("stop", t -> t.arg(Arg.word("arena").suggests((ctx, prefix) -> c.arenaIds(prefix))).executes(ctx -> c.stopRound(ctx.sender(), ctx.get("arena")))))
+                .sub("iceball", s -> gate(s, Feature.ICEBALL).permission(Host.ADMIN)
+                        .sub("spawn", sp -> sp.playerOnly()
+                                .sub("add", a -> a.playerOnly().arg(Arg.integer("team", 0, at.esoren.vystormminigames.course.IceSettings.MAX_TEAMS).optional())
+                                        .executes(ctx -> c.iceAdd(ctx.player(), false, ctx.get("team"))))
+                                .sub("remove", r -> r.playerOnly().arg(Arg.integer("n", 1, 999).suggests((ctx, prefix) -> c.indices(ctx.player(), "ice-spawn")))
+                                        .executes(ctx -> c.iceRemove(ctx.player(), false, ctx.<Integer>get("n"))))
+                                .sub("clear", x -> x.playerOnly().executes(ctx -> c.iceClear(ctx.player(), false))))
+                        .sub("refill", rf -> rf.playerOnly()
+                                .sub("add", a -> a.playerOnly().arg(Arg.integer("team", 0, at.esoren.vystormminigames.course.IceSettings.MAX_TEAMS).optional())
+                                        .executes(ctx -> c.iceAdd(ctx.player(), true, ctx.get("team"))))
+                                .sub("remove", r -> r.playerOnly().arg(Arg.integer("n", 1, 999).suggests((ctx, prefix) -> c.indices(ctx.player(), "refill")))
+                                        .executes(ctx -> c.iceRemove(ctx.player(), true, ctx.<Integer>get("n"))))
+                                .sub("clear", x -> x.playerOnly().executes(ctx -> c.iceClear(ctx.player(), true))))
+                        .sub("mode", m -> m.playerOnly().arg(Arg.choice("mode", "elimination", "highscore")).executes(ctx -> c.iceMode(ctx.player(), ctx.get("mode"))))
+                        .sub("stop", t -> t.arg(Arg.word("arena").suggests((ctx, prefix) -> c.iceIds(prefix))).executes(ctx -> c.stopIce(ctx.sender(), ctx.get("arena")))))
                 .sub("launch", s -> gate(s, Feature.ELYTRA).permission(Host.ADMIN).playerOnly().executes(ctx -> c.launch(ctx.player())))
                 .sub("exit", s -> shared(s).permission(Host.ADMIN).playerOnly().arg(Arg.choice("action", "clear").optional())
                         .executes(ctx -> c.exit(ctx.player(), ctx.get("action"))))

@@ -1,7 +1,7 @@
 # Vystorm Minigames
 
-Jump and run courses, elytra courses and spleef arenas for Paper, Purpur and Spigot 1.20.6 to 26.x, built on Vystorm
-Core (0.66.0 or newer). Admins build a course in the world and set it up in the game; players run it, see their time,
+Jump and run courses, elytra courses, spleef arenas and ice-ball battles for Paper, Purpur and Spigot 1.20.6 to 26.x,
+built on Vystorm Core (0.84.0 or newer). Admins build a course in the world and set it up in the game; players run it, see their time,
 fall back to their last checkpoint and get a best time and a leaderboard per course. Spleef arenas have rounds
 instead of runs (see "Spleef arenas"). Minecart courses follow in a later version on the same framework.
 
@@ -237,10 +237,109 @@ everyone and a win for nobody; test rounds and void rounds do not count.
 Defaults are starting values from a simulation, not from rounds with people: tune them on your server. Sizes from the
 same model: 2 to 4 players 15x15 to 21x21, 5 to 8 players 25x25, 9 to 16 players 41x41, one layer.
 
+## Ice-ball battle
+
+Players throw ice balls at each other; hearts are the lives and nothing heals them during a round. On Minecraft 26.4
+and newer the weapon is Minecraft's own ice ball (`minecraft:ice_ball`); on older servers it is the snowball, which
+costs hearts only inside a running round (thrown anywhere else it stays as harmless as in vanilla).
+`iceball.weapon: snowball` in config.yml uses snowballs on every version.
+
+### Setup (in the arena, no lobby)
+
+1. `/games create frost iceball`, mark the region with the wand (`/games wand`, `/games region`). Players who
+   leave the region during a round are out.
+2. `/games edit frost` opens the arena menu. Stand where players should start and press "Spawn point here"; stand
+   on a spot where players pick up ice balls and press "Refill point here". Each point has a team number (0 = for
+   everyone, 1 to 8 = only that team in team rounds). Commands: `/games iceball spawn add [team]`,
+   `/games iceball refill add [team]`, `... remove N`, `... clear`. While you edit the arena you see its spawn points
+   as particles.
+3. "Test round" in the menu plays a round alone (nothing counts) to try the points; `/games open frost` opens it
+   (needs a region and a spawn point). `/games exit` sets where players stand after a round (default: where they
+   joined from).
+
+### A round
+
+- `/games join frost` (or the player menu or `/games play frost`) puts the player into the arena at once: their
+  things are put away exactly as for a run (crash-safe), adventure mode, standing on a spawn point. `/games leave`
+  gives everything back.
+- With "Players to start" (default 2) in the arena, a countdown runs (default 10 s, the last five seconds as a
+  title); then everyone gets the ice balls ("Ice balls at the start", default 16), the health bar shows the arena's
+  hearts (default 3) and the round starts. Joins during a round are refused with the time left.
+- A hit of an opponent's ice ball costs "Hearts per hit" (default 1; half hearts possible), with the hurt animation
+  and Minecraft's freeze sound. Nothing heals: natural regeneration, saturation, food and potions are blocked for
+  players in the arena, and other damage does not apply (the void still does). At zero hearts the player is out and
+  watches as a spectator inside the arena; no death screen, nothing is lost.
+- Refill points show snowflakes (team points: dust in the team colour) while they hold ice balls. An alive player
+  who steps on one gets "Ice balls per refill" (default 4); then it is empty for "Refill time" (default 15 s).
+- The last player (or team) left wins. At the timer ("Round time", default 180 s) the most hearts left win, a tie
+  goes to the most hits, a tie after that is a draw. Leaving and quitting never win.
+- Everything shows in the world: titles for the countdown, the start, being out and the winner, the action bar with
+  hearts, hits and time, the health bar and vanilla sounds. Nothing is announced in chat.
+- `/games iceball stop frost`, closing the arena, switching the game off or a server stop end the round without a
+  winner and give everyone their things back.
+
+### Highscore rounds (a simpler mode on time)
+
+"Kind of round" in the arena menu (or `/games iceball mode highscore` while you edit the arena) switches an arena
+from elimination to highscore; `iceball.mode: elimination|highscore` in the arena file, default elimination. The
+switch applies from the next round on.
+
+- The round always runs the full "Round time" (default 180 s); nobody loses hearts and nobody is out by hits. Every
+  hit on an opponent scores "Points per hit" (default 1) for the thrower.
+- The hit player stays in: the hurt animation, Minecraft's freeze sound, a puff of snowflakes and a short glow show
+  the hit. For one second after a hit the player cannot be scored on again, so a burst of balls counts once.
+- Kit and refill points work as in the battle. "Automatic refill" (default 0 = off) gives every player one ice ball
+  every so many seconds, never more than the starting amount.
+- The action bar shows the own score, the place, the best score and the time (teams: the own team's score against
+  the best other team); the last ten seconds turn the timer red and tick audibly. Nothing goes to chat.
+- At the timer the highest score wins; a tie goes to the player hit fewer times, a tie after that is a draw. Teams
+  score the sum of their members (also members who are out by leaving the region or the void but still in the
+  arena); a tie between teams also goes to fewer times hit. Players who leave or quit never win and keep no score.
+- The end title shows the winner, the own score and whether it is a new personal best.
+- Best scores per arena are kept for all time and for the current week (ISO week, server time zone; the week list
+  starts empty every Monday): `/games top frost`, placeholders and Vystorm Boards (`minigames:frost:score`,
+  `minigames:frost:score-week`). Only rounds that count (not a test round, at least "Players for a ranked round")
+  enter them; wins are counted as in the battle.
+
+### Teams
+
+"Teams" in the arena menu: 0 = every player for themselves, 2 to 8 = team rounds. At the start the players are
+shared out evenly and at random (fewer players than teams: fewer teams). Each team wears dyed leather armour in its
+colour (red, blue, green, yellow, aqua, pink, orange, white) and has a coloured name tag. Hits on team mates do
+nothing. A team is out when all its members are; at the timer the team with the most hearts left (sum of its alive
+players) wins, then the most hits. Team spawn points put a team at its own points; team refill points serve only
+that team.
+
+### Ice-ball settings (arena menu)
+
+| Setting | Default |
+| --- | --- |
+| Kind of round (elimination, highscore) | elimination |
+| Hearts (elimination) | 3 |
+| Hearts per hit (elimination) | 1 |
+| Points per hit (highscore) | 1 |
+| Ice balls at the start | 16 |
+| Ice balls per refill | 4 |
+| Refill time | 15 s |
+| Automatic refill (0 = off) | 0 s |
+| Round time | 180 s |
+| Countdown | 10 s |
+| Players to start | 2 |
+| Players per round | 16 |
+| Teams (0 = none) | 0 |
+| Players for a ranked round | 2 |
+
+Wins count on the same lists as spleef: `/games top frost`, the player menu, placeholders and Vystorm Boards
+(`minigames:frost:wins`); in a team round every member of the winning team gets the win.
+
+The ice-ball battle is gameplay: on a fresh install it is switched off until an admin turns it on in Vystorm Core's
+setup (`/vadmin setup`), or with `iceball.enabled` in `/vadmin features`.
+
 ## Switches (`/vadmin features`)
 
 `parkour.enabled`, `leaderboards.enabled`, `menu-tile.enabled`, `finish-commands.enabled`, `hide-players.enabled`,
-`elytra.enabled`, `spleef.enabled`, `spleef.spectators`, `spleef.join-signs` (all on), and `minecart.enabled`
+`elytra.enabled`, `spleef.enabled`, `spleef.spectators`, `spleef.join-signs`, `iceball.enabled` (all on; ice-ball
+off on a fresh install until the setup), and `minecart.enabled`
 (listed already, not available in this version).
 With a mode's switch off its courses cannot start and its running runs end; the shared commands stay while any mode
 is on.
@@ -261,7 +360,8 @@ or use `/games play|top COURSE`, `/games reset`, `/games join ARENA` and `/games
 Participants can use `/games leave` even after their play permission is removed. Admin
 (`vystormminigames.admin`, default op): `create`, `edit`, `wand`, `gate add|remove`, `region`, `floor`, `exit`,
 `open`, `close`, `delete`, `test`, `reload`, for elytra courses `ring boost` and `launch`, for spleef arenas
-`spleef floor`, `spleef spawn add|remove|clear`, `spleef sign` and `spleef stop ARENA`. Draft courses can be run
+`spleef floor`, `spleef spawn add|remove|clear`, `spleef sign` and `spleef stop ARENA`, for ice-ball arenas
+`iceball spawn|refill add [team]|remove N|clear`, `iceball mode elimination|highscore` and `iceball stop ARENA`. Draft courses can be run
 by admins only.
 
 `/games reload` reads the course files and leaderboards again after you edited them by hand (times not saved yet
@@ -277,7 +377,10 @@ get it at their next save.
 `%vystorm_minigames_<course>_top_<n>_name%`, `%vystorm_minigames_<course>_top_<n>_time%`,
 `%vystorm_minigames_<course>_best%`, `%vystorm_minigames_<course>_rank%` (short form `{minigames:<course>_best}`).
 Times are shown as `m:ss.SSS`. Spleef: `%vystorm_minigames_<arena>_wins_top_<n>_name%`,
-`%vystorm_minigames_<arena>_wins_top_<n>_wins%` and the viewer's own `%vystorm_minigames_<arena>_wins%`. For other
+`%vystorm_minigames_<arena>_wins_top_<n>_wins%` and the viewer's own `%vystorm_minigames_<arena>_wins%`. Ice-ball
+highscores: `%vystorm_minigames_<arena>_score_top_<n>_name%`, `%vystorm_minigames_<arena>_score_top_<n>_score%`, the
+same with `_score_week_` for this week, and the viewer's own `%vystorm_minigames_<arena>_score%` and
+`%vystorm_minigames_<arena>_score_week%`. For other
 plugins the leaderboards are also a Bukkit service, see `docs/leaderboard-source.md`. Other plugins can listen to
 the spleef round events (`RoundStartedEvent`, `RoundEndedEvent` with the winners and whether it counted).
 
@@ -285,7 +388,7 @@ the spleef round events (`RoundStartedEvent`, `RoundEndedEvent` with the winners
 
 `plugins/VystormMinigames/courses/<id>.yml`, `leaderboards/<id>.yml`, `snapshots/<player>.yml` (saved states of
 running runs and rounds), `spleef/floors/<arena>.yml` (the saved floors; `<arena>.round` while a round runs),
-`spleef/stats/<arena>.yml` (wins and rounds). A file with a YAML error is never written over: it is not loaded, a copy `<name>.broken-<n>` is kept
+`spleef/stats/<arena>.yml` (wins and rounds), `iceball/highscores/<arena>.yml` (best scores, all time and this week). A file with a YAML error is never written over: it is not loaded, a copy `<name>.broken-<n>` is kept
 and the console says so. Fix the file, then run `/games reload` (or restart the server).
 
 ## Not included yet

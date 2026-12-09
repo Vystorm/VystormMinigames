@@ -36,12 +36,13 @@ public final class SpleefStats {
     public void record(String arena, List<UUID> roster, SpleefRounds.Outcome outcome, Function<UUID, String> names, long nowEpochMillis) {
         synchronized (this) {
             Map<UUID, Line> lines = arenas.computeIfAbsent(arena, id -> new HashMap<>());
-            UUID winner = outcome.kind() == SpleefRounds.Kind.WINNER ? outcome.winners().get(0) : null;
+            // one winner in spleef; a winning team in ice-ball team rounds (every member gets the win)
+            java.util.Set<UUID> winners = outcome.kind() == SpleefRounds.Kind.WINNER ? java.util.Set.copyOf(outcome.winners()) : java.util.Set.of();
             for (UUID p : roster) {
                 Line old = lines.get(p);
                 int wins = old == null ? 0 : old.wins(), rounds = old == null ? 0 : old.rounds();
                 long last = old == null ? 0 : old.lastWinAt();
-                boolean won = p.equals(winner);
+                boolean won = winners.contains(p);
                 lines.put(p, new Line(p, names.apply(p), wins + (won ? 1 : 0), rounds + 1, won ? nowEpochMillis : last));
             }
         }

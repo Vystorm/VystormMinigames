@@ -38,6 +38,12 @@ public final class Course {
     private Rules rules = Rules.classic();
     private ElytraSettings elytra = ElytraSettings.defaults();
     private SpleefSettings spleef = SpleefSettings.defaults();
+    private IceSettings ice = IceSettings.defaults();
+    /** Ice-ball arenas: a spawn or refill point; team 0 = for everyone, 1.. = only for that team. */
+    public record Spot(Vec feet, float yaw, float pitch, int team) {
+        public Spot { Objects.requireNonNull(feet); team = Math.max(0, Math.min(IceSettings.MAX_TEAMS, team)); }
+    }
+    private List<Spot> iceSpawns = List.of(), refills = List.of();
     /** Spleef: where players stand when a round starts (in turn); empty = spread over the top floor layer. */
     private List<Exit> spawns = List.of();
     /** Spleef: block positions of the join signs (in the course's world). */
@@ -80,6 +86,9 @@ public final class Course {
         rules = from.rules;
         elytra = from.elytra;
         spleef = from.spleef;
+        ice = from.ice;
+        iceSpawns = from.iceSpawns;
+        refills = from.refills;
         spawns = from.spawns;
         signs = from.signs;
         layoutVersion = from.layoutVersion;
@@ -104,6 +113,15 @@ public final class Course {
     /** The spleef settings (used by SPLEEF arenas; defaults for the other modes). Not a timing value. */
     public SpleefSettings spleef() { return spleef; }
     public void spleef(SpleefSettings settings) { spleef = Objects.requireNonNull(settings); }
+    /** The ice-ball settings (used by ICEBALL arenas; defaults for the other modes). Not a timing value. */
+    public IceSettings ice() { return ice; }
+    public void ice(IceSettings settings) { ice = Objects.requireNonNull(settings); }
+    /** Ice-ball spawn points in order (team 0 = any team). */
+    public List<Spot> iceSpawns() { return iceSpawns; }
+    public void iceSpawns(List<Spot> values) { iceSpawns = values == null ? List.of() : List.copyOf(values); }
+    /** Ice-ball refill points in order (team 0 = any team). */
+    public List<Spot> refills() { return refills; }
+    public void refills(List<Spot> values) { refills = values == null ? List.of() : List.copyOf(values); }
     /** Spleef spawn points in order. Not a timing value. */
     public List<Exit> spawns() { return spawns; }
     public void spawns(List<Exit> newSpawns) { spawns = newSpawns == null ? List.of() : List.copyOf(newSpawns); }
@@ -127,9 +145,9 @@ public final class Course {
     }
 
     public void name(String newName) { name = newName == null || newName.isBlank() ? id : newName; }
-    public void world(String newWorld) { if (mode != Mode.SPLEEF && !Objects.equals(world, newWorld)) layoutVersion++; world = newWorld; }
+    public void world(String newWorld) { if (!mode.arena() && !Objects.equals(world, newWorld)) layoutVersion++; world = newWorld; }
     public void state(State newState) { state = Objects.requireNonNull(newState); }
-    public void floorY(double y) { if (mode != Mode.SPLEEF && floorY != y) layoutVersion++; floorY = y; }
+    public void floorY(double y) { if (!mode.arena() && floorY != y) layoutVersion++; floorY = y; }
 
     /** Sets the region from two corners in any order. */
     public void region(Vec a, Vec b) {
@@ -137,7 +155,7 @@ public final class Course {
         Vec oldMin = regionMin, oldMax = regionMax;
         regionMin = new Vec(Math.min(p.x(), q.x()), Math.min(p.y(), q.y()), Math.min(p.z(), q.z()));
         regionMax = new Vec(Math.max(p.x(), q.x()), Math.max(p.y(), q.y()), Math.max(p.z(), q.z()));
-        if (mode != Mode.SPLEEF && oldMin != null && (!regionMin.equals(oldMin) || !regionMax.equals(oldMax))) layoutVersion++;
+        if (!mode.arena() && oldMin != null && (!regionMin.equals(oldMin) || !regionMax.equals(oldMax))) layoutVersion++;
     }
 
     /** Replaces the gates (indices are renumbered in list order); bumps the layout version if times are affected. */
@@ -179,7 +197,7 @@ public final class Course {
      */
     public String layoutFingerprint() {
         String legacy = legacyFingerprint();
-        return mode == Mode.SPLEEF ? legacy : Rules.sha256(legacy + "|" + world + "|" + regionMin + "|" + regionMax + "|" + floorY);
+        return mode.arena() ? legacy : Rules.sha256(legacy + "|" + world + "|" + regionMin + "|" + regionMax + "|" + floorY);
     }
 
     String legacyFingerprint() {
@@ -204,10 +222,11 @@ public final class Course {
         return other instanceof Course c && c.id.equals(id) && c.name.equals(name) && c.mode == mode && Objects.equals(c.world, world)
                 && c.regionMin.equals(regionMin) && c.regionMax.equals(regionMax) && c.floorY == floorY && c.state == state
                 && c.gates.equals(gates) && c.rules.equals(rules) && c.elytra.equals(elytra) && c.layoutVersion == layoutVersion
-                && Objects.equals(c.exit, exit) && c.spleef.equals(spleef) && c.spawns.equals(spawns) && c.signs.equals(signs);
+                && Objects.equals(c.exit, exit) && c.spleef.equals(spleef) && c.spawns.equals(spawns) && c.signs.equals(signs)
+                && c.ice.equals(ice) && c.iceSpawns.equals(iceSpawns) && c.refills.equals(refills);
     }
 
-    @Override public int hashCode() { return Objects.hash(id, name, mode, world, regionMin, regionMax, floorY, state, gates, rules, elytra, layoutVersion, exit, spleef, spawns, signs); }
+    @Override public int hashCode() { return Objects.hash(id, name, mode, world, regionMin, regionMax, floorY, state, gates, rules, elytra, layoutVersion, exit, spleef, spawns, signs, ice, iceSpawns, refills); }
 
     @Override public String toString() { return "Course[" + id + " " + mode + " " + state + " v" + layoutVersion + " " + gates.size() + " gates]"; }
 }

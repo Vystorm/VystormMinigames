@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "intro": {
+    "en": "Choose which games of Vystorm Minigames change how players play. Courses and arenas only work where an admin builds them.",
+    "de": "Wähle, welche Spiele von Vystorm Minigames verändern, wie Spieler spielen. Strecken und Arenen gibt es nur dort, wo ein Admin sie baut.",
+    "fr": "Choisissez quels jeux de Vystorm Minigames changent la façon de jouer. Parcours et arènes n'existent que là où un admin les construit.",
+    "it": "Scegli quali giochi di Vystorm Minigames cambiano il modo di giocare. Percorsi e arene esistono solo dove un admin li costruisce.",
+    "pt_br": "Escolha quais jogos do Vystorm Minigames mudam a forma de jogar. Percursos e arenas só existem onde um admin os constrói.",
+    "ru": "Выберите, какие игры Vystorm Minigames меняют то, как играют игроки. Трассы и арены есть только там, где их построил админ.",
+    "zh_cn": "选择 Vystorm Minigames 中哪些游戏会改变玩家的玩法。跑道和竞技场只存在于管理员建造的地方。"
+  },
+  "gameplay": {
+    "groups": [
+      {
+        "id": "iceball",
+        "label": {
+          "en": "Ice-ball battle",
+          "de": "Eisballschlacht",
+          "fr": "Bataille de boules de glace",
+          "it": "Battaglia di palle di ghiaccio",
+          "pt_br": "Batalha de bolas de gelo",
+          "ru": "Битва ледяными шарами",
+          "zh_cn": "冰球大战"
+        },
+        "description": {
+          "en": "Arenas where ice balls (snowballs before Minecraft 26.4) cost hearts. Players in a running round do not heal; at zero hearts they watch until the round ends. Snowballs outside a round stay harmless.",
+          "de": "Arenen, in denen Eisbälle (vor Minecraft 26.4 Schneebälle) Herzen kosten. Spieler in einer laufenden Runde heilen nicht; bei null Herzen schauen sie bis zum Rundenende zu. Schneebälle außerhalb einer Runde bleiben harmlos.",
+          "fr": "Des arènes où les boules de glace (boules de neige avant Minecraft 26.4) coûtent des cœurs. Les joueurs d'une manche en cours ne se soignent pas ; à zéro cœur, ils regardent jusqu'à la fin. Hors manche, les boules de neige restent inoffensives.",
+          "it": "Arene in cui le palle di ghiaccio (palle di neve prima di Minecraft 26.4) costano cuori. I giocatori in un round non guariscono; a zero cuori guardano fino alla fine. Fuori da un round le palle di neve restano innocue.",
+          "pt_br": "Arenas onde bolas de gelo (bolas de neve antes do Minecraft 26.4) custam corações. Jogadores em uma rodada não se curam; com zero corações assistem até o fim. Fora de uma rodada, bolas de neve continuam inofensivas.",
+          "ru": "Арены, где ледяные шары (до Minecraft 26.4 — снежки) отнимают сердца. Игроки в идущем раунде не лечатся; при нуле сердец они наблюдают до конца раунда. Вне раунда снежки остаются безвредными.",
+          "zh_cn": "冰球（Minecraft 26.4 之前为雪球）会扣除心数的竞技场。进行中的回合里玩家不会回血；心数归零后观战至回合结束。回合之外的雪球仍然无害。"
+        },
+        "recommended": true,
+        "switches": ["iceball.enabled"]
+      }
+    ]
+  }
+}

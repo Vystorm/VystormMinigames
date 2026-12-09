@@ -144,6 +144,12 @@ public final class CourseStore {
         y.set("region.min", vec(c.regionMin()));
         y.set("region.max", vec(c.regionMax()));
         y.set("floor-y", c.floorY());
+        if (c.mode() == Mode.ICEBALL) {
+            y.set("iceball.mode", c.ice().mode().key());
+            for (String name : IceSettings.names()) y.set("iceball." + kebab(name), c.ice().value(name));
+            y.set("ice-spawns", spots(c.iceSpawns()));
+            y.set("refills", spots(c.refills()));
+        }
         if (c.mode() == Mode.SPLEEF) { y.set("floor-y-manual", c.manualFloor()); y.set("floor-stale", c.floorStale()); }
         y.set("state", c.state().name());
         y.set("layout-version", c.layoutVersion());
@@ -239,6 +245,11 @@ public final class CourseStore {
             }
             c.joinSigns(signs);
         }
+        if (c.mode() == Mode.ICEBALL) {
+            c.ice(ice(y.getConfigurationSection("iceball")));
+            c.iceSpawns(readSpots(y.getMapList("ice-spawns")));
+            c.refills(readSpots(y.getMapList("refills")));
+        }
         c.floorStale(y.getBoolean("floor-stale"));
         c.manualFloor(y.getBoolean("floor-y-manual", false));
         c.layoutVersion(y.getInt("layout-version", 1));
@@ -294,6 +305,39 @@ public final class CourseStore {
             e = e.with(name, value);
         }
         return e;
+    }
+
+    static IceSettings ice(ConfigurationSection s) {
+        IceSettings e = IceSettings.defaults();
+        if (s == null) return e;
+        // an unknown mode word keeps the arena an elimination arena (the default) instead of losing the whole arena
+        try { if (s.isString("mode")) e = e.with("mode", s.getString("mode")); } catch (IllegalArgumentException unknown) { /* default */ }
+        for (String name : IceSettings.names()) {
+            String key = kebab(name);
+            if (!s.contains(key)) continue;
+            e = e.with(name, IceSettings.type(name) == int.class ? (Object) s.getInt(key) : (Object) s.getDouble(key));
+        }
+        return e;
+    }
+
+    private static List<Map<String, Object>> spots(List<Course.Spot> spots) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Course.Spot s : spots) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("pos", vec(s.feet()));
+            m.put("yaw", (double) s.yaw());
+            m.put("pitch", (double) s.pitch());
+            m.put("team", s.team());
+            out.add(m);
+        }
+        return out;
+    }
+
+    private static List<Course.Spot> readSpots(List<Map<?, ?>> raw) {
+        List<Course.Spot> out = new ArrayList<>();
+        for (Map<?, ?> m : raw)
+            out.add(new Course.Spot(vec((List<?>) m.get("pos")), number(m.get("yaw")).floatValue(), number(m.get("pitch")).floatValue(), number(m.get("team")).intValue()));
+        return out;
     }
 
     private static Boost boost(Map<?, ?> m) {

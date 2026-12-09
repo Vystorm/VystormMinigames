@@ -25,7 +25,9 @@ public enum Feature {
     /** Out players watch the rest of the round as spectators inside the arena; off: they get their things back at once. */
     SPLEEF_SPECTATORS("spleef.spectators"),
     /** Signs an admin registers for an arena show its queue and join it on a right click. */
-    JOIN_SIGNS("spleef.join-signs");
+    JOIN_SIGNS("spleef.join-signs"),
+    /** Ice-ball arenas: rounds with hearts as lives, refill points and a timer (0.5.0). */
+    ICEBALL("iceball.enabled");
 
     private final String path;
 
@@ -44,6 +46,7 @@ public enum Feature {
             case ELYTRA -> ELYTRA;
             case SPLEEF -> SPLEEF;
             case MINECART -> MINECART;
+            case ICEBALL -> ICEBALL;
         };
     }
 

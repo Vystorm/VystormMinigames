@@ -72,7 +72,7 @@ class GamesCommandTest {
         Lang lang = Lang.create("VystormMinigames", Map.of("en", Files.readString(Path.of("src/main/resources/lang/en.yml"))));
         CommandRegistration registration = CommandTesting.detached(EventStageTesting.plugin("VystormMinigames"), lang, GamesCommand.spec(command));
         // since 0.2.0 the shared commands follow every playable mode: all of them off here (spleef too since 0.3.0)
-        Feature.Switches.apply(Feature.Switches.without(Feature.PARKOUR, Feature.ELYTRA, Feature.SPLEEF, Feature.LEADERBOARDS));
+        Feature.Switches.apply(Feature.Switches.without(Feature.PARKOUR, Feature.ELYTRA, Feature.SPLEEF, Feature.ICEBALL, Feature.LEADERBOARDS));
         List<String[]> calls = List.of(new String[]{}, new String[]{"play", "a"}, new String[]{"leave"}, new String[]{"reset"},
                 new String[]{"top", "a"}, new String[]{"create", "a", "parkour"}, new String[]{"edit", "a"}, new String[]{"wand"},
                 new String[]{"gate", "add", "start"}, new String[]{"gate", "remove", "1"}, new String[]{"region"}, new String[]{"floor", "60"}, new String[]{"exit"},

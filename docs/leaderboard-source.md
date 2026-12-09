@@ -41,6 +41,17 @@ fallback is used instead: a service in Bukkit's `ServicesManager`.
 | Counted rounds | a round counts when it had at least the arena's "statistics from" players (default 3) and was not void or a test round; a draw counts as a round for everyone, a win for nobody |
 | Empty list | as above, plus an arena without wins; `minigames:<arena>` (without `:wins`) of a spleef arena is always empty |
 
+### Ice-ball highscores (0.5.0)
+
+| Item | Value |
+| --- | --- |
+| Keys | `minigames:<arena id>:score` (best of all time), `minigames:<arena id>:score-week` (best of the current ISO week, server time zone) |
+| Order | highest score first; equal scores: who reached it first; then by name |
+| Value | points (a plain number) |
+| Rows | only players with a score above 0; the week list is empty at the start of every week |
+| Counted rounds | highscore rounds that count as for wins (not a test round, at least the arena's "statistics from" players) |
+| Empty list | as above, plus an arena without highscore rounds |
+
 On Boards a wins list needs the normal number format and the normal order (highest first), not `order: ascending`
 and `format: duration`. Not tried with Boards yet.
 

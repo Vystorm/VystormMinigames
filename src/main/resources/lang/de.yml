@@ -11,6 +11,7 @@ switches:
   minecart: "Lorenstrecken (in dieser Version noch nicht verfügbar)"
   spleef-spectators: "Ausgeschiedene sehen den Rest der Runde als Zuschauer"
   join-signs: "Schilder, die die Warteschlange einer Arena zeigen und per Klick beitreten"
+  iceball: "Eisball-Arenen: Herzen als Leben, Nachfüllpunkte, Teams und ein Rundentimer"
 switch-names:
   parkour: "Jump and Run"
   leaderboards: "Bestenlisten"
@@ -22,6 +23,7 @@ switch-names:
   minecart: "Lorenstrecken"
   spleef-spectators: "Spleef-Zuschauer"
   join-signs: "Beitrittsschilder"
+  iceball: "Eisballschlacht"
 unknown-course: "<red>Es gibt keine Strecke „{course}“."
 save-failed: "<red>Speichern fehlgeschlagen; siehe Server-Log."
 console-menu: "<gray>Das Menü ist für Spieler. Versuch /games top STRECKE."
@@ -252,6 +254,7 @@ course:
     next: "Nächste Seite"
     page: "Seite {page} von {pages}"
   spleef: "Spleef"
+  iceball: "Eisballschlacht"
   arena: "Arena"
 rules:
   elytra:
@@ -551,11 +554,73 @@ commands:
             description: "Die Runde einer Arena jetzt beenden; alle bekommen ihre Sachen zurück"
             args:
               arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Die Eisball-Arena einrichten, die du bearbeitest (Admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Startpunkte der Arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Einen Startpunkt dort setzen, wo du stehst (Team: 0 = alle)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Einen Punkt per Nummer entfernen"
+                args:
+                  n: "NUMMER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Alle Punkte entfernen"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Nachfüllpunkte der Arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Einen Nachfüllpunkt dort setzen, wo du stehst (Team: 0 = alle)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Einen Punkt per Nummer entfernen"
+                args:
+                  n: "NUMMER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Alle Punkte entfernen"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Art der Runde der Arena, die du bearbeitest: ausscheiden oder highscore"
+            args:
+              mode: "ART"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Die Runde einer Arena jetzt beenden; alle bekommen ihre Sachen zurück"
+            args:
+              arena: "ARENA"
     values:
+      elimination: "ausscheiden"
+      highscore: "highscore"
       confirm: "bestätigen"
       parkour: parkour
       elytra: elytra
       spleef: spleef
+      iceball: iceball
       minecart: lore
       start: start
       checkpoint: checkpoint
@@ -729,3 +794,145 @@ qol:
   next: "Weiter"
   entry: "Eintrag"
   edit: "Einträge bearbeiten"
+iceball:
+  created: "<green>Eisball-Arena {course} angelegt. Markiere die Ecken mit dem Stab und nutze /games region, dann setze Start- und Nachfüllpunkte in ihrem Menü."
+  not-an-arena: "<red>{course} ist keine Eisball-Arena."
+  no-spawns: "<red>{arena} braucht mindestens einen Startpunkt."
+  spawn:
+    added: "<green>Startpunkt {n} bei {pos} (Team {team}; 0 = alle)."
+  refill:
+    added: "<green>Nachfüllpunkt {n} bei {pos} (Team {team}; 0 = alle)."
+    removed: "<gray>Nachfüllpunkt {n} entfernt."
+    cleared: "<gray>Alle Nachfüllpunkte von {arena} entfernt."
+  join:
+    joined: "<green>Du bist in {arena}."
+    already-joined: "<gray>Du bist schon in {arena}."
+    in-other-arena: "<red>Du bist in einer anderen Arena. Zuerst /games leave."
+    in-run: "<red>Du bist in einem Lauf. /games leave beendet ihn."
+    feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
+    not-an-arena: "<red>{arena} ist keine Eisball-Arena."
+    closed: "<red>{arena} ist geschlossen."
+    draft-not-admin: "<red>{arena} ist noch nicht geöffnet."
+    no-spawns: "<red>{arena} hat noch keine Startpunkte."
+    full: "<red>{arena} ist voll."
+    running: "<gray>In {arena} läuft eine Runde; sie endet spätestens in {s} s."
+    dead: "<red>Nicht, solange du tot bist."
+    in-vehicle: "<red>Steig zuerst aus dem Fahrzeug aus."
+    busy: "<red>{arena} kann dich gerade nicht aufnehmen (dort warten Spieler, oder dein Stand ließ sich nicht sichern)."
+  state:
+    waiting: "wartet"
+    countdown: "Countdown"
+    running: "läuft"
+    ended: "beendet"
+  team:
+    1: "Rot"
+    2: "Blau"
+    3: "Grün"
+    4: "Gelb"
+    5: "Türkis"
+    6: "Rosa"
+    7: "Orange"
+    8: "Weiß"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Los!"
+    team: "Du bist Team {team}"
+    free-for-all: "<gray>Jeder gegen jeden"
+    test: "<gray>Testrunde: nichts zählt"
+    out: "<red>Raus"
+    wins: "<gold>{name} gewinnt"
+    team-wins: "Team {team} gewinnt"
+    draw: "<gold>Unentschieden"
+    void: "<gray>Kein Sieger"
+    test-over: "<gray>Testrunde vorbei"
+    time-up: "<gray>Die Zeit ist um"
+    score: "<gray>Deine Punkte: <white>{score}"
+    score-best: "<gray>Deine Punkte: <white>{score} <gray>· dein Bestwert: {best}"
+    score-new-best: "<gold>Punktestand {score} · neuer persönlicher Bestwert!"
+  why:
+    hearts: "<gray>Getroffen von {name}"
+    region: "<gray>Du hast die Arena verlassen"
+    death: "<gray>Du bist gestorben"
+    left: "<gray>Du bist gegangen"
+    quit: "<gray>Server verlassen"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} Treffer <gray>· <aqua>{time} <gray>· {left} im Spiel"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(Team {left}) · <white>{hits} Treffer <gray>· <aqua>{time}"
+  bar-watching: "<gray>Zuschauen · {left} im Spiel · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} Spieler · die Runde startet, wenn genug da sind"
+  bar-countdown: "<aqua>{arena} <gray>· die Runde startet in {s} s"
+  bar-score: "<white>Punktestand {score} <gray>· Platz {place}/{of} · Spitze {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>du {score} <gray>· {time}"
+  bar-score-watching: "<gray>Zuschauen · deine Punkte {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Bestwerte in {arena}"
+    week-header: "<gold>Diese Woche"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Noch keine Punkte."
+  mode:
+    set: "<green>{arena} spielt jetzt {mode} (ab der nächsten Runde)."
+    unknown: "<red>Unbekannte Art {mode}: ausscheiden oder highscore."
+  menu:
+    title: "Eisball-Arena {arena}"
+    subtitle: "{state} · {spawns} Startpunkte · {refills} Nachfüllpunkte"
+    round: "Runde: {state} · {joined} warten · {alive} im Spiel"
+    running: "{n} im Spiel · noch {s} s"
+    no-spawns: "Noch keine Startpunkte. Stell dich dorthin, wo Spieler starten, und drücke „Startpunkt hier“."
+    no-refills: "Noch keine Nachfüllpunkte. Spieler haben dann nur die Eisbälle vom Start."
+    spawn-line: "Start {n} · {pos}"
+    refill-line: "Nachfüllen {n} · {pos}"
+    team: "Team"
+    team-desc: "0 = für alle; 1 bis 8 = in Teamrunden nur für dieses Team"
+    spawn-add: "Startpunkt hier"
+    spawn-add-desc: "Spieler starten hier; mit Teams die Teamnummer des Punkts setzen"
+    refill-add: "Nachfüllpunkt hier"
+    refill-add-desc: "Wer hierher tritt, bekommt Eisbälle; voll zeigt er Schneeflocken"
+    hint-spot: "Klick: Teleport · Rechtsklick: nächstes Team · zweimal Shift-Rechtsklick: entfernen"
+iceball-rules:
+  mode:
+    name: "Art der Runde"
+    desc: "Ausscheiden: Herzen sind die Leben, wer zuletzt übrig ist, gewinnt. Highscore: niemand scheidet aus, jeder Treffer zählt Punkte, die meisten Punkte am Ende der Zeit gewinnen"
+    values:
+      elimination: "Ausscheiden"
+      highscore: "Highscore"
+  hit-points:
+    name: "Punkte pro Treffer"
+    desc: "Highscore: was ein Treffer auf einen Gegner bringt"
+  auto-refill-seconds:
+    name: "Automatisch nachfüllen (s)"
+    desc: "Alle so viele Sekunden ein Eisball, bis zur Startmenge; 0 = aus"
+  hearts:
+    name: "Herzen"
+    desc: "Leben jedes Spielers; während einer Runde heilt nichts"
+  hit-hearts:
+    name: "Herzen pro Treffer"
+    desc: "Was ein Treffer eines Gegners kostet (halbe Herzen möglich)"
+  projectiles:
+    name: "Eisbälle zum Start"
+    desc: "Eisbälle (vor 26.4 Schneebälle), mit denen jeder startet"
+  refill-amount:
+    name: "Eisbälle pro Nachfüllung"
+    desc: "Was ein Nachfüllpunkt gibt"
+  refill-seconds:
+    name: "Nachfüllzeit (s)"
+    desc: "Wie lange ein geleerter Nachfüllpunkt braucht"
+  round-seconds:
+    name: "Rundenzeit (s)"
+    desc: "Am Ende gewinnen die meisten übrigen Herzen, dann die meisten Treffer"
+  countdown-seconds:
+    name: "Countdown (s)"
+    desc: "Countdown vor dem Rundenstart"
+  min-players:
+    name: "Spieler zum Start"
+    desc: "Spieler in der Arena, die den Countdown starten"
+  max-players:
+    name: "Spieler pro Runde"
+    desc: "Mehr können erst nach der Runde beitreten"
+  teams:
+    name: "Teams"
+    desc: "0 = jeder gegen jeden; 2 bis 8 Teams, beim Start gleichmäßig verteilt"
+  stats-min-players:
+    name: "Spieler für eine gewertete Runde"
+    desc: "Weniger Spieler: Übungsrunde, es zählen keine Siege"

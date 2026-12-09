@@ -11,6 +11,7 @@ switches:
   minecart: "Трассы на вагонетках (пока недоступно в этой версии)"
   spleef-spectators: "Выбывшие игроки смотрят остаток раунда как зрители"
   join-signs: "Таблички, которые показывают очередь арены и записывают в неё по клику"
+  iceball: "Арены ледяных шаров: сердца как жизни, точки пополнения, команды и таймер раунда"
 switch-names:
   parkour: "Паркур"
   leaderboards: "Таблицы рекордов"
@@ -22,6 +23,7 @@ switch-names:
   minecart: "Трассы на вагонетках"
   spleef-spectators: "Зрители сплифа"
   join-signs: "Таблички входа"
+  iceball: "Битва ледяными шарами"
 unknown-course: "<red>Трассы «{course}» нет."
 save-failed: "<red>Не удалось сохранить; смотрите лог сервера."
 console-menu: "<gray>Меню только для игроков. Попробуйте /games top ТРАССА."
@@ -252,6 +254,7 @@ course:
     next: "Следующая страница"
     page: "Страница {page} из {pages}"
   spleef: "Сплиф"
+  iceball: "Битва ледяными шарами"
   arena: "Арена"
 rules:
   elytra:
@@ -551,11 +554,73 @@ commands:
             description: "Завершить раунд арены сейчас; всем вернут вещи"
             args:
               arena: "АРЕНА"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Настроить арену ледяных шаров, которую ты редактируешь (админ)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Точки появления арены"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Добавить точку появления там, где ты стоишь (команда: 0 = все)"
+                args:
+                  team: "КОМАНДА"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Удалить точку по номеру"
+                args:
+                  n: "НОМЕР"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Удалить все точки"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Точки пополнения арены"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Добавить точку пополнения там, где ты стоишь (команда: 0 = все)"
+                args:
+                  team: "КОМАНДА"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Удалить точку по номеру"
+                args:
+                  n: "НОМЕР"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Удалить все точки"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Тип раунда редактируемой арены: выбывание или очки"
+            args:
+              mode: "ТИП"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Завершить раунд арены сейчас; все получат свои вещи обратно"
+            args:
+              arena: "АРЕНА"
     values:
+      elimination: "выбывание"
+      highscore: "очки"
       confirm: "подтвердить"
       parkour: паркур
       elytra: элитры
       spleef: сплиф
+      iceball: ледяные-шары
       minecart: вагонетка
       start: старт
       checkpoint: чекпоинт
@@ -729,3 +794,145 @@ qol:
   next: "Далее"
   entry: "Запись"
   edit: "Изменить записи"
+iceball:
+  created: "<green>Арена ледяных шаров {course} создана. Отметь углы жезлом и выполни /games region, затем добавь точки появления и пополнения в её меню."
+  not-an-arena: "<red>{course} — не арена ледяных шаров."
+  no-spawns: "<red>{arena} нужна хотя бы одна точка появления."
+  spawn:
+    added: "<green>Точка появления {n} в {pos} (команда {team}; 0 = все)."
+  refill:
+    added: "<green>Точка пополнения {n} в {pos} (команда {team}; 0 = все)."
+    removed: "<gray>Точка пополнения {n} удалена."
+    cleared: "<gray>Все точки пополнения {arena} удалены."
+  join:
+    joined: "<green>Ты на арене {arena}."
+    already-joined: "<gray>Ты уже на арене {arena}."
+    in-other-arena: "<red>Ты на другой арене. Сначала /games leave."
+    in-run: "<red>Ты проходишь трассу. /games leave завершит её."
+    feature-off: "<red>Эта функция отключена на этом сервере."
+    not-an-arena: "<red>{arena} — не арена ледяных шаров."
+    closed: "<red>{arena} закрыта."
+    draft-not-admin: "<red>{arena} ещё не открыта."
+    no-spawns: "<red>У {arena} ещё нет точек появления."
+    full: "<red>{arena} заполнена."
+    running: "<gray>На {arena} идёт раунд; он закончится самое позднее через {s} с."
+    dead: "<red>Не пока ты мёртв."
+    in-vehicle: "<red>Сначала выйди из транспорта."
+    busy: "<red>{arena} сейчас не может тебя принять (там ждут игроки или твоё состояние не удалось сохранить)."
+  state:
+    waiting: "ожидание"
+    countdown: "отсчёт"
+    running: "идёт"
+    ended: "окончен"
+  team:
+    1: "Красные"
+    2: "Синие"
+    3: "Зелёные"
+    4: "Жёлтые"
+    5: "Бирюзовые"
+    6: "Розовые"
+    7: "Оранжевые"
+    8: "Белые"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Вперёд!"
+    team: "Твоя команда: {team}"
+    free-for-all: "<gray>Каждый сам за себя"
+    test: "<gray>Тестовый раунд: ничего не засчитывается"
+    out: "<red>Выбыл"
+    wins: "<gold>{name} побеждает"
+    team-wins: "Побеждает команда {team}"
+    draw: "<gold>Ничья"
+    void: "<gray>Без победителя"
+    test-over: "<gray>Тестовый раунд окончен"
+    time-up: "<gray>Время вышло"
+    score: "<gray>Твои очки: <white>{score}"
+    score-best: "<gray>Твои очки: <white>{score} <gray>· твой рекорд: {best}"
+    score-new-best: "<gold>Очки: {score} · новый личный рекорд!"
+  why:
+    hearts: "<gray>Попадание от {name}"
+    region: "<gray>Ты покинул арену"
+    death: "<gray>Ты погиб"
+    left: "<gray>Ты ушёл"
+    quit: "<gray>Покинул сервер"
+  bar: "<red>❤ {hearts} <gray>· <white>попаданий: {hits} <gray>· <aqua>{time} <gray>· в игре: {left}"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(команда {left}) · <white>попаданий: {hits} <gray>· <aqua>{time}"
+  bar-watching: "<gray>Наблюдение · в игре: {left} · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} игроков · раунд начнётся, когда наберётся достаточно"
+  bar-countdown: "<aqua>{arena} <gray>· раунд начнётся через {s} с"
+  bar-score: "<white>Очки: {score} <gray>· место {place}/{of} · лидер {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>ты {score} <gray>· {time}"
+  bar-score-watching: "<gray>Наблюдение · твои очки {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Лучшие очки на {arena}"
+    week-header: "<gold>На этой неделе"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Очков пока нет."
+  mode:
+    set: "<green>{arena} теперь играет в режиме «{mode}» (со следующего раунда)."
+    unknown: "<red>Неизвестный тип раунда {mode}: выбывание или очки."
+  menu:
+    title: "Арена ледяных шаров {arena}"
+    subtitle: "{state} · точек появления: {spawns} · точек пополнения: {refills}"
+    round: "Раунд: {state} · ждут: {joined} · в игре: {alive}"
+    running: "в игре: {n} · осталось {s} с"
+    no-spawns: "Точек появления пока нет. Встань там, где начинают игроки, и нажми «Точка появления здесь»."
+    no-refills: "Точек пополнения пока нет. Тогда у игроков будут только шары со старта."
+    spawn-line: "Старт {n} · {pos}"
+    refill-line: "Пополнение {n} · {pos}"
+    team: "Команда"
+    team-desc: "0 = для всех; 1–8 = только эта команда в командных раундах"
+    spawn-add: "Точка появления здесь"
+    spawn-add-desc: "Игроки начинают здесь; с командами задай номер команды точки"
+    refill-add: "Точка пополнения здесь"
+    refill-add-desc: "Кто наступит сюда, получит ледяные шары; полная точка показывает снежинки"
+    hint-spot: "Клик: телепорт · правый клик: следующая команда · дважды Shift+правый клик: удалить"
+iceball-rules:
+  mode:
+    name: "Тип раунда"
+    desc: "Выбывание: сердца — это жизни, побеждает последний оставшийся. Очки: никто не выбывает, каждое попадание приносит очки, по истечении времени побеждает лучший счёт"
+    values:
+      elimination: "Выбывание"
+      highscore: "Очки"
+  hit-points:
+    name: "Очки за попадание"
+    desc: "Очки: сколько приносит одно попадание в соперника"
+  auto-refill-seconds:
+    name: "Автопополнение (с)"
+    desc: "Один ледяной шар каждые N секунд, до стартового количества; 0 = выкл."
+  hearts:
+    name: "Сердца"
+    desc: "Жизни каждого игрока; во время раунда ничто их не лечит"
+  hit-hearts:
+    name: "Сердец за попадание"
+    desc: "Сколько стоит попадание противника (возможны половинки)"
+  projectiles:
+    name: "Ледяных шаров на старте"
+    desc: "Ледяные шары (до 26.4 снежки), с которыми начинает каждый"
+  refill-amount:
+    name: "Шаров за пополнение"
+    desc: "Сколько даёт точка пополнения"
+  refill-seconds:
+    name: "Время пополнения (с)"
+    desc: "Сколько опустевшей точке нужно, чтобы снова наполниться"
+  round-seconds:
+    name: "Время раунда (с)"
+    desc: "В конце побеждает больше всего сердец, затем больше всего попаданий"
+  countdown-seconds:
+    name: "Отсчёт (с)"
+    desc: "Отсчёт перед началом раунда"
+  min-players:
+    name: "Игроков для старта"
+    desc: "Игроки на арене, запускающие отсчёт"
+  max-players:
+    name: "Игроков за раунд"
+    desc: "Остальные смогут войти только после раунда"
+  teams:
+    name: "Команды"
+    desc: "0 = каждый сам за себя; 2–8 команд, поровну распределённых на старте"
+  stats-min-players:
+    name: "Игроков для рейтингового раунда"
+    desc: "Меньше игроков: тренировка, победы не засчитываются"

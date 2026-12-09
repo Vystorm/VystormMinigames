@@ -128,6 +128,14 @@ final class FullMode implements Host {
     private at.esoren.vystormminigames.spleef.BukkitRoundPort roundPort;
     private at.esoren.vystormminigames.spleef.SpleefListeners spleefListeners;
     private at.esoren.vystormminigames.spleef.JoinSigns joinSigns;
+    private at.esoren.vystormminigames.iceball.IceRounds ice;
+    private at.esoren.vystormminigames.spleef.TickClock iceClock;
+    private at.esoren.vystormminigames.iceball.BukkitIcePort icePort;
+    private at.esoren.vystormminigames.iceball.IceTeams iceTeams;
+    private at.esoren.vystormminigames.iceball.IceHighscores iceScores;
+    private at.esoren.vystormminigames.iceball.IceScoreStore iceScoreStore;
+    /** Config {@code iceball.weapon}: auto (ice ball where the server has it) or snowball. */
+    private volatile String iceWeapon = "auto";
     /** Runners whose course effects and hidden players were applied. */
     private final Set<UUID> prepared = ConcurrentHashMap.newKeySet();
     /** Last finish-command run per player and course (rule "every finish" with a cooldown). */
@@ -181,6 +189,7 @@ final class FullMode implements Host {
             Player p = plugin.getServer().getPlayer(id);
             if (p == null) return null;
             if (spleef != null && spleef.busy(id)) return RunManager.StartResult.IN_ARENA;
+            if (ice != null && ice.busy(id)) return RunManager.StartResult.IN_ARENA;
             if (p.isDead()) return RunManager.StartResult.DEAD;
             return p.isInsideVehicle() ? RunManager.StartResult.IN_VEHICLE : null;
         });
@@ -191,6 +200,7 @@ final class FullMode implements Host {
         });
         courses.onChange(this::coursesChanged);
         setUpSpleef(data, files);
+        setUpIce(data, files);
         courses.load();
         loadFloors(false);
         runs.courses(courses::all);
@@ -216,6 +226,7 @@ final class FullMode implements Host {
         runs.looks(id -> { Player p = plugin.getServer().getPlayer(id); return p == null ? null : MoveAdapter.vec(p.getLocation().getDirection().toLocation(p.getWorld())); });
         spleefListeners = new at.esoren.vystormminigames.spleef.SpleefListeners(plugin, spleef, roundPort, task -> tasks.later(1, task));
         spleefListeners.register(stages);
+        new at.esoren.vystormminigames.iceball.IceListeners(plugin, ice, icePort, task -> tasks.later(1, task)).register(stages);
         joinSigns = new at.esoren.vystormminigames.spleef.JoinSigns(plugin, spleef, courses::all, () -> Feature.JOIN_SIGNS.on() && Feature.SPLEEF.on(),
                 (key, args) -> lang.plain(plugin.getServer().getConsoleSender(), key, args), (p, c) -> GamesCommand.joinArena(this, p, c));
         joinSigns.onRemoved((course, sign) -> {
@@ -227,7 +238,7 @@ final class FullMode implements Host {
         new CourseProtection(plugin, this::courseAt, (p, id) -> p.hasPermission(ADMIN) && wand.editing(p.getUniqueId(), id), this::say)
                 .namedHint((p, id) -> p.sendMessage(legacy(p, "protect.denied") + " (" + arenaName(id) + ")"))
                 .playBreaks(spleefListeners::playBreak)
-                .arenas(id -> courses.get(id).map(c -> c.mode() == at.esoren.vystormminigames.course.Mode.SPLEEF).orElse(false))
+                .arenas(id -> courses.get(id).map(c -> c.mode().arena()).orElse(false))
                 .register(stages);
         stages.handle(plugin, org.bukkit.event.block.BlockBreakEvent.class, EventStage.OBSERVE, event -> floorEdited(event.getPlayer(), event.getBlock()));
         stages.handle(plugin, org.bukkit.event.block.BlockPlaceEvent.class, EventStage.OBSERVE, event -> floorEdited(event.getPlayer(), event.getBlockPlaced()));
@@ -258,9 +269,9 @@ final class FullMode implements Host {
                     p -> Feature.MENU_TILE.on() && Feature.anyMode() && p.hasPermission(PLAY), this::openPlayerMenu,
                     MenuCategory.COMMUNITY.group(), lang.ref("menu.desc"));
         } catch (RuntimeException failure) { plugin.getLogger().warning("Main menu tile not registered: " + failure); }
-        try { MinigamesPlaceholders.register(core.placeholders(), plugin, boards, spleefStats, Feature.LEADERBOARDS::on); }
+        try { MinigamesPlaceholders.register(core.placeholders(), plugin, boards, spleefStats, iceScores, Feature.LEADERBOARDS::on); }
         catch (RuntimeException failure) { plugin.getLogger().warning("Placeholders not registered: " + failure); }
-        new LeaderboardProvider(boards, spleefStats, Feature.LEADERBOARDS::on).register(plugin.getServer().getServicesManager(), plugin);
+        new LeaderboardProvider(boards, spleefStats, iceScores, Feature.LEADERBOARDS::on).register(plugin.getServer().getServicesManager(), plugin);
 
         GatePreview preview = new GatePreview(this, core.particle().visuals());
         int strays = at.esoren.vystormminigames.elytra.BukkitDisplayPort.removeStrays();
@@ -280,9 +291,11 @@ final class FullMode implements Host {
         checks = new at.esoren.vystormminigames.elytra.CourseCheck.Runner(task -> tasks.async(task), task -> tasks.now(task))
                 .log((line, failure) -> plugin.getLogger().log(java.util.logging.Level.SEVERE, line, failure));
         tasks.timer(5, 5, runs::tick);
-        tasks.timer(1, 1, () -> { spleefClock.advance(); spleef.tick(); });
+        tasks.timer(1, 1, () -> { spleefClock.advance(); spleef.tick(); iceClock.advance(); ice.tick(); });
+        tasks.timer(10, 10, this::iceMarkers);
+        tasks.timer(5, 10, this::iceBars);
         tasks.timer(20, 20, joinSigns::update);
-        tasks.asyncTimer(LeaderboardStore.DEBOUNCE_SECONDS * 20L, LeaderboardStore.DEBOUNCE_SECONDS * 20L, () -> statsStore.flush(spleefStats));
+        tasks.asyncTimer(LeaderboardStore.DEBOUNCE_SECONDS * 20L, LeaderboardStore.DEBOUNCE_SECONDS * 20L, () -> { statsStore.flush(spleefStats); iceScoreStore.flush(iceScores); });
         tasks.timer(4, 4, this::actionBars);
         tasks.timer(1, 20, this::spleefBars);
         tasks.timer(GatePreview.PERIOD_TICKS, GatePreview.PERIOD_TICKS, preview::tick);
@@ -298,8 +311,11 @@ final class FullMode implements Host {
 
     void disable() {
         if (spleef != null) spleef.stopAll();   // void rounds, everyone restored, floors restored at once
+        if (ice != null) ice.stopAll();
+        if (iceTeams != null) iceTeams.cleanup();
         if (runs != null) runs.abortAll(RunManager.AbortReason.DISABLE);
         if (statsStore != null && spleefStats != null) statsStore.flush(spleefStats);
+        if (iceScoreStore != null && iceScores != null) iceScoreStore.flush(iceScores);
         if (ringDisplays != null) ringDisplays.removeAll();
         if (hidden != null) hidden.showAll(onlineIds());
         if (noPush != null) noPush.cleanup();
@@ -340,6 +356,7 @@ final class FullMode implements Host {
         configLoaded = true;
         Feature.Switches switches = Feature.Switches.read(plugin.getConfig());
         checkAfterEdit = plugin.getConfig().getBoolean("elytra.check-after-edit", false);
+        iceWeapon = plugin.getConfig().getString("iceball.weapon", "auto");
         Feature.Switches.apply(switches);
         if (runs != null) for (Run run : runs.runs())
             if (!switches.on(Feature.of(run.course().mode()))) runs.abort(run.player(), RunManager.AbortReason.DISABLE);
@@ -348,6 +365,7 @@ final class FullMode implements Host {
             spleef.restoreBudget(plugin.getConfig().getInt("spleef.restore-blocks-per-tick", 1000));
             if (courses != null) spleef.sync(courses.all());   // switched off: every round ends
         }
+        if (ice != null && courses != null) ice.sync(courses.all());
         // help and tab completion ask the switches at every completion; when one changed, online players get their
         // command list again (the commands are not registered again)
         if (joinSigns != null) { joinSigns.refresh(); joinSigns.update(); }
@@ -456,7 +474,8 @@ final class FullMode implements Host {
             if (page[0] + 1 < pages) inventory[0].setItem(53, menuItem(Material.ARROW, lang.plain(player, "course.chest.next"), List.of()));
         };
         inventory[0] = core.gui().createInventory(plugin, null, player.getUniqueId(), 54, course.mode() == at.esoren.vystormminigames.course.Mode.SPLEEF
-                ? lang.plain(player, "spleef.menu.title", "arena", course.name()) : lang.plain(player, "course.title", "course", course.name()),
+                ? lang.plain(player, "spleef.menu.title", "arena", course.name()) : course.mode() == at.esoren.vystormminigames.course.Mode.ICEBALL
+                ? lang.plain(player, "iceball.menu.title", "arena", course.name()) : lang.plain(player, "course.title", "course", course.name()),
                 new GuiCallbacks() {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
@@ -538,6 +557,7 @@ final class FullMode implements Host {
             Material icon = switch (entry.mode()) {
                 case ELYTRA -> Material.ELYTRA;
                 case SPLEEF -> Material.DIAMOND_SHOVEL;
+                case ICEBALL -> Material.SNOWBALL;
                 default -> Material.SLIME_BALL;
             };
             inventory.setItem(slot, menuItem(icon, entry.name(), entry.lore()));
@@ -600,11 +620,12 @@ final class FullMode implements Host {
     @Override public CourseRegistry.ReloadResult reloadCourses() {
         boardStore.reload(boards);
         statsStore.reload(spleefStats);
+        iceScoreStore.reload(iceScores);
         CourseRegistry.ReloadResult result = courses.reload();
         loadFloors(true);
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             UUID id = player.getUniqueId();
-            if (!sessions.active(id) && runs.run(id).isEmpty() && !spleef.busy(id) && sessions.store().exists(id))
+            if (!sessions.active(id) && runs.run(id).isEmpty() && !spleef.busy(id) && !ice.busy(id) && sessions.store().exists(id))
                 sessions.onJoin(id, port(player));
         }
         plugin.getLogger().info("Reloaded: " + result.courses() + " courses loaded, " + result.abortedRuns() + " runs ended"
@@ -911,6 +932,7 @@ final class FullMode implements Host {
         spleef.enabled(Feature.SPLEEF::on);
         spleef.admins(id -> { Player p = plugin.getServer().getPlayer(id); return p != null && p.hasPermission(ADMIN); });
         spleef.refusals(id -> {
+            if (ice != null && ice.busy(id)) return at.esoren.vystormminigames.spleef.SpleefRounds.JoinResult.IN_OTHER_ARENA;
             if (runs.run(id).isPresent() || sessions.active(id)) return at.esoren.vystormminigames.spleef.SpleefRounds.JoinResult.IN_RUN;
             Player p = plugin.getServer().getPlayer(id);
             if (p == null) return at.esoren.vystormminigames.spleef.SpleefRounds.JoinResult.BUSY;
@@ -927,6 +949,7 @@ final class FullMode implements Host {
         // a restored spleef player stands at the arena's exit point when it has one; everyone else as the run engine says
         sessions.placement((id, saved) -> {
             var placed = roundPort.place(id, saved);
+            if (placed == saved && icePort != null) placed = icePort.place(id, saved);
             return placed != saved ? placed : runs.placeRestored(id, saved);
         });
     }
@@ -951,6 +974,218 @@ final class FullMode implements Host {
     }
 
     @Override public at.esoren.vystormminigames.spleef.SpleefRounds spleef() { return spleef; }
+
+    @Override public at.esoren.vystormminigames.iceball.IceRounds ice() { return ice; }
+
+    // ------------------------------------------------------------------ ice-ball arenas
+
+    private void setUpIce(Path data, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files) {
+        iceScores = new at.esoren.vystormminigames.iceball.IceHighscores();
+        iceScoreStore = new at.esoren.vystormminigames.iceball.IceScoreStore(data, plugin.getLogger()::severe, files::write);
+        iceScoreStore.loadInto(iceScores);
+        iceTeams = new at.esoren.vystormminigames.iceball.IceTeams(() -> plugin.getServer().getScoreboardManager().getMainScoreboard());
+        iceTeams.cleanup();   // a crash leaves the coloured teams in the world's scoreboard file
+        icePort = new at.esoren.vystormminigames.iceball.BukkitIcePort(plugin, sessions, this::port, iceTeams,
+                () -> at.esoren.vystormminigames.iceball.Weapon.material(iceWeapon));
+        icePort.saveFailed(p -> say(p, "save-failed"));
+        iceClock = new at.esoren.vystormminigames.spleef.TickClock();
+        ice = new at.esoren.vystormminigames.iceball.IceRounds(iceClock, icePort);
+        ice.enabled(Feature.ICEBALL::on);
+        ice.admins(id -> { Player p = plugin.getServer().getPlayer(id); return p != null && p.hasPermission(ADMIN); });
+        ice.refusals(id -> {
+            if (spleef != null && spleef.busy(id)) return at.esoren.vystormminigames.iceball.IceRounds.JoinResult.IN_OTHER_ARENA;
+            if (runs.run(id).isPresent() || sessions.active(id)) return at.esoren.vystormminigames.iceball.IceRounds.JoinResult.IN_RUN;
+            Player p = plugin.getServer().getPlayer(id);
+            if (p == null) return at.esoren.vystormminigames.iceball.IceRounds.JoinResult.BUSY;
+            if (p.isDead()) return at.esoren.vystormminigames.iceball.IceRounds.JoinResult.DEAD;
+            return p.isInsideVehicle() ? at.esoren.vystormminigames.iceball.IceRounds.JoinResult.IN_VEHICLE : null;
+        });
+        ice.notices(this::iceNotice);
+    }
+
+    /** Titles and sounds for what the ice-ball engine did: rounds explain themselves in the world, no chat lines. */
+    private void iceNotice(at.esoren.vystormminigames.iceball.IceRounds.Notice notice) {
+        String arena = arenaName(notice.arena());
+        switch (notice) {
+            case at.esoren.vystormminigames.iceball.IceRounds.Notice.CountdownStarted c -> {
+                for (UUID p : c.players()) sound(online(p), "minecraft:block.note_block.chime", 1f);
+            }
+            case at.esoren.vystormminigames.iceball.IceRounds.Notice.Countdown c -> {
+                if (c.secondsLeft() > 5) break;
+                for (UUID p : c.players()) {
+                    Player player = online(p);
+                    if (player == null) continue;
+                    title(player, legacy(player, "iceball.title.countdown", "s", c.secondsLeft()), legacy(player, "iceball.title.countdown-sub", "arena", arena), 0, 22, 0);
+                    sound(player, "minecraft:block.note_block.hat", 1f);
+                }
+            }
+            case at.esoren.vystormminigames.iceball.IceRounds.Notice.CountdownCancelled c -> {
+                for (UUID p : c.players()) sound(online(p), "minecraft:block.note_block.bass", 0.7f);
+            }
+            case at.esoren.vystormminigames.iceball.IceRounds.Notice.RoundStarted r -> {
+                for (UUID p : r.players()) {
+                    Player player = online(p);
+                    if (player == null) continue;
+                    int team = r.teams().getOrDefault(p, 0);
+                    String sub = r.test() ? legacy(player, "iceball.title.test") : team > 0
+                            ? at.esoren.vystormminigames.iceball.IceTeams.chat(team) + legacy(player, "iceball.title.team", "team", text(player, "iceball.team." + team))
+                            : legacy(player, "iceball.title.free-for-all");
+                    title(player, legacy(player, "iceball.title.go"), sub, 0, 30, 10);
+                }
+            }
+            case at.esoren.vystormminigames.iceball.IceRounds.Notice.PlayerOut o -> {
+                Player player = online(o.player());
+                if (player != null && o.why() != at.esoren.vystormminigames.iceball.IceRounds.Why.LEFT && o.why() != at.esoren.vystormminigames.iceball.IceRounds.Why.QUIT)
+                    title(player, legacy(player, "iceball.title.out"), legacy(player, "iceball.why." + o.why().name().toLowerCase(Locale.ROOT),
+                            "name", o.by() == null ? "" : names(List.of(o.by()))), 0, 40, 10);
+                if (o.by() != null) sound(online(o.by()), "minecraft:entity.player.levelup", 1.4f);
+            }
+            case at.esoren.vystormminigames.iceball.IceRounds.Notice.FinalSeconds f -> {
+                // the last ten seconds tick audibly, higher towards the end
+                for (UUID p : f.players()) {
+                    Player player = online(p);
+                    if (player != null) player.playSound(player.getLocation(), "minecraft:block.note_block.hat", 0.8f,
+                            0.9f + (at.esoren.vystormminigames.iceball.IceRounds.FINAL_SECONDS - f.secondsLeft()) * 0.08f);
+                }
+            }
+            case at.esoren.vystormminigames.iceball.IceRounds.Notice.RoundEnded e -> {
+                // highscores first: the end title shows whether the score is a new personal best
+                Map<UUID, at.esoren.vystormminigames.iceball.IceHighscores.Result> best = Map.of();
+                if (e.highscore() && e.counts() && Feature.LEADERBOARDS.on())
+                    best = iceScores.record(e.arena(), e.scores(), p -> names(List.of(p)));
+                for (UUID p : e.roster()) {
+                    Player player = online(p);
+                    if (player == null || !ice.arenaOf(p).filter(e.arena()::equals).isPresent()) continue;
+                    String head = switch (e.outcome().kind()) {
+                        case WINNER -> e.outcome().team() > 0
+                                ? at.esoren.vystormminigames.iceball.IceTeams.chat(e.outcome().team()) + legacy(player, "iceball.title.team-wins", "team", text(player, "iceball.team." + e.outcome().team()))
+                                : legacy(player, "iceball.title.wins", "name", names(e.outcome().winners()));
+                        case DRAW -> legacy(player, "iceball.title.draw");
+                        case VOID -> legacy(player, e.test() ? "iceball.title.test-over" : "iceball.title.void");
+                    };
+                    String sub = e.outcome().timeUp() ? legacy(player, "iceball.title.time-up") : "";
+                    if (e.highscore() && e.scores().containsKey(p)) {
+                        int score = e.scores().get(p);
+                        var mine = best.get(p);
+                        sub = mine == null ? legacy(player, "iceball.title.score", "score", score)
+                                : mine.newBest() ? legacy(player, "iceball.title.score-new-best", "score", score)
+                                : legacy(player, "iceball.title.score-best", "score", score, "best", mine.previousBest());
+                    }
+                    title(player, head, sub, 0, 60, 10);
+                    sound(player, e.outcome().winners().contains(p) ? "minecraft:ui.toast.challenge_complete" : "minecraft:block.note_block.didgeridoo", 0.9f);
+                }
+                if (e.counts() && Feature.LEADERBOARDS.on()) {
+                    var outcome = e.outcome().kind() == at.esoren.vystormminigames.iceball.IceRounds.Kind.WINNER
+                            ? new at.esoren.vystormminigames.spleef.SpleefRounds.Outcome(at.esoren.vystormminigames.spleef.SpleefRounds.Kind.WINNER, e.outcome().winners())
+                            : at.esoren.vystormminigames.spleef.SpleefRounds.Outcome.draw(e.outcome().winners());
+                    spleefStats.record(e.arena(), e.roster(), outcome, p -> names(List.of(p)), System.currentTimeMillis());
+                }
+                core.debug().low("Ice-ball round of " + e.arena() + " ended: " + e.outcome());
+            }
+            default -> { }
+        }
+    }
+
+    @SuppressWarnings("deprecation") // the String title setter is the one Spigot, Paper and Purpur share
+    private static void title(Player player, String title, String subtitle, int in, int stay, int out) {
+        player.sendTitle(title, subtitle, in, stay, out);
+    }
+
+    private static void sound(Player player, String sound, float pitch) {
+        if (player != null) player.playSound(player.getLocation(), sound, 1f, pitch);
+    }
+
+    /** The action bar of everyone in an ice-ball arena: waiting count or countdown, hearts and time, the watchers' view. */
+    private void iceBars() {
+        for (Course course : courses.all()) {
+            if (course.mode() != at.esoren.vystormminigames.course.Mode.ICEBALL) continue;
+            String id = course.id();
+            var state = ice.state(id).orElse(at.esoren.vystormminigames.iceball.IceRounds.State.WAITING);
+            for (UUID p : ice.joined(id)) {
+                Player player = online(p);
+                if (player == null) continue;
+                if (state == at.esoren.vystormminigames.iceball.IceRounds.State.COUNTDOWN)
+                    lang.actionBar(player, "iceball.bar-countdown", "arena", course.name(), "s", ice.countdownLeft(id));
+                else lang.actionBar(player, "iceball.bar-waiting", "arena", course.name(), "n", ice.joined(id).size(), "min", course.ice().minPlayers());
+            }
+            if (state != at.esoren.vystormminigames.iceball.IceRounds.State.RUNNING) continue;
+            long secs = ice.secondsLeft(id);
+            String time = String.format(Locale.ROOT, "%d:%02d", secs / 60, secs % 60);
+            if (ice.highscore(id)) { highscoreBars(id, time, secs <= at.esoren.vystormminigames.iceball.IceRounds.FINAL_SECONDS); continue; }
+            for (UUID p : ice.alive(id)) {
+                Player player = online(p);
+                if (player == null) continue;
+                int team = ice.team(p);
+                String hearts = String.format(Locale.ROOT, "%.1f", ice.halfHearts(p) / 2.0).replace(".0", "");
+                if (team > 0) lang.actionBar(player, "iceball.bar-team", "hearts", hearts, "hits", ice.hits(p), "time", time,
+                        "team", text(player, "iceball.team." + team), "left", String.format(Locale.ROOT, "%.1f", ice.teamHalfHearts(id, team) / 2.0).replace(".0", ""));
+                else lang.actionBar(player, "iceball.bar", "hearts", hearts, "hits", ice.hits(p), "time", time, "left", ice.alive(id).size());
+            }
+            for (UUID p : ice.watching(id)) {
+                Player player = online(p);
+                if (player != null) lang.actionBar(player, "iceball.bar-watching", "time", time, "left", ice.alive(id).size());
+            }
+        }
+    }
+
+    /**
+     * The action bar of a highscore round: own score, the place and the leader's score (teams: the own team's score and
+     * the best other team's), the timer; the last ten seconds in red.
+     */
+    private void highscoreBars(String id, String time, boolean last) {
+        var ranking = ice.ranking(id);
+        int leader = ranking.isEmpty() ? 0 : ranking.get(0).getValue();
+        java.util.Map<Integer, Integer> teamScores = new java.util.TreeMap<>();
+        for (var entry : ranking) {
+            int team = ice.team(entry.getKey());
+            if (team > 0) teamScores.merge(team, entry.getValue(), Integer::sum);
+        }
+        for (int i = 0; i < ranking.size(); i++) {
+            UUID p = ranking.get(i).getKey();
+            Player player = online(p);
+            if (player == null) continue;
+            Object clock = lang.component(player, last ? "iceball.time-last" : "iceball.time", "time", time);
+            int team = ice.team(p);
+            String key = ice.watchingNow(p) ? "iceball.bar-score-watching" : team > 0 ? "iceball.bar-score-team" : "iceball.bar-score";
+            if (team > 0) {
+                int own = teamScores.getOrDefault(team, 0), other = 0;
+                for (var t : teamScores.entrySet()) if (t.getKey() != team) other = Math.max(other, t.getValue());
+                lang.actionBar(player, key, "score", ranking.get(i).getValue(), "team", text(player, "iceball.team." + team), "teamscore", own,
+                        "other", other, "time", clock);
+            } else {
+                lang.actionBar(player, key, "score", ranking.get(i).getValue(), "place", i + 1, "of", ranking.size(), "leader", leader, "time", clock);
+            }
+        }
+    }
+
+    /**
+     * Refill points show themselves in the world: snowflakes (team points: dust in the team colour) while they hold
+     * ice balls, nothing while they refill. Admins who edit the arena also see its spawn points.
+     */
+    private void iceMarkers() {
+        for (Course course : courses.all()) {
+            if (course.mode() != at.esoren.vystormminigames.course.Mode.ICEBALL || course.state() == Course.State.CLOSED || !Feature.ICEBALL.on()) continue;
+            World world = course.world() == null ? null : plugin.getServer().getWorld(course.world());
+            if (world == null) continue;
+            List<Course.Spot> refills = course.refills();
+            for (int i = 0; i < refills.size(); i++) {
+                Course.Spot s = refills.get(i);
+                if (!ice.refillReady(course.id(), i) || !world.isChunkLoaded((int) Math.floor(s.feet().x()) >> 4, (int) Math.floor(s.feet().z()) >> 4)) continue;
+                Location spot = new Location(world, s.feet().x(), s.feet().y() + 0.6, s.feet().z());
+                if (s.team() > 0 && course.ice().teamPlay())
+                    world.spawnParticle(org.bukkit.Particle.DUST, spot, 8, 0.25, 0.35, 0.25, 0,
+                            new org.bukkit.Particle.DustOptions(at.esoren.vystormminigames.iceball.IceTeams.color(s.team()), 1.4f));
+                else world.spawnParticle(org.bukkit.Particle.SNOWFLAKE, spot, 6, 0.25, 0.35, 0.25, 0.01);
+            }
+            for (var entry : wand.editors().entrySet()) {
+                if (!entry.getValue().equals(course.id())) continue;
+                Player admin = online(entry.getKey());
+                if (admin == null || !admin.getWorld().equals(world) || !admin.hasPermission(ADMIN)) continue;
+                for (Course.Spot s : course.iceSpawns())
+                    admin.spawnParticle(org.bukkit.Particle.END_ROD, new Location(world, s.feet().x(), s.feet().y() + 0.2, s.feet().z()), 3, 0.1, 0.1, 0.1, 0);
+            }
+        }
+    }
 
     /** {@code /games spleef sign}: the sign the admin looks at joins the arena (again: no longer). */
     @Override public void registerSign(Player admin, Course arena) {
@@ -979,11 +1214,14 @@ final class FullMode implements Host {
     @Override public at.esoren.vystormminigames.spleef.SpleefStats spleefStats() { return spleefStats; }
 
     @Override public boolean importStats(String id) throws IOException { return statsStore.importLatest(id, spleefStats); }
-    @Override public void prepareNewArena(String id) throws IOException { statsStore.archive(id, spleefStats); }
+    @Override public void prepareNewArena(String id) throws IOException { statsStore.archive(id, spleefStats); iceScoreStore.archive(id, iceScores); }
+
+    @Override public at.esoren.vystormminigames.iceball.IceHighscores iceScores() { return iceScores; }
     @Override public void arenaDeleted(String id) throws IOException {
         floorStore.delete(id);
         spleef.floor(id, null);
         statsStore.archive(id, spleefStats);
+        iceScoreStore.archive(id, iceScores);
     }
 
     @Override public void teleportTo(Player player, Course course, Course.Exit point) {
@@ -1193,6 +1431,7 @@ final class FullMode implements Host {
             for (Course course : all) if (course.mode() == at.esoren.vystormminigames.course.Mode.SPLEEF) roundPort.world(course.id(), course.world());
             spleef.sync(all);
         }
+        if (ice != null) ice.sync(all);
     }
 
     /** Rings players see: elytra courses that are open (switch on), and drafts while an admin edits them. */

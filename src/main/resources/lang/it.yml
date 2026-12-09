@@ -11,6 +11,7 @@ switches:
   minecart: "Percorsi in carrello (non ancora disponibile in questa versione)"
   spleef-spectators: "I giocatori eliminati guardano il resto del round da spettatori"
   join-signs: "Cartelli che mostrano la coda di un'arena e la uniscono con un clic"
+  iceball: "Arene di palle di ghiaccio: cuori come vite, punti di ricarica, squadre e timer del round"
 switch-names:
   parkour: "Percorsi di salto"
   leaderboards: "Classifiche"
@@ -22,6 +23,7 @@ switch-names:
   minecart: "Percorsi in carrello"
   spleef-spectators: "Spettatori dello spleef"
   join-signs: "Cartelli di accesso"
+  iceball: "Battaglia di palle di ghiaccio"
 unknown-course: "<red>Non esiste un percorso «{course}»."
 save-failed: "<red>Salvataggio non riuscito; vedi il log del server."
 console-menu: "<gray>Il menu è per i giocatori. Prova /games top PERCORSO."
@@ -252,6 +254,7 @@ course:
     next: "Pagina successiva"
     page: "Pagina {page} di {pages}"
   spleef: "Spleef"
+  iceball: "Battaglia di palle di ghiaccio"
   arena: "Arena"
 rules:
   elytra:
@@ -551,11 +554,73 @@ commands:
             description: "Termina ora il round di un'arena; tutti riavranno le loro cose"
             args:
               arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Configura l'arena di palle di ghiaccio che modifichi (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Punti di partenza dell'arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Aggiungi un punto di partenza dove sei (squadra: 0 = tutte)"
+                args:
+                  team: "SQUADRA"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Rimuovi un punto per numero"
+                args:
+                  n: "NUMERO"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Rimuovi tutti i punti"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Punti di ricarica dell'arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Aggiungi un punto di ricarica dove sei (squadra: 0 = tutte)"
+                args:
+                  team: "SQUADRA"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Rimuovi un punto per numero"
+                args:
+                  n: "NUMERO"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Rimuovi tutti i punti"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Tipo di round dell'arena che modifichi: eliminazione o punteggio"
+            args:
+              mode: "TIPO"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Termina ora il round di un'arena; tutti riavranno le proprie cose"
+            args:
+              arena: "ARENA"
     values:
+      elimination: "eliminazione"
+      highscore: "punteggio"
       confirm: "conferma"
       parkour: parkour
       elytra: elitre
       spleef: spleef
+      iceball: iceball
       minecart: carrello
       start: partenza
       checkpoint: checkpoint
@@ -729,3 +794,145 @@ qol:
   next: "Avanti"
   entry: "Voce"
   edit: "Modifica voci"
+iceball:
+  created: "<green>Arena di palle di ghiaccio {course} creata. Segna gli angoli con la bacchetta e usa /games region, poi aggiungi punti di partenza e ricarica nel suo menu."
+  not-an-arena: "<red>{course} non è un'arena di palle di ghiaccio."
+  no-spawns: "<red>{arena} ha bisogno di almeno un punto di partenza."
+  spawn:
+    added: "<green>Punto di partenza {n} in {pos} (squadra {team}; 0 = tutti)."
+  refill:
+    added: "<green>Punto di ricarica {n} in {pos} (squadra {team}; 0 = tutti)."
+    removed: "<gray>Punto di ricarica {n} rimosso."
+    cleared: "<gray>Tutti i punti di ricarica di {arena} rimossi."
+  join:
+    joined: "<green>Sei in {arena}."
+    already-joined: "<gray>Sei già in {arena}."
+    in-other-arena: "<red>Sei in un'altra arena. Prima /games leave."
+    in-run: "<red>Sei in una corsa. /games leave la termina."
+    feature-off: "<red>Questa funzione è disattivata su questo server."
+    not-an-arena: "<red>{arena} non è un'arena di palle di ghiaccio."
+    closed: "<red>{arena} è chiusa."
+    draft-not-admin: "<red>{arena} non è ancora aperta."
+    no-spawns: "<red>{arena} non ha ancora punti di partenza."
+    full: "<red>{arena} è piena."
+    running: "<gray>In {arena} è in corso un round; finisce al più tardi tra {s} s."
+    dead: "<red>Non mentre sei morto."
+    in-vehicle: "<red>Scendi prima dal veicolo."
+    busy: "<red>{arena} non può accoglierti ora (vi attendono giocatori, o non è stato possibile salvare il tuo stato)."
+  state:
+    waiting: "in attesa"
+    countdown: "conto alla rovescia"
+    running: "in corso"
+    ended: "finito"
+  team:
+    1: "Rossa"
+    2: "Blu"
+    3: "Verde"
+    4: "Gialla"
+    5: "Azzurra"
+    6: "Rosa"
+    7: "Arancione"
+    8: "Bianca"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Via!"
+    team: "Sei nella squadra {team}"
+    free-for-all: "<gray>Tutti contro tutti"
+    test: "<gray>Round di prova: nulla conta"
+    out: "<red>Fuori"
+    wins: "<gold>{name} vince"
+    team-wins: "Vince la squadra {team}"
+    draw: "<gold>Pareggio"
+    void: "<gray>Nessun vincitore"
+    test-over: "<gray>Round di prova finito"
+    time-up: "<gray>Tempo scaduto"
+    score: "<gray>Il tuo punteggio: <white>{score}"
+    score-best: "<gray>Il tuo punteggio: <white>{score} <gray>· il tuo record: {best}"
+    score-new-best: "<gold>Punteggio {score} · nuovo record personale!"
+  why:
+    hearts: "<gray>Colpito da {name}"
+    region: "<gray>Hai lasciato l'arena"
+    death: "<gray>Sei morto"
+    left: "<gray>Sei uscito"
+    quit: "<gray>Ha lasciato il server"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} colpi <gray>· <aqua>{time} <gray>· {left} in gioco"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(squadra {left}) · <white>{hits} colpi <gray>· <aqua>{time}"
+  bar-watching: "<gray>Spettatore · {left} in gioco · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} giocatori · il round parte quando sono abbastanza"
+  bar-countdown: "<aqua>{arena} <gray>· il round parte tra {s} s"
+  bar-score: "<white>Punteggio {score} <gray>· posto {place}/{of} · primo {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>tu {score} <gray>· {time}"
+  bar-score-watching: "<gray>Spettatore · il tuo punteggio {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Migliori punteggi in {arena}"
+    week-header: "<gold>Questa settimana"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Ancora nessun punteggio."
+  mode:
+    set: "<green>{arena} ora si gioca a {mode} (dal prossimo round)."
+    unknown: "<red>Tipo di round sconosciuto {mode}: eliminazione o punteggio."
+  menu:
+    title: "Arena di palle di ghiaccio {arena}"
+    subtitle: "{state} · {spawns} punti di partenza · {refills} punti di ricarica"
+    round: "Round: {state} · {joined} in attesa · {alive} in gioco"
+    running: "{n} in gioco · ancora {s} s"
+    no-spawns: "Ancora nessun punto di partenza. Mettiti dove partono i giocatori e premi «Punto di partenza qui»."
+    no-refills: "Ancora nessun punto di ricarica. I giocatori hanno solo le palle della partenza."
+    spawn-line: "Partenza {n} · {pos}"
+    refill-line: "Ricarica {n} · {pos}"
+    team: "Squadra"
+    team-desc: "0 = per tutti; da 1 a 8 = solo questa squadra nei round a squadre"
+    spawn-add: "Punto di partenza qui"
+    spawn-add-desc: "I giocatori partono qui; con le squadre imposta il numero di squadra del punto"
+    refill-add: "Punto di ricarica qui"
+    refill-add-desc: "Chi ci passa riceve palle di ghiaccio; quando è pieno mostra fiocchi di neve"
+    hint-spot: "Clic: teletrasporto · clic destro: squadra successiva · due volte maiusc-clic destro: rimuovi"
+iceball-rules:
+  mode:
+    name: "Tipo di round"
+    desc: "Eliminazione: i cuori sono le vite, vince l'ultimo rimasto. Punteggio: nessuno viene eliminato, ogni colpo dà punti, vince il punteggio più alto allo scadere del tempo"
+    values:
+      elimination: "Eliminazione"
+      highscore: "Punteggio"
+  hit-points:
+    name: "Punti per colpo"
+    desc: "Punteggio: quanto vale un colpo su un avversario"
+  auto-refill-seconds:
+    name: "Ricarica automatica (s)"
+    desc: "Una palla di ghiaccio ogni tanti secondi, fino alla quantità iniziale; 0 = spento"
+  hearts:
+    name: "Cuori"
+    desc: "Vite di ogni giocatore; nulla le cura durante un round"
+  hit-hearts:
+    name: "Cuori per colpo"
+    desc: "Quanto costa un colpo di un avversario (anche mezzi cuori)"
+  projectiles:
+    name: "Palle di ghiaccio alla partenza"
+    desc: "Palle di ghiaccio (palle di neve prima della 26.4) con cui parte ognuno"
+  refill-amount:
+    name: "Palle per ricarica"
+    desc: "Quanto dà un punto di ricarica"
+  refill-seconds:
+    name: "Tempo di ricarica (s)"
+    desc: "Quanto serve a un punto svuotato per riempirsi"
+  round-seconds:
+    name: "Durata del round (s)"
+    desc: "Alla fine vince chi ha più cuori, poi più colpi"
+  countdown-seconds:
+    name: "Conto alla rovescia (s)"
+    desc: "Conto alla rovescia prima del round"
+  min-players:
+    name: "Giocatori per iniziare"
+    desc: "Giocatori nell'arena che avviano il conto alla rovescia"
+  max-players:
+    name: "Giocatori per round"
+    desc: "Altri possono entrare solo dopo il round"
+  teams:
+    name: "Squadre"
+    desc: "0 = tutti contro tutti; da 2 a 8 squadre, divise in modo equo alla partenza"
+  stats-min-players:
+    name: "Giocatori per un round classificato"
+    desc: "Meno giocatori: allenamento, nessuna vittoria contata"

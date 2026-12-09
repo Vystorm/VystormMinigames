@@ -11,6 +11,7 @@ switches:
   minecart: "Percursos de carrinho (ainda não disponível nesta versão)"
   spleef-spectators: "Jogadores eliminados assistem ao resto da rodada como espectadores"
   join-signs: "Placas que mostram a fila de uma arena e entram nela com um clique"
+  iceball: "Arenas de bolas de gelo: corações como vidas, pontos de recarga, times e cronômetro de rodada"
 switch-names:
   parkour: "Parkour"
   leaderboards: "Rankings"
@@ -22,6 +23,7 @@ switch-names:
   minecart: "Percursos de carrinho"
   spleef-spectators: "Espectadores do spleef"
   join-signs: "Placas de entrada"
+  iceball: "Batalha de bolas de gelo"
 unknown-course: "<red>Não existe o percurso “{course}”."
 save-failed: "<red>Falha ao salvar; veja o log do servidor."
 console-menu: "<gray>O menu é para jogadores. Tente /games top PERCURSO."
@@ -252,6 +254,7 @@ course:
     next: "Próxima página"
     page: "Página {page} de {pages}"
   spleef: "Spleef"
+  iceball: "Batalha de bolas de gelo"
   arena: "Arena"
 rules:
   elytra:
@@ -551,11 +554,73 @@ commands:
             description: "Encerrar a rodada de uma arena agora; todos recebem suas coisas"
             args:
               arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Configurar a arena de bolas de gelo que você edita (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Pontos de início da arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Adicionar um ponto de início onde você está (time: 0 = todos)"
+                args:
+                  team: "TIME"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Remover um ponto pelo número"
+                args:
+                  n: "NÚMERO"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Remover todos os pontos"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Pontos de recarga da arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Adicionar um ponto de recarga onde você está (time: 0 = todos)"
+                args:
+                  team: "TIME"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Remover um ponto pelo número"
+                args:
+                  n: "NÚMERO"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Remover todos os pontos"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Tipo de rodada da arena que você edita: eliminação ou pontuação"
+            args:
+              mode: "TIPO"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Encerrar agora a rodada de uma arena; todos recebem suas coisas de volta"
+            args:
+              arena: "ARENA"
     values:
+      elimination: "eliminacao"
+      highscore: "pontuacao"
       confirm: "confirmar"
       parkour: parkour
       elytra: elitros
       spleef: spleef
+      iceball: iceball
       minecart: carrinho
       start: largada
       checkpoint: checkpoint
@@ -729,3 +794,145 @@ qol:
   next: "Avançar"
   entry: "Entrada"
   edit: "Editar entradas"
+iceball:
+  created: "<green>Arena de bolas de gelo {course} criada. Marque os cantos com a varinha e use /games region, depois adicione pontos de início e de recarga no menu dela."
+  not-an-arena: "<red>{course} não é uma arena de bolas de gelo."
+  no-spawns: "<red>{arena} precisa de pelo menos um ponto de início."
+  spawn:
+    added: "<green>Ponto de início {n} em {pos} (time {team}; 0 = todos)."
+  refill:
+    added: "<green>Ponto de recarga {n} em {pos} (time {team}; 0 = todos)."
+    removed: "<gray>Ponto de recarga {n} removido."
+    cleared: "<gray>Todos os pontos de recarga de {arena} removidos."
+  join:
+    joined: "<green>Você está em {arena}."
+    already-joined: "<gray>Você já está em {arena}."
+    in-other-arena: "<red>Você está em outra arena. Primeiro /games leave."
+    in-run: "<red>Você está em uma corrida. /games leave a encerra."
+    feature-off: "<red>Este recurso está desligado neste servidor."
+    not-an-arena: "<red>{arena} não é uma arena de bolas de gelo."
+    closed: "<red>{arena} está fechada."
+    draft-not-admin: "<red>{arena} ainda não está aberta."
+    no-spawns: "<red>{arena} ainda não tem pontos de início."
+    full: "<red>{arena} está cheia."
+    running: "<gray>Uma rodada acontece em {arena}; ela termina em no máximo {s} s."
+    dead: "<red>Não enquanto você estiver morto."
+    in-vehicle: "<red>Saia do veículo primeiro."
+    busy: "<red>{arena} não pode receber você agora (há jogadores esperando, ou seu estado não pôde ser salvo)."
+  state:
+    waiting: "esperando"
+    countdown: "contagem"
+    running: "em andamento"
+    ended: "encerrada"
+  team:
+    1: "Vermelho"
+    2: "Azul"
+    3: "Verde"
+    4: "Amarelo"
+    5: "Ciano"
+    6: "Rosa"
+    7: "Laranja"
+    8: "Branco"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Já!"
+    team: "Você é do time {team}"
+    free-for-all: "<gray>Cada um por si"
+    test: "<gray>Rodada de teste: nada conta"
+    out: "<red>Fora"
+    wins: "<gold>{name} vence"
+    team-wins: "O time {team} vence"
+    draw: "<gold>Empate"
+    void: "<gray>Sem vencedor"
+    test-over: "<gray>Rodada de teste encerrada"
+    time-up: "<gray>O tempo acabou"
+    score: "<gray>Sua pontuação: <white>{score}"
+    score-best: "<gray>Sua pontuação: <white>{score} <gray>· seu recorde: {best}"
+    score-new-best: "<gold>Pontuação {score} · novo recorde pessoal!"
+  why:
+    hearts: "<gray>Atingido por {name}"
+    region: "<gray>Você saiu da arena"
+    death: "<gray>Você morreu"
+    left: "<gray>Você saiu"
+    quit: "<gray>Saiu do servidor"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} acertos <gray>· <aqua>{time} <gray>· {left} em jogo"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(time {left}) · <white>{hits} acertos <gray>· <aqua>{time}"
+  bar-watching: "<gray>Assistindo · {left} em jogo · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} jogadores · a rodada começa quando houver jogadores suficientes"
+  bar-countdown: "<aqua>{arena} <gray>· a rodada começa em {s} s"
+  bar-score: "<white>Pontuação {score} <gray>· lugar {place}/{of} · topo {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>você {score} <gray>· {time}"
+  bar-score-watching: "<gray>Assistindo · sua pontuação {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Melhores pontuações em {arena}"
+    week-header: "<gold>Esta semana"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Ainda sem pontuações."
+  mode:
+    set: "<green>{arena} agora joga {mode} (a partir da próxima rodada)."
+    unknown: "<red>Tipo de rodada desconhecido {mode}: eliminacao ou pontuacao."
+  menu:
+    title: "Arena de bolas de gelo {arena}"
+    subtitle: "{state} · {spawns} pontos de início · {refills} pontos de recarga"
+    round: "Rodada: {state} · {joined} esperando · {alive} em jogo"
+    running: "{n} em jogo · faltam {s} s"
+    no-spawns: "Ainda sem pontos de início. Fique onde os jogadores começam e aperte \"Ponto de início aqui\"."
+    no-refills: "Ainda sem pontos de recarga. Os jogadores terão só as bolas do início."
+    spawn-line: "Início {n} · {pos}"
+    refill-line: "Recarga {n} · {pos}"
+    team: "Time"
+    team-desc: "0 = para todos; 1 a 8 = só este time em rodadas de times"
+    spawn-add: "Ponto de início aqui"
+    spawn-add-desc: "Os jogadores começam aqui; com times, defina o número do time do ponto"
+    refill-add: "Ponto de recarga aqui"
+    refill-add-desc: "Quem pisa aqui recebe bolas de gelo; cheio, ele mostra flocos de neve"
+    hint-spot: "Clique: teleporte · clique direito: próximo time · shift-clique direito duas vezes: remover"
+iceball-rules:
+  mode:
+    name: "Tipo de rodada"
+    desc: "Eliminação: corações são vidas, o último em jogo vence. Pontuação: ninguém sai, cada acerto pontua, a maior pontuação no fim do tempo vence"
+    values:
+      elimination: "Eliminação"
+      highscore: "Pontuação"
+  hit-points:
+    name: "Pontos por acerto"
+    desc: "Pontuação: quanto vale um acerto num adversário"
+  auto-refill-seconds:
+    name: "Recarga automática (s)"
+    desc: "Uma bola de gelo a cada tantos segundos, até a quantidade inicial; 0 = desligado"
+  hearts:
+    name: "Corações"
+    desc: "Vidas de cada jogador; nada as cura durante uma rodada"
+  hit-hearts:
+    name: "Corações por acerto"
+    desc: "Quanto custa um acerto de um adversário (meio coração possível)"
+  projectiles:
+    name: "Bolas de gelo no início"
+    desc: "Bolas de gelo (bolas de neve antes da 26.4) com que cada um começa"
+  refill-amount:
+    name: "Bolas por recarga"
+    desc: "O que um ponto de recarga dá"
+  refill-seconds:
+    name: "Tempo de recarga (s)"
+    desc: "Quanto um ponto esvaziado leva para encher de novo"
+  round-seconds:
+    name: "Tempo da rodada (s)"
+    desc: "No fim vence quem tem mais corações, depois mais acertos"
+  countdown-seconds:
+    name: "Contagem (s)"
+    desc: "Contagem antes da rodada"
+  min-players:
+    name: "Jogadores para começar"
+    desc: "Jogadores na arena que iniciam a contagem"
+  max-players:
+    name: "Jogadores por rodada"
+    desc: "Outros só entram depois da rodada"
+  teams:
+    name: "Times"
+    desc: "0 = cada um por si; 2 a 8 times, divididos por igual no início"
+  stats-min-players:
+    name: "Jogadores para rodada ranqueada"
+    desc: "Menos jogadores: treino, nenhuma vitória conta"

@@ -71,12 +71,16 @@ public final class CourseMenu {
         return switch (course.mode()) {
             case ELYTRA -> ELYTRA_HIDDEN.contains(rule);
             case SPLEEF -> SPLEEF_HIDDEN.contains(rule);
+            case ICEBALL -> true;   // the arena's own settings decide everything; the kit is the ice balls
             default -> false;
         };
     }
 
     /** Language key prefix of a spleef setting: {@code spleef-rules.<kebab name>}. */
     public static String spleefKey(String component) { return "spleef-rules." + kebab(component); }
+
+    /** Language key prefix of an ice-ball setting: {@code iceball-rules.<kebab name>}. */
+    public static String iceKey(String component) { return "iceball-rules." + kebab(component); }
 
     static String kebab(String camel) { return camel.replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase(Locale.ROOT); }
 
@@ -92,6 +96,14 @@ public final class CourseMenu {
     public Panel render(PanelContext ctx, Course course) {
         if (course == null) return Panel.page(ctx.text("course.unknown")).children(Ui.text(ctx.text("course.unknown")));
         String state = ctx.text("state-name." + course.state().name().toLowerCase(Locale.ROOT));
+        if (course.mode() == at.esoren.vystormminigames.course.Mode.ICEBALL) {
+            Panel ice = Panel.page(ctx.text("iceball.menu.title", "arena", course.name())).size(Panel.Size.LARGE)
+                    .subtitle(ctx.text("iceball.menu.subtitle", "state", state, "spawns", course.iceSpawns().size(), "refills", course.refills().size()));
+            ice.child(iceSettings(ctx, course));
+            ice.child(iceArena(ctx, course));
+            ice.child(actions(ctx, course));
+            return ice;
+        }
         Panel page = course.mode() == at.esoren.vystormminigames.course.Mode.SPLEEF
                 ? Panel.page(ctx.text("spleef.menu.title", "arena", course.name())).size(Panel.Size.LARGE)
                         .subtitle(ctx.text("spleef.menu.subtitle", "state", state, "spawns", course.spawns().size()))
@@ -130,6 +142,84 @@ public final class CourseMenu {
             }
         }
         return section;
+    }
+
+    /** One row per ice-ball setting. */
+    Ui.Section iceSettings(PanelContext ctx, Course course) {
+        Ui.Section section = Ui.section(ctx.text("course.iceball")).list();
+        at.esoren.vystormminigames.course.IceSettings settings = course.ice();
+        String id = course.id();
+        // the kind of round first; the rows below show only what applies to it
+        Ui.Select mode = Ui.select("iceball.mode", ctx.text("iceball-rules.mode.name")).tooltip(ctx.text("iceball-rules.mode.desc"));
+        for (at.esoren.vystormminigames.course.IceSettings.Play play : at.esoren.vystormminigames.course.IceSettings.Play.values())
+            mode.option(play.key(), ctx.component("iceball-rules.mode.values." + play.key()));
+        mode.value(settings.mode().key());
+        section.child(mode.onChange((a, v) -> change(a, id, c -> c.ice(c.ice().with("mode", v)))));
+        for (String name : at.esoren.vystormminigames.course.IceSettings.names()) {
+            if (!settings.applies(name)) continue;
+            String key = iceKey(name), element = "iceball." + kebab(name);
+            Class<?> type = at.esoren.vystormminigames.course.IceSettings.type(name);
+            double[] r = at.esoren.vystormminigames.course.IceSettings.range(name);
+            Ui.NumberField field = Ui.number(element, ctx.text(key + ".name")).range(r[0], r[1], r[2])
+                    .value(((Number) settings.value(name)).doubleValue()).tooltip(ctx.text(key + ".desc"));
+            if (type == double.class) field.decimals(1);
+            section.child(field.onChange((a, v) -> change(a, id, c -> c.ice(c.ice().with(name, type == int.class ? (Object) (int) Math.round(v) : (Object) v)))));
+        }
+        return section;
+    }
+
+    /** The ice-ball arena: the round now, the spawn points and the refill points (each with its team, 0 = all). */
+    Ui.Section iceArena(PanelContext ctx, Course course) {
+        Ui.Section section = Ui.section(ctx.text("course.arena"));
+        at.esoren.vystormminigames.iceball.IceRounds rounds = host.ice();
+        if (rounds != null) {
+            String state = rounds.state(course.id()).map(s -> s.name().toLowerCase(Locale.ROOT)).orElse("waiting");
+            section.child(Ui.text(ctx.text("iceball.menu.round", "state", ctx.text("iceball.state." + state),
+                    "joined", rounds.joined(course.id()).size(), "alive", rounds.alive(course.id()).size())));
+        }
+        spots(ctx, section, course, false);
+        spots(ctx, section, course, true);
+        return section;
+    }
+
+    private void spots(PanelContext ctx, Ui.Section section, Course course, boolean refill) {
+        String kind = refill ? "refill" : "spawn";
+        List<Course.Spot> list = refill ? course.refills() : course.iceSpawns();
+        if (list.isEmpty()) section.child(Ui.text(ctx.text("iceball.menu.no-" + kind + "s")));
+        for (int n = 1; n <= list.size(); n++) {
+            int number = n;
+            Course.Spot spot = list.get(n - 1);
+            section.child(Ui.row().children(
+                    Ui.text(ctx.text("iceball.menu." + kind + "-line", "n", n, "pos", GamesCommand.pos(spot.feet()))).grow(1),
+                    Ui.number("ice-" + kind + "." + n + ".team", ctx.text("iceball.menu.team")).range(0, at.esoren.vystormminigames.course.IceSettings.MAX_TEAMS, 1)
+                            .value(spot.team()).tooltip(ctx.text("iceball.menu.team-desc"))
+                            .onChange((a, v) -> change(a, course.id(), c -> setSpot(c, refill, number, (int) Math.round(v)))),
+                    Ui.button("ice-" + kind + "." + n + ".tp").label(ctx.text("course.gate-tp"))
+                            .onClick(a -> { host.teleportTo(a.player(), course, new Course.Exit(spot.feet(), spot.yaw(), spot.pitch())); return Result.ok(); }),
+                    Ui.button("ice-" + kind + "." + n + ".del").label(ctx.text("course.gate-delete")).danger()
+                            .onClick(a -> change(a, course.id(), c -> setSpot(c, refill, number, -1)))));
+        }
+        section.child(Ui.row().children(Ui.button("ice-" + kind + ".add").label(ctx.text("iceball.menu." + kind + "-add")).tooltip(ctx.text("iceball.menu." + kind + "-add-desc"))
+                .onClick(a -> {
+                    Location here = a.player().getLocation();
+                    if (!course.inRegion(MoveAdapter.vec(here)) || here.getWorld() == null || !here.getWorld().getName().equals(course.world()))
+                        return Result.error(ctx.text("spleef.spawn.outside", "arena", course.name()));
+                    return change(a, course.id(), c -> {
+                        List<Course.Spot> spots = new ArrayList<>(refill ? c.refills() : c.iceSpawns());
+                        spots.add(new Course.Spot(MoveAdapter.vec(here), here.getYaw(), here.getPitch(), 0));
+                        if (refill) c.refills(spots); else c.iceSpawns(spots);
+                    });
+                })));
+    }
+
+    /** Changes the team of spot {@code number} (1-based) or removes it (team -1). */
+    static void setSpot(Course c, boolean refill, int number, int team) {
+        List<Course.Spot> spots = new ArrayList<>(refill ? c.refills() : c.iceSpawns());
+        if (number < 1 || number > spots.size()) return;
+        Course.Spot old = spots.get(number - 1);
+        if (team < 0) spots.remove(number - 1);
+        else spots.set(number - 1, new Course.Spot(old.feet(), old.yaw(), old.pitch(), team));
+        if (refill) c.refills(spots); else c.iceSpawns(spots);
     }
 
     /** min, max, step of a spleef setting. */
@@ -359,7 +449,7 @@ public final class CourseMenu {
     Ui.Section actions(PanelContext ctx, Course course) {
         boolean open = course.state() == Course.State.OPEN;
         Ui.Section section = Ui.section(ctx.text("course.actions"));
-        if (course.mode() == at.esoren.vystormminigames.course.Mode.SPLEEF) return arenaActions(ctx, course, section, open);
+        if (course.mode().arena()) return arenaActions(ctx, course, section, open);
         if (course.mode() == at.esoren.vystormminigames.course.Mode.ELYTRA)
             section.child(Ui.row().children(Ui.button("action.check").label(ctx.text("course.check")).tooltip(ctx.text("course.check-desc"))
                     .onClick(a -> { host.checkCourse(a.player(), course); return Result.ok(); })));
@@ -383,7 +473,10 @@ public final class CourseMenu {
     private Ui.Section arenaActions(PanelContext ctx, Course course, Ui.Section section, boolean open) {
         return section.children(Ui.row().children(
                 Ui.button("action.test").label(ctx.text("spleef.menu.test")).primary().tooltip(ctx.text("spleef.menu.test-desc"))
-                        .onClick(a -> { a.closeAndThen(p -> host.nextTick(() -> { if (p.isOnline()) GamesCommand.testRound(host, p, course); })); return Result.ok(); }),
+                        .onClick(a -> { a.closeAndThen(p -> host.nextTick(() -> { if (p.isOnline()) {
+                            if (course.mode() == at.esoren.vystormminigames.course.Mode.ICEBALL) GamesCommand.testIce(host, p, course);
+                            else GamesCommand.testRound(host, p, course);
+                        } })); return Result.ok(); }),
                 Ui.button(open ? "action.close" : "action.open").label(ctx.text(open ? "course.close" : "course.open"))
                         .onClick(a -> {
                             if (!open && !GamesCommand.unsafePositions(course).isEmpty())
@@ -393,18 +486,19 @@ public final class CourseMenu {
                             return change(a, course.id(), c -> c.state(open ? Course.State.CLOSED : Course.State.OPEN));
                         }),
                 Ui.button("action.stop-round").label(ctx.text("spleef.menu.stop"))
-                        .disabled(host.spleef() == null || !host.spleef().stoppable(course.id()))
+                        .disabled(course.mode() == at.esoren.vystormminigames.course.Mode.ICEBALL ? host.ice() == null || !host.ice().stoppable(course.id())
+                                : host.spleef() == null || !host.spleef().stoppable(course.id()))
                         .confirm(ctx.text("spleef.menu.stop"), ctx.text("qol.stop", "arena", course.name()))
                         .onClick(a -> { new GamesCommand(host).stopActiveRound(a.player(), course); a.refresh(); return Result.ok(); }),
                 Ui.button("action.reset-stats").label(ctx.text("spleef.menu.reset-stats")).danger()
                         .confirm(ctx.text("course.reset-confirm-title"), ctx.text("spleef.menu.reset-stats-confirm", "arena", course.name()))
-                        .onClick(a -> { if (host.spleefStats() != null) host.spleefStats().reset(course.id()); a.refresh(); return Result.ok(ctx.text("spleef.menu.reset-stats-done", "arena", course.name())); })));
+                        .onClick(a -> { if (host.spleefStats() != null) host.spleefStats().reset(course.id()); if (host.iceScores() != null) host.iceScores().reset(course.id()); a.refresh(); return Result.ok(ctx.text("spleef.menu.reset-stats-done", "arena", course.name())); })));
     }
 
     /** Why "Open" refuses, also for arenas (a region and a saved floor); null when the course can open. */
     static String openRefusal(Host host, Course course) {
         String arena = GamesCommand.arenaRefusal(host, course);
-        return arena != null ? arena : course.mode() == at.esoren.vystormminigames.course.Mode.SPLEEF ? null : openRefusal(course);
+        return arena != null ? arena : course.mode().arena() ? null : openRefusal(course);
     }
 
     /**

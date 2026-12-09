@@ -11,6 +11,7 @@ switches:
   minecart: "Minecart courses (not available in this version)"
   spleef-spectators: "Out players watch the rest of the round as spectators"
   join-signs: "Signs that show an arena's queue and join it on a click"
+  iceball: "Ice-ball arenas: hearts as lives, refill points, teams and a round timer"
 switch-names:
   parkour: "Jump and run"
   leaderboards: "Leaderboards"
@@ -22,6 +23,7 @@ switch-names:
   minecart: "Minecart courses"
   spleef-spectators: "Spleef spectators"
   join-signs: "Join signs"
+  iceball: "Ice-ball battle"
 unknown-course: "<red>There is no course “{course}”."
 save-failed: "<red>Saving failed; see the server log."
 console-menu: "<gray>The menu is for players. Try /games top COURSE."
@@ -252,6 +254,7 @@ course:
     next: "Next page"
     page: "Page {page} of {pages}"
   spleef: "Spleef"
+  iceball: "Ice-ball battle"
   arena: "Arena"
 rules:
   elytra:
@@ -551,11 +554,73 @@ commands:
             description: "End the round of an arena now; everyone gets their things back"
             args:
               arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Set up the ice-ball arena you edit (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Spawn points of the arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Add a spawn point where you stand (team: 0 = all)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Remove a point by its number"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Remove every point"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Refill points of the arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Add a refill point where you stand (team: 0 = all)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Remove a point by its number"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Remove every point"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Kind of round of the arena you edit: elimination or highscore"
+            args:
+              mode: "MODE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "End the round of an arena now; everyone gets their things back"
+            args:
+              arena: "ARENA"
     values:
+      elimination: "elimination"
+      highscore: "highscore"
       confirm: "confirm"
       parkour: parkour
       elytra: elytra
       spleef: spleef
+      iceball: iceball
       minecart: minecart
       start: start
       checkpoint: checkpoint
@@ -729,3 +794,145 @@ qol:
   next: "Next"
   entry: "Entry"
   edit: "Edit entries"
+iceball:
+  created: "<green>Ice-ball arena {course} created. Mark its corners with the wand and use /games region, then add spawn and refill points in its menu."
+  not-an-arena: "<red>{course} is not an ice-ball arena."
+  no-spawns: "<red>{arena} needs at least one spawn point."
+  spawn:
+    added: "<green>Spawn point {n} at {pos} (team {team}; 0 = everyone)."
+  refill:
+    added: "<green>Refill point {n} at {pos} (team {team}; 0 = everyone)."
+    removed: "<gray>Refill point {n} removed."
+    cleared: "<gray>Every refill point of {arena} removed."
+  join:
+    joined: "<green>You are in {arena}."
+    already-joined: "<gray>You are already in {arena}."
+    in-other-arena: "<red>You are in another arena. /games leave first."
+    in-run: "<red>You are in a run. /games leave ends it first."
+    feature-off: "<red>This feature is switched off on this server."
+    not-an-arena: "<red>{arena} is not an ice-ball arena."
+    closed: "<red>{arena} is closed."
+    draft-not-admin: "<red>{arena} is not open yet."
+    no-spawns: "<red>{arena} has no spawn points yet."
+    full: "<red>{arena} is full."
+    running: "<gray>A round runs in {arena}; it ends in {s} s at the latest."
+    dead: "<red>Not while you are dead."
+    in-vehicle: "<red>Get out of the vehicle first."
+    busy: "<red>{arena} cannot take you now (players wait there, or your state could not be saved)."
+  state:
+    waiting: "waiting"
+    countdown: "countdown"
+    running: "running"
+    ended: "ended"
+  team:
+    1: "Red"
+    2: "Blue"
+    3: "Green"
+    4: "Yellow"
+    5: "Aqua"
+    6: "Pink"
+    7: "Orange"
+    8: "White"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Go!"
+    team: "You are team {team}"
+    free-for-all: "<gray>Every player for themselves"
+    test: "<gray>Test round: nothing counts"
+    out: "<red>Out"
+    wins: "<gold>{name} wins"
+    team-wins: "Team {team} wins"
+    draw: "<gold>Draw"
+    void: "<gray>No winner"
+    test-over: "<gray>Test round over"
+    time-up: "<gray>Time is up"
+    score: "<gray>Your score: <white>{score}"
+    score-best: "<gray>Your score: <white>{score} <gray>· your best: {best}"
+    score-new-best: "<gold>Score {score} · new personal best!"
+  why:
+    hearts: "<gray>Hit by {name}"
+    region: "<gray>You left the arena"
+    death: "<gray>You died"
+    left: "<gray>You left"
+    quit: "<gray>Left the server"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} hits <gray>· <aqua>{time} <gray>· {left} in"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(team {left}) · <white>{hits} hits <gray>· <aqua>{time}"
+  bar-watching: "<gray>Watching · {left} in · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} players · the round starts when enough are in"
+  bar-countdown: "<aqua>{arena} <gray>· the round starts in {s} s"
+  bar-score: "<white>Score {score} <gray>· place {place}/{of} · top {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>you {score} <gray>· {time}"
+  bar-score-watching: "<gray>Watching · your score {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Best scores in {arena}"
+    week-header: "<gold>This week"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>No scores yet."
+  mode:
+    set: "<green>{arena} now plays {mode} rounds (from the next round on)."
+    unknown: "<red>Unknown kind of round {mode}: elimination or highscore."
+  menu:
+    title: "Ice-ball arena {arena}"
+    subtitle: "{state} · {spawns} spawn points · {refills} refill points"
+    round: "Round: {state} · {joined} waiting · {alive} in"
+    running: "{n} in · {s} s left"
+    no-spawns: "No spawn points yet. Stand where players start and press \"Spawn point here\"."
+    no-refills: "No refill points yet. Players then only have the ice balls of the start."
+    spawn-line: "Spawn {n} · {pos}"
+    refill-line: "Refill {n} · {pos}"
+    team: "Team"
+    team-desc: "0 = for everyone; 1 to 8 = only this team in team rounds"
+    spawn-add: "Spawn point here"
+    spawn-add-desc: "Players start here; with teams, set the team number of the point"
+    refill-add: "Refill point here"
+    refill-add-desc: "Players who step here get ice balls; it shows snowflakes while it is full"
+    hint-spot: "Click: teleport · right click: next team · shift-right twice: remove"
+iceball-rules:
+  mode:
+    name: "Kind of round"
+    desc: "Elimination: hearts are lives, the last one in wins. Highscore: nobody is out, every hit scores, the best score at the end of the timer wins"
+    values:
+      elimination: "Elimination"
+      highscore: "Highscore"
+  hit-points:
+    name: "Points per hit"
+    desc: "Highscore: what one hit on an opponent scores"
+  auto-refill-seconds:
+    name: "Automatic refill (s)"
+    desc: "One ice ball every this many seconds, up to the starting amount; 0 = off"
+  hearts:
+    name: "Hearts"
+    desc: "Lives of every player; nothing heals them during a round"
+  hit-hearts:
+    name: "Hearts per hit"
+    desc: "What one hit of an opponent costs (half hearts possible)"
+  projectiles:
+    name: "Ice balls at the start"
+    desc: "Ice balls (snowballs before 26.4) every player starts with"
+  refill-amount:
+    name: "Ice balls per refill"
+    desc: "What a refill point gives"
+  refill-seconds:
+    name: "Refill time (s)"
+    desc: "How long an emptied refill point needs to fill again"
+  round-seconds:
+    name: "Round time (s)"
+    desc: "At the end the most hearts left win, then the most hits"
+  countdown-seconds:
+    name: "Countdown (s)"
+    desc: "Countdown before the round starts"
+  min-players:
+    name: "Players to start"
+    desc: "Players in the arena that start the countdown"
+  max-players:
+    name: "Players per round"
+    desc: "More cannot join until the round is over"
+  teams:
+    name: "Teams"
+    desc: "0 = every player for themselves; 2 to 8 teams, shared out evenly at the start"
+  stats-min-players:
+    name: "Players for a ranked round"
+    desc: "Fewer players: the round is practice and counts no wins"

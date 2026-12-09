@@ -8,8 +8,10 @@ import org.junit.jupiter.api.Test;
 
 class MinigamesPluginTest {
     @Test void coreVersionGate() {
-        assertTrue(MinigamesPlugin.supportsCore("0.66.0"));
-        assertTrue(MinigamesPlugin.supportsCore("0.79.0-Vystorm-Core-26.2"));
+        assertTrue(MinigamesPlugin.supportsCore("0.84.0"));
+        assertTrue(MinigamesPlugin.supportsCore("0.84.0-Vystorm-Core-26.2"));
+        assertFalse(MinigamesPlugin.supportsCore("0.83.1"));
+        assertFalse(MinigamesPlugin.supportsCore("0.79.0-Vystorm-Core-26.2"));
         assertTrue(MinigamesPlugin.supportsCore("1.0.0"));
         assertFalse(MinigamesPlugin.supportsCore("0.6.99"));
         assertFalse(MinigamesPlugin.supportsCore("unknown"));

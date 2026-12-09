@@ -71,6 +71,8 @@ public final class PlayerMenu {
         if (p == null) return List.of();
         var id = p.getUniqueId();
         if (host.runs().run(id).isPresent()) return List.of(new Action("reset", "reset"), new Action("leave-run", "leave"));
+        var ice = host.ice();
+        if (ice != null && ice.busy(id)) return List.of(new Action(ice.watchingNow(id) ? "stop-watching" : ice.waiting(id) ? "leave-queue" : "leave-round", "leave"));
         var rounds = host.spleef();
         if (rounds == null || !rounds.busy(id)) return List.of();
         if (rounds.arenaOf(id).map(a -> rounds.queue(a).contains(id)).orElse(false))
@@ -106,6 +108,8 @@ public final class PlayerMenu {
 
     public List<Entry> entries(Player viewer) {
         return open().stream().map(course -> {
+            if (course.mode() == at.esoren.vystormminigames.course.Mode.ICEBALL)
+                return new Entry(course.id(), course.name(), course.mode(), List.of(arenaBest(viewer, course, host::text), icePlayers(viewer, course, host::text), host.text(viewer, "spleef.menu.join")));
             if (course.mode() == at.esoren.vystormminigames.course.Mode.SPLEEF)
                 return new Entry(course.id(), course.name(), course.mode(), List.of(arenaBest(viewer, course, host::text), arenaPlayers(viewer, course, host::text), host.text(viewer, "spleef.menu.join")));
             Optional<Leaderboards.Entry> best = viewer == null || !host.on(Feature.LEADERBOARDS) ? Optional.empty() : host.boards().best(course.id(), viewer.getUniqueId());
@@ -121,6 +125,7 @@ public final class PlayerMenu {
         Optional<Course> course = host.courses().get(courseId);
         if (course.isEmpty() || course.get().state() != Course.State.OPEN || !host.on(Feature.of(course.get().mode())) || !player.hasPermission(Host.PLAY)) { host.say(player, "menu.gone"); return; }
         if (course.get().mode() == at.esoren.vystormminigames.course.Mode.SPLEEF) { GamesCommand.joinArena(host, player, course.get()); return; }
+        if (course.get().mode() == at.esoren.vystormminigames.course.Mode.ICEBALL) { GamesCommand.joinIce(host, player, course.get()); return; }
         host.startRun(player, course.get(), RunManager.StartCause.MENU);
     }
 
@@ -141,6 +146,15 @@ public final class PlayerMenu {
         boolean running = rounds.busyArena(arena.id());
         return running ? t.text(viewer, "spleef.menu.running", "n", rounds.alive(arena.id()).size(), "queue", rounds.queue(arena.id()).size())
                 : t.text(viewer, "spleef.menu.queue", "n", rounds.queue(arena.id()).size(), "min", arena.spleef().minPlayers());
+    }
+
+    /** Who waits and plays in an ice-ball arena. */
+    String icePlayers(Player viewer, Course arena, Texts t) {
+        at.esoren.vystormminigames.iceball.IceRounds rounds = host.ice();
+        if (rounds == null) return "";
+        boolean running = rounds.state(arena.id()).orElse(at.esoren.vystormminigames.iceball.IceRounds.State.WAITING) == at.esoren.vystormminigames.iceball.IceRounds.State.RUNNING;
+        return running ? t.text(viewer, "iceball.menu.running", "n", rounds.alive(arena.id()).size(), "s", rounds.secondsLeft(arena.id()))
+                : t.text(viewer, "spleef.menu.queue", "n", rounds.joined(arena.id()).size(), "min", arena.ice().minPlayers());
     }
 
     /** A click in the screen: plays one tick later, once the closed screen has let the player off its seat. */

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 — 2026-12-09
+
+- New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup VystormMinigames` (from the console `/vadmin setup VystormMinigames all`). Existing servers keep their current settings.
+- New game: ice-ball battle. Players join an arena from `/games`, `/games play ARENA` or `/games join ARENA` and are put straight into it; there is no lobby. When enough players are in, a countdown runs and the round starts where they stand, on a timer (default 3 minutes).
+- Hearts are the lives (default 3). Every hit of an opponent's ice ball costs hearts (default 1, half hearts possible), and nothing heals during a round: no natural regeneration, saturation, food or potions. At zero hearts a player is out and watches as a spectator until the round ends; there is no death screen and nothing is lost. When the time runs out, the most hearts left win, then the most hits.
+- On Minecraft 26.4 and newer the weapon is Minecraft's own ice ball. On older servers it is the snowball, which only costs hearts inside a running round; a snowball thrown anywhere else stays harmless. `iceball.weapon: snowball` in config.yml uses snowballs everywhere.
+- Every player starts with 16 ice balls. Refill points, placed by the admin, give more ice balls (default 4) and refill after 15 seconds; a full refill point shows snowflakes, so players see where to go.
+- Team rounds: set 2 to 8 teams in the arena menu. Players are shared out evenly at the start, wear armour in their team colour and get a coloured name tag; hits on team mates do nothing; a team is out when all its members are; at the timer the team with the most hearts left wins. Spawn and refill points can belong to one team.
+- Setup in the arena itself: `/games create ARENA iceball`, mark the region with the wand, then add spawn and refill points where you stand from the arena menu (or `/games iceball spawn|refill add [team]`). A test round alone checks the points.
+- The round explains itself with titles, the action bar, the health bar and Minecraft's own sounds; nothing is announced in chat. Wins count on the same top lists, placeholders and Vystorm Boards sources as spleef.
+- Highscore rounds, a simpler kind of ice-ball round on time: switch an arena to "Highscore" in its menu (or `/games iceball mode highscore`). Nobody loses hearts or is out; every hit scores points for the thrower (default 1), and a hit player cannot be scored on again for one second. The round runs the full timer (default 3 minutes), the highest score wins, a tie goes to the player hit fewer times, then a draw. Teams score the sum of their members. The action bar shows the score, the place and the time, and the last ten seconds count down in red with a tick.
+- Optional automatic refill for ice-ball arenas: one ice ball every few seconds, up to the starting amount (off by default).
+- Best scores of highscore arenas are kept per arena for all time and for the current week: `/games top ARENA`, placeholders (`%vystorm_minigames_ARENA_score_top_1_name%`, `..._score_week_...`, the own `..._score%`) and Vystorm Boards sources `minigames:ARENA:score` and `minigames:ARENA:score-week`. The end title shows a new personal best.
+- Requires Vystorm Core 0.84.0 or newer.
+
 ## 0.4.2 — 2026-12-09
 
 - Spleef rounds run on game time. The floor decay, the time allowed on the rim, the countdown and the pause after a round now count server ticks instead of wall-clock seconds, so a slowed or lagging server (for example `/tick rate 4`) no longer removes the floor faster than players can react. An admin test round alone now shows the floor decaying ring by ring after the arena's decay time and lasts until the admin falls.

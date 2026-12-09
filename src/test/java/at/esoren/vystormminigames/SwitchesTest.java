@@ -71,9 +71,10 @@ class SwitchesTest {
         assertEquals(Feature.ELYTRA, Feature.of(at.esoren.vystormminigames.course.Mode.ELYTRA));
         assertEquals(Feature.SPLEEF, Feature.of(at.esoren.vystormminigames.course.Mode.SPLEEF));
         assertEquals(Feature.MINECART, Feature.of(at.esoren.vystormminigames.course.Mode.MINECART));
+        assertEquals(Feature.ICEBALL, Feature.of(at.esoren.vystormminigames.course.Mode.ICEBALL));
         Feature.Switches.apply(Feature.Switches.without(Feature.PARKOUR));
         assertTrue(Feature.anyMode(), "elytra still on");
-        Feature.Switches.apply(Feature.Switches.without(Feature.PARKOUR, Feature.ELYTRA, Feature.SPLEEF));
+        Feature.Switches.apply(Feature.Switches.without(Feature.PARKOUR, Feature.ELYTRA, Feature.SPLEEF, Feature.ICEBALL));
         assertFalse(Feature.anyMode());
     }
 

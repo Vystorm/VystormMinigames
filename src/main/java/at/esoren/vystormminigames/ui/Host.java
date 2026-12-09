@@ -98,6 +98,9 @@ public interface Host {
     /** The spleef wins and rounds; null where a host has none. */
     default at.esoren.vystormminigames.spleef.SpleefStats spleefStats() { return null; }
 
+    /** The best scores of highscore ice-ball arenas; null where a host has none. */
+    default at.esoren.vystormminigames.iceball.IceHighscores iceScores() { return null; }
+
     /** Searches the arena's region for its floor and saves the copy; tells the admin the outcome. */
     default void previewFloor(Player admin, Course arena) {}
     default void saveFloor(Player admin, Course arena) {}
@@ -109,6 +112,11 @@ public interface Host {
     default void arenaDeleted(String id) throws java.io.IOException {}
     default void prepareNewArena(String id) throws java.io.IOException {}
     default boolean importStats(String id) throws java.io.IOException { return false; }
+
+    // ------------------------------------------------------------------ ice-ball arenas (0.5.0)
+
+    /** The ice-ball rounds; null where a host has none. */
+    default at.esoren.vystormminigames.iceball.IceRounds ice() { return null; }
 
     /** Registers the sign the admin looks at as a join sign of the arena; tells the admin. */
     default void registerSign(Player admin, Course arena) {}

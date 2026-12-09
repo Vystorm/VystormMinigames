@@ -18,6 +18,9 @@ import org.bukkit.plugin.Plugin;
  * %vystorm_minigames_&lt;course&gt;_top_&lt;n&gt;_time%   {minigames:&lt;course&gt;_top_&lt;n&gt;_time}   time on rank n (m:ss.SSS)
  * %vystorm_minigames_&lt;course&gt;_best%            {minigames:&lt;course&gt;_best}            the viewer's best time
  * %vystorm_minigames_&lt;course&gt;_rank%            {minigames:&lt;course&gt;_rank}            the viewer's rank
+ * %vystorm_minigames_&lt;arena&gt;_score_top_&lt;n&gt;_name|score%        best ice-ball score on rank n (all time)
+ * %vystorm_minigames_&lt;arena&gt;_score_week_top_&lt;n&gt;_name|score%   the same for this week
+ * %vystorm_minigames_&lt;arena&gt;_score%  %vystorm_minigames_&lt;arena&gt;_score_week%   the viewer's best score
  * </pre>
  * Empty for an unknown course, a free rank, a viewer without a time, or while leaderboards are switched off. Async-safe
  * (the leaderboards are synchronized).
@@ -30,6 +33,9 @@ public final class MinigamesPlaceholders {
     /** Spleef: {@code <arena>_wins_top_<n>_name|wins} and the viewer's own {@code <arena>_wins}. */
     static final Pattern WINS_TOP = Pattern.compile("(.+)_wins_top_(\\d{1,3})_(name|wins)");
     static final Pattern WINS = Pattern.compile("(.+)_wins");
+    /** Ice-ball highscores: {@code <arena>_score[_week]_top_<n>_name|score} and the viewer's own {@code <arena>_score[_week]}. */
+    static final Pattern SCORE_TOP = Pattern.compile("(.+?)_score(_week)?_top_(\\d{1,3})_(name|score)");
+    static final Pattern SCORE = Pattern.compile("(.+?)_score(_week)?");
 
     private MinigamesPlaceholders() {}
 
@@ -40,9 +46,35 @@ public final class MinigamesPlaceholders {
     /** With the spleef statistics (null: no wins keys). */
     public static PlaceholderNamespace register(PlaceholderInterface registry, Plugin owner, Leaderboards boards,
                                                 at.esoren.vystormminigames.spleef.SpleefStats stats, BooleanSupplier on) {
+        return register(registry, owner, boards, stats, null, on);
+    }
+
+    /** With the ice-ball highscores (null: no score keys). */
+    public static PlaceholderNamespace register(PlaceholderInterface registry, Plugin owner, Leaderboards boards,
+                                                at.esoren.vystormminigames.spleef.SpleefStats stats,
+                                                at.esoren.vystormminigames.iceball.IceHighscores scores, BooleanSupplier on) {
         PlaceholderNamespace ns = registry.register(owner, NAMESPACE);
-        ns.fallback(context -> resolve(context, boards, stats, on), true);
+        ns.fallback(context -> resolve(context, boards, stats, scores, on), true);
         return ns;
+    }
+
+    /** The ice-ball score keys, or null when the key is none of them. */
+    static Object scores(PlaceholderContext context, String key, at.esoren.vystormminigames.iceball.IceHighscores scores, BooleanSupplier on) {
+        Matcher top = SCORE_TOP.matcher(key);
+        if (top.matches()) {
+            if (!on.getAsBoolean()) return "";
+            int n = Integer.parseInt(top.group(3));
+            var list = scores.top(top.group(1), n, top.group(2) != null);
+            if (n < 1 || list.size() < n) return "";
+            var entry = list.get(n - 1);
+            return top.group(4).equals("name") ? entry.name() : String.valueOf(entry.score());
+        }
+        Matcher own = SCORE.matcher(key);
+        if (!own.matches()) return null;
+        if (context.viewer() == null) return null;
+        if (!on.getAsBoolean()) return "";
+        int best = scores.best(own.group(1), context.viewer().getUniqueId(), own.group(2) != null);
+        return best == 0 ? "" : String.valueOf(best);
     }
 
     static Object resolve(PlaceholderContext context, Leaderboards boards, BooleanSupplier on) { return resolve(context, boards, null, on); }
@@ -72,7 +104,14 @@ public final class MinigamesPlaceholders {
     }
 
     static Object resolve(PlaceholderContext context, Leaderboards boards, at.esoren.vystormminigames.spleef.SpleefStats stats, BooleanSupplier on) {
+        return resolve(context, boards, stats, null, on);
+    }
+
+    static Object resolve(PlaceholderContext context, Leaderboards boards, at.esoren.vystormminigames.spleef.SpleefStats stats,
+                          at.esoren.vystormminigames.iceball.IceHighscores scores, BooleanSupplier on) {
         String key = fullKey(context).toLowerCase(java.util.Locale.ROOT);
+        // before the course keys: "<arena>_score_top_1_name" would otherwise read as course "<arena>_score"
+        if (scores != null && (SCORE_TOP.matcher(key).matches() || SCORE.matcher(key).matches())) return scores(context, key, scores, on);
         if (stats != null && (WINS_TOP.matcher(key).matches() || WINS.matcher(key).matches())) return wins(context, key, stats, on);
         Matcher top = TOP.matcher(key);
         if (top.matches()) {

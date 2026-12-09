@@ -1,5 +1,5 @@
 # Vystorm Minigames: jump and run courses and elytra courses with checkpoints, rules per course, times and leaderboards;
-# spleef arenas with rounds and wins.
+# spleef arenas with rounds and wins; ice-ball arenas with hearts as lives, refill points, teams and a round timer.
 # Courses are built in the game (/games create, /games wand, /games edit) and saved in plugins/VystormMinigames/courses.
 # Texts: plugins/VystormMinigames/lang/<language>.yml (Vystorm Core language system).
 #
@@ -47,6 +47,16 @@ spleef:
   join-signs: true
   # How many floor blocks are put back per server tick after a round (a 41x41 floor of three layers is about 5,000).
   restore-blocks-per-tick: 1000
+
+# Ice-ball arenas: players are put straight into the arena (no lobby), a countdown starts the round where they
+# stand, and the round runs on a timer. Hearts are the lives: nothing heals during a round, every hit of an
+# opponent's ice ball costs hearts, at zero the player watches until the round ends. Refill points in the arena give
+# more ice balls. Off: no round starts; running rounds end and every player gets their things back.
+iceball:
+  enabled: true
+  # The thrown item: auto = Minecraft's ice ball on servers that have it (26.4 and newer), else snowballs (they only
+  # cost hearts inside a running round); snowball = always snowballs.
+  weapon: auto
 
 # Minecart courses. Not available in this version.
 minecart:

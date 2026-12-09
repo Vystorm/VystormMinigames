@@ -10,7 +10,9 @@ import org.bukkit.plugin.ServicesManager;
 
 /**
  * Publishes the leaderboards as the Bukkit service {@link LeaderboardSource} (keys {@code minigames:<course>}, and
- * {@code minigames:<arena>:wins} for the wins of spleef arenas, highest first).
+ * {@code minigames:<arena>:wins} for the wins of spleef and ice-ball arenas, highest first, and
+ * {@code minigames:<arena>:score} / {@code minigames:<arena>:score-week} for the best scores of highscore ice-ball
+ * arenas, all time and this week, highest first).
  * Core's published data (API.md 14.6) is for browser pages over HTTP and is off unless the web platform runs, so it
  * does not fit a plugin-to-plugin read; the Bukkit service is the plan's fallback. Bukkit removes the service when
  * this plugin is disabled.
@@ -19,18 +21,23 @@ public final class LeaderboardProvider implements LeaderboardSource {
     public static final String PREFIX = "minigames:";
     public static final int MAX_ROWS = 100;
 
-    public static final String WINS = ":wins";
+    public static final String WINS = ":wins", SCORE = ":score", SCORE_WEEK = ":score-week";
 
     private final Leaderboards boards;
     private final at.esoren.vystormminigames.spleef.SpleefStats stats;
+    private final at.esoren.vystormminigames.iceball.IceHighscores scores;
     private final BooleanSupplier on;
 
     public LeaderboardProvider(Leaderboards boards, BooleanSupplier on) { this(boards, null, on); }
 
+    public LeaderboardProvider(Leaderboards boards, at.esoren.vystormminigames.spleef.SpleefStats stats, BooleanSupplier on) { this(boards, stats, null, on); }
+
     /** @param stats the spleef statistics (null: no wins keys) */
-    public LeaderboardProvider(Leaderboards boards, at.esoren.vystormminigames.spleef.SpleefStats stats, BooleanSupplier on) {
+    public LeaderboardProvider(Leaderboards boards, at.esoren.vystormminigames.spleef.SpleefStats stats,
+                               at.esoren.vystormminigames.iceball.IceHighscores scores, BooleanSupplier on) {
         this.boards = boards;
         this.stats = stats;
+        this.scores = scores;
         this.on = on;
     }
 
@@ -42,6 +49,14 @@ public final class LeaderboardProvider implements LeaderboardSource {
         try {
             if (key == null || !key.startsWith(PREFIX) || n <= 0 || !on.getAsBoolean()) return List.of();
             List<Row> rows = new ArrayList<>();
+            boolean week = key.endsWith(SCORE_WEEK);
+            if (week || key.endsWith(SCORE)) {
+                if (scores == null) return List.of();
+                String arena = key.substring(PREFIX.length(), key.length() - (week ? SCORE_WEEK : SCORE).length());
+                for (at.esoren.vystormminigames.iceball.IceHighscores.Entry e : scores.top(arena, Math.min(n, MAX_ROWS), week))
+                    rows.add(new Row(e.player(), e.name(), e.score()));
+                return List.copyOf(rows);
+            }
             if (key.endsWith(WINS)) {
                 if (stats == null) return List.of();
                 String arena = key.substring(PREFIX.length(), key.length() - WINS.length());

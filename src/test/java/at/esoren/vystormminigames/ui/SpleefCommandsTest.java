@@ -223,7 +223,7 @@ class SpleefCommandsTest {
         CommandRegistration registration = CommandTesting.detached(EventStageTesting.plugin("VystormMinigames"), lang, GamesCommand.spec(command));
         Player p = player(Vec.ZERO);
         assertTrue(GamesCommand.spec(command).children().get("join").visibleTo(null));
-        Feature.Switches.apply(Feature.Switches.without(Feature.SPLEEF));
+        Feature.Switches.apply(Feature.Switches.without(Feature.SPLEEF, Feature.ICEBALL));
         for (String[] args : List.of(new String[]{"join", "pit"}, new String[]{"start"}, new String[]{"spleef", "floor"}, new String[]{"spleef", "stop", "pit"})) {
             host.said.clear();
             registration.execute(p, "games", args);
