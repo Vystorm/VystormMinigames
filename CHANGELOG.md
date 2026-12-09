@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 — 2026-12-09
+
+- Spleef rounds run on game time. The floor decay, the time allowed on the rim, the countdown and the pause after a round now count server ticks instead of wall-clock seconds, so a slowed or lagging server (for example `/tick rate 4`) no longer removes the floor faster than players can react. An admin test round alone now shows the floor decaying ring by ring after the arena's decay time and lasts until the admin falls.
+
 ## 0.4.1 — 2026-12-07
 
 - Requires Vystorm Core (the no-Core Lite mode was removed).

@@ -121,6 +121,7 @@ final class FullMode implements Host {
     private HiddenPlayers hidden;
     private NoPushTeam noPush;
     private at.esoren.vystormminigames.spleef.SpleefRounds spleef;
+    private at.esoren.vystormminigames.spleef.TickClock spleefClock;
     private at.esoren.vystormminigames.spleef.SpleefStats spleefStats;
     private at.esoren.vystormminigames.spleef.StatsStore statsStore;
     private at.esoren.vystormminigames.spleef.FloorStore floorStore;
@@ -279,7 +280,7 @@ final class FullMode implements Host {
         checks = new at.esoren.vystormminigames.elytra.CourseCheck.Runner(task -> tasks.async(task), task -> tasks.now(task))
                 .log((line, failure) -> plugin.getLogger().log(java.util.logging.Level.SEVERE, line, failure));
         tasks.timer(5, 5, runs::tick);
-        tasks.timer(1, 1, spleef::tick);
+        tasks.timer(1, 1, () -> { spleefClock.advance(); spleef.tick(); });
         tasks.timer(20, 20, joinSigns::update);
         tasks.asyncTimer(LeaderboardStore.DEBOUNCE_SECONDS * 20L, LeaderboardStore.DEBOUNCE_SECONDS * 20L, () -> statsStore.flush(spleefStats));
         tasks.timer(4, 4, this::actionBars);
@@ -904,7 +905,9 @@ final class FullMode implements Host {
         roundPort = new at.esoren.vystormminigames.spleef.BukkitRoundPort(plugin, sessions, this::port, floorStore, id -> spleef.floor(id), Feature.SPLEEF_SPECTATORS::on);
         roundPort.prepare(this::prepare, (p, c) -> unprepare(p.getUniqueId()));
         roundPort.saveFailed(p -> say(p, "save-failed"));
-        spleef = new at.esoren.vystormminigames.spleef.SpleefRounds(System::nanoTime, roundPort);
+        // game time, not the wall clock: a slowed or lagging server plays the round at the speed its players see
+        spleefClock = new at.esoren.vystormminigames.spleef.TickClock();
+        spleef = new at.esoren.vystormminigames.spleef.SpleefRounds(spleefClock, roundPort);
         spleef.enabled(Feature.SPLEEF::on);
         spleef.admins(id -> { Player p = plugin.getServer().getPlayer(id); return p != null && p.hasPermission(ADMIN); });
         spleef.refusals(id -> {
