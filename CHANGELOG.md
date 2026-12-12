@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 — 2026-12-12
+
+- Minecraft 1.20.6 only: a click on a course in the `/games` menu starts it again. Before, nothing happened; `/games play COURSE` was not affected.
+- Minecraft 1.20.6 only: during a run, players can no longer craft or move items into other inventories. That rule was not applied there and every click wrote an error to the console.
+
 ## 0.5.0 — 2026-12-09
 
 - New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup VystormMinigames` (from the console `/vadmin setup VystormMinigames all`). Existing servers keep their current settings.

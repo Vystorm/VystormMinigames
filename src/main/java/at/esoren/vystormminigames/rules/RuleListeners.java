@@ -1,5 +1,6 @@
 package at.esoren.vystormminigames.rules;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages;
 import at.esoren.vystormminigames.course.Rules;
@@ -248,7 +249,7 @@ public final class RuleListeners {
     /** Inside the own inventory a runner may sort; any other open inventory, the crafting grid and drops are refused. */
     public void click(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player) || guard.dropOrMove(player.getUniqueId())) return;
-        boolean own = event.getView().getTopInventory().getType() == InventoryType.CRAFTING;
+        boolean own = InventoryCompat.top(event.getView()).getType() == InventoryType.CRAFTING;
         InventoryType.SlotType slot = event.getSlotType();
         boolean crafting = slot == InventoryType.SlotType.CRAFTING || slot == InventoryType.SlotType.RESULT;
         boolean outside = slot == InventoryType.SlotType.OUTSIDE || event.getAction().name().startsWith("DROP");
@@ -257,8 +258,8 @@ public final class RuleListeners {
 
     public void drag(InventoryDragEvent event) {
         if (!(event.getWhoClicked() instanceof Player player) || guard.dropOrMove(player.getUniqueId())) return;
-        if (event.getView().getTopInventory().getType() != InventoryType.CRAFTING) { deny(event); return; }
-        int top = event.getView().getTopInventory().getSize();
+        if (InventoryCompat.top(event.getView()).getType() != InventoryType.CRAFTING) { deny(event); return; }
+        int top = InventoryCompat.top(event.getView()).getSize();
         for (int raw : event.getRawSlots()) if (raw < top) { deny(event); return; }
     }
 

@@ -1,5 +1,6 @@
 package at.esoren.vystormminigames;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
@@ -543,7 +544,7 @@ final class FullMode implements Host {
                 event.setCancelled(true);
                 Runnable action = clicks.get(event.getRawSlot());
                 if (action != null) nextTick(() -> {
-                    if (p.isOnline() && p.getOpenInventory().getTopInventory() == event.getInventory()) {
+                    if (p.isOnline() && InventoryCompat.top(p.getOpenInventory()) == event.getInventory()) {
                         p.closeInventory();
                         action.run();
                     }

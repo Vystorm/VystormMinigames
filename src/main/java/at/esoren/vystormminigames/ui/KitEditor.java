@@ -1,5 +1,6 @@
 package at.esoren.vystormminigames.ui;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -30,10 +31,10 @@ public final class KitEditor implements GuiCallbacks {
         event.setCancelled(true);
         if (!event.getWhoClicked().equals(owner) || !owner.hasPermission(Host.ADMIN)) return;
         int slot = event.getRawSlot();
-        Inventory editor = event.getView().getTopInventory();
+        Inventory editor = InventoryCompat.top(event.getView());
         if (slot == DISCARD || slot == SAVE) {
             nextTick.accept(() -> {
-                if (owner.getOpenInventory().getTopInventory() != editor) return;
+                if (InventoryCompat.top(owner.getOpenInventory()) != editor) return;
                 if (slot == SAVE && owner.hasPermission(Host.ADMIN)) {
                     if (current.getAsBoolean()) save.accept(editor);
                     else conflict.run();
