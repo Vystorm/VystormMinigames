@@ -45,7 +45,8 @@ import org.bukkit.event.Event;
  *   does not count: a loading client stands still). A restored player whose saved place is at a START gate stands at the course's
  *   exit point instead (the step before the gate is where every walking start was saved).</li>
  * </ul>
- * Server thread.
+ * Every call about a player runs on that player's thread (Paper, Purpur, Spigot: the main thread; Folia: his region);
+ * work that does not come from the player's own events is handed there through {@link #onRunner}.
  */
 public final class RunManager {
     public enum StartCause { WALK, COMMAND, MENU, TEST }
@@ -92,12 +93,21 @@ public final class RunManager {
     private final Sessions sessions;
     private final Leaderboards boards;
     private final Function<UUID, PlayerPort> ports;
-    private final Map<UUID, Run> runs = new HashMap<>();
-    private final Map<UUID, Long> lastMove = new HashMap<>();
-    private final Set<UUID> ownTeleport = new HashSet<>();
-    private final Map<UUID, Course> settingUp = new HashMap<>();
+    // Per player; each player's entries are written on that player's thread (Folia: his region), so the maps are concurrent.
+    private final Map<UUID, Run> runs = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastMove = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<UUID> ownTeleport = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Course> settingUp = new java.util.concurrent.ConcurrentHashMap<>();
     /** Players whose walking starts are locked: the time of the first move away from every START gate, 0 = none yet. */
-    private final Map<UUID, Long> disarmed = new HashMap<>();
+    private final Map<UUID, Long> disarmed = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Hands work about one runner to that runner's thread (at once on Paper, Purpur and Spigot and in tests). */
+    private java.util.function.BiConsumer<UUID, Runnable> onRunner = (player, work) -> work.run();
+
+    /**
+     * Where work about one runner runs when it does not come from that runner's own event: ends of all runs on a course
+     * (reload, close, switch off) and the clock. Default: at once.
+     */
+    public void onRunner(java.util.function.BiConsumer<UUID, Runnable> hand) { onRunner = hand == null ? (player, work) -> work.run() : hand; }
     private Consumer<Event> events = event -> {};
     private Teleporter teleporter = (player, feet, yaw, pitch) -> {};
     private Function<UUID, String> names = UUID::toString;
@@ -557,7 +567,7 @@ public final class RunManager {
     /** Ends every run on one course (rules changed, course closed or deleted). */
     public int abortCourse(String courseId, AbortReason reason) {
         int n = 0;
-        for (Run run : List.copyOf(runs.values())) if (run.courseId.equals(courseId)) { abort(run.player, reason); n++; }
+        for (Run run : List.copyOf(runs.values())) if (run.courseId.equals(courseId)) { onRunner.accept(run.player, () -> abort(run.player, reason)); n++; }
         return n;
     }
 
@@ -567,7 +577,7 @@ public final class RunManager {
     }
 
     /** Ends every run (plugin disabled). */
-    public void abortAll(AbortReason reason) { for (UUID player : List.copyOf(runs.keySet())) abort(player, reason); }
+    public void abortAll(AbortReason reason) { for (UUID player : List.copyOf(runs.keySet())) onRunner.accept(player, () -> abort(player, reason)); }
 
     /** The runner died without a damage event (e.g. /kill): time limit and grace time wait, ends wait for the respawn. */
     public void died(UUID player) {
@@ -588,12 +598,16 @@ public final class RunManager {
 
     /** Time limits and the region grace time. */
     public void tick() {
+        for (Run run : List.copyOf(runs.values())) onRunner.accept(run.player, () -> tick(run.player));
+    }
+
+    /** Time limit and region grace time of one runner (on the runner's thread). */
+    public void tick(UUID player) {
+        Run run = runs.get(player);
+        if (run == null || run.dead) return;
         long now = clock.getAsLong();
-        for (Run run : List.copyOf(runs.values())) {
-            if (run.dead) continue;
-            int limit = run.course.rules().timeLimitSeconds();
-            if (run.started && limit > 0 && now - run.startNanos > limit * 1_000_000_000L) { abort(run.player, AbortReason.TIME_LIMIT); continue; }
-            if (run.outsideSince != 0 && now - run.outsideSince > GRACE_NANOS) abort(run.player, AbortReason.REGION);
-        }
+        int limit = run.course.rules().timeLimitSeconds();
+        if (run.started && limit > 0 && now - run.startNanos > limit * 1_000_000_000L) { abort(run.player, AbortReason.TIME_LIMIT); return; }
+        if (run.outsideSince != 0 && now - run.outsideSince > GRACE_NANOS) abort(run.player, AbortReason.REGION);
     }
 }

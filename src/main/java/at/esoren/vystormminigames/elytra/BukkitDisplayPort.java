@@ -32,8 +32,33 @@ public final class BukkitDisplayPort implements RingDisplays.DisplayPort {
     static final float THICK = 0.3f, THICK_NEXT = 0.45f;
 
     private final Plugin plugin;
+    private final at.esoren.vystormminigames.Threads threads;
+    /** A ring whose spawn was handed to its region and has not run after this long is spawned again. */
+    static final long PENDING_NANOS = 10_000_000_000L;
 
-    public BukkitDisplayPort(Plugin plugin) { this.plugin = plugin; }
+    public BukkitDisplayPort(Plugin plugin) { this(plugin, at.esoren.vystormminigames.Threads.INLINE); }
+
+    /**
+     * {@code threads}: a ring is spawned, checked and removed on the thread of its chunk. Where the caller owns that
+     * chunk (always on Paper, Purpur and Spigot) this happens at once, as before; elsewhere (Folia: the ring timer runs
+     * on the global region, a runner's highlight on the runner's region) it is handed to the ring's region.
+     */
+    public BukkitDisplayPort(Plugin plugin, at.esoren.vystormminigames.Threads threads) {
+        this.plugin = plugin;
+        this.threads = threads;
+    }
+
+    /** The displays of one ring: spawned at once or, handed to the ring's region, a moment later. */
+    static final class Ring {
+        final Location at;
+        final long since = System.nanoTime();
+        volatile List<Entity> entities;
+        volatile boolean removed;
+        /** The last check made on the ring's own thread (for callers on other threads). */
+        volatile boolean valid = true;
+
+        Ring(Location at, List<Entity> entities) { this.at = at; this.entities = entities; }
+    }
 
     static Material material(String colour) {
         return switch (colour) {
@@ -46,10 +71,22 @@ public final class BukkitDisplayPort implements RingDisplays.DisplayPort {
 
     @Override public Object spawn(String worldName, String courseId, List<RingLayout.Segment> segments, String colour, UUID onlyFor) {
         World world = Bukkit.getWorld(worldName);
-        List<Entity> out = new ArrayList<>();
-        if (world == null || segments.isEmpty()) return out;
+        if (world == null || segments.isEmpty()) return new Ring(null, new ArrayList<>());
         Vec c = centre(segments);
         Location at = new Location(world, c.x(), c.y(), c.z(), 0f, 0f);
+        if (threads.owns(at)) return new Ring(at, spawnNow(world, at, c, courseId, segments, colour, onlyFor));
+        Ring ring = new Ring(at, null);
+        threads.place(at, () -> {
+            if (ring.removed) return;
+            List<Entity> spawned = spawnNow(world, at, c, courseId, segments, colour, onlyFor);
+            ring.entities = spawned;
+            if (ring.removed) for (Entity e : spawned) e.remove();
+        });
+        return ring;
+    }
+
+    private List<Entity> spawnNow(World world, Location at, Vec c, String courseId, List<RingLayout.Segment> segments, String colour, UUID onlyFor) {
+        List<Entity> out = new ArrayList<>();
         boolean next = "next".equals(colour);
         Player viewer = onlyFor == null ? null : Bukkit.getPlayer(onlyFor);
         if (onlyFor != null && viewer == null) return out;
@@ -68,7 +105,7 @@ public final class BukkitDisplayPort implements RingDisplays.DisplayPort {
                 display.setGlowColorOverride(Color.LIME);
                 display.setGlowing(true);
             }
-            if (viewer != null) viewer.showEntity(plugin, display);
+            if (viewer != null) threads.player(viewer, () -> viewer.showEntity(plugin, display));
             out.add(display);
         }
         return out;
@@ -95,13 +132,29 @@ public final class BukkitDisplayPort implements RingDisplays.DisplayPort {
     }
 
     @Override public boolean alive(Object handle) {
-        if (!(handle instanceof List<?> list) || list.isEmpty()) return false;
-        for (Object o : list) if (!(o instanceof Entity e) || !e.isValid()) return false;
+        if (!(handle instanceof Ring ring) || ring.removed) return false;
+        List<Entity> list = ring.entities;
+        if (list == null) return System.nanoTime() - ring.since < PENDING_NANOS;   // handed to its region, not spawned yet
+        if (list.isEmpty()) return false;
+        if (!threads.owns(ring.at)) {
+            // another region's entities: the answer of the last check there, and a new check for the next call
+            threads.place(ring.at, () -> ring.valid = valid(list));
+            return ring.valid;
+        }
+        return valid(list);
+    }
+
+    private static boolean valid(List<Entity> list) {
+        for (Entity e : list) if (!e.isValid()) return false;
         return true;
     }
 
     @Override public void remove(Object handle) {
-        if (handle instanceof List<?> list) for (Object o : list) if (o instanceof Entity e) e.remove();
+        if (!(handle instanceof Ring ring)) return;
+        ring.removed = true;
+        List<Entity> list = ring.entities;
+        if (list == null || list.isEmpty()) return;
+        threads.place(ring.at, () -> { for (Entity e : list) e.remove(); });
     }
 
     @Override public boolean loaded(String worldName, Vec at) {

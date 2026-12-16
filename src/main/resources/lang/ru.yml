@@ -205,6 +205,12 @@ menu:
   chat-header: "<gold>Открытые трассы (/games play ТРАССА):"
   chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>играют: {n}"
 course:
+  remove-time: "Удалить время:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Удалить это время?"
+  remove-time-confirm: "Время {player} на {course} будет удалено из таблицы рекордов."
+  remove-time-done: "<green>Время {player} на {course} удалено."
+  remove-time-gone: "<red>Этого времени уже нет в таблице рекордов."
   menu-title: "Трасса"
   unknown: "Этой трассы больше нет."
   title: "Трасса {course}"

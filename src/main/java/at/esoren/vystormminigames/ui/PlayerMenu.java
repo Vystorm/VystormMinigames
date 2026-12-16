@@ -159,7 +159,7 @@ public final class PlayerMenu {
 
     /** A click in the screen: plays one tick later, once the closed screen has let the player off its seat. */
     void selectAfterScreen(Player player, View view, String courseId) {
-        host.nextTick(() -> { if (player.isOnline()) select(player, view, courseId); });
+        host.nextTick(player, () -> { if (player.isOnline()) select(player, view, courseId); });
     }
 
     List<Course> open() { return host.courses().all().stream().filter(c -> c.state() == Course.State.OPEN && host.on(Feature.of(c.mode()))).toList(); }
@@ -188,12 +188,12 @@ public final class PlayerMenu {
         var content = Ui.col();
         if (view == View.PLAY) for (Action action : actions(viewer)) {
             content.child(Ui.button(action.key()).label(ctx.text("qol." + action.key())).onClick(a -> {
-                a.closeAndThen(p -> host.nextTick(() -> action(p, action)));
+                a.closeAndThen(p -> host.nextTick(p, () -> action(p, action)));
                 return Result.ok();
             }));
         }
         if (view == View.MANAGE) content.child(Ui.button("create").label(ctx.text("qol.create")).onClick(a -> {
-            a.closeAndThen(p -> host.nextTick(() -> host.createForm(p)));
+            a.closeAndThen(p -> host.nextTick(p, () -> host.createForm(p)));
             return Result.ok();
         }));
         content.child(list);
@@ -204,7 +204,7 @@ public final class PlayerMenu {
             else tabs.lazyTab(tab.id(), label);
         }
         tabs.lazyTab("hub", ctx.text("qol.hub")).select(view.id()).onTab((a, id) -> {
-            if ("hub".equals(id)) a.closeAndThen(p -> host.nextTick(() -> host.hub(p)));
+            if ("hub".equals(id)) a.closeAndThen(p -> host.nextTick(p, () -> host.hub(p)));
             else { a.session().put("view", View.valueOf(id.toUpperCase(java.util.Locale.ROOT))); a.refresh(); }
             return Result.ok();
         });

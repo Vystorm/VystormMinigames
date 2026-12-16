@@ -205,6 +205,12 @@ menu:
   chat-header: "<gold>开放的赛道（/games play 赛道）："
   chat-line: "<gray>· <white>{name} <dark_gray>（{course}） <gray>{n} 人在玩"
 course:
+  remove-time: "移除成绩："
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "移除这个成绩？"
+  remove-time-confirm: "{player} 在 {course} 的成绩将从排行榜移除。"
+  remove-time-done: "<green>已移除 {player} 在 {course} 的成绩。"
+  remove-time-gone: "<red>该成绩已不在排行榜上。"
   menu-title: "赛道"
   unknown: "此赛道已不存在。"
   title: "赛道 {course}"

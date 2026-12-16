@@ -21,7 +21,7 @@ public final class HiddenPlayers {
     }
 
     private final View view;
-    private final Set<UUID> hiding = new HashSet<>();
+    private final Set<UUID> hiding = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public HiddenPlayers(View view) { this.view = view; }
 

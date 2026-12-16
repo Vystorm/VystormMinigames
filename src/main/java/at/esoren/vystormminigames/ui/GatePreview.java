@@ -34,9 +34,16 @@ public final class GatePreview {
     public void tick() {
         for (Map.Entry<UUID, String> editor : host.wand().editors().entrySet()) {
             Player player = Bukkit.getPlayer(editor.getKey());
-            if (player == null || !SetupWand.isWand(player.getInventory().getItemInMainHand())) continue;
-            Course course = host.courses().get(editor.getValue()).orElse(null);
-            if (course == null || course.world() == null || !player.getWorld().getName().equals(course.world())) continue;
+            if (player != null) host.onPlayer(player, () -> preview(player, editor.getValue()));
+        }
+    }
+
+    /** One editor's preview, on his thread. */
+    private void preview(Player player, String courseId) {
+        {
+            if (!SetupWand.isWand(player.getInventory().getItemInMainHand())) return;
+            Course course = host.courses().get(courseId).orElse(null);
+            if (course == null || course.world() == null || !player.getWorld().getName().equals(course.world())) return;
             Vec location = new Vec(player.getLocation().getX(), player.getLocation().getY(), player.getLocation().getZ());
             for (Gate gate : course.gates()) {
                 if (gate.centre().minus(location).length() > RANGE) continue;

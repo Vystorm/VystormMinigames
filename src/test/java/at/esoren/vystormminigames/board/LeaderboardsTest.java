@@ -200,4 +200,24 @@ class LeaderboardsTest {
         assertEquals("Alex", row.getClass().getMethod("name").invoke(row));
         assertEquals(30_000L, row.getClass().getMethod("value").invoke(row));
     }
+
+    @Test void adminRemovesOnePlayersTimeAndItStaysGoneAfterReload() {
+        var store = new LeaderboardStore(dir, line -> {});
+        store.loadInto(boards);
+        boards.submit("x", 1, a, "Alex", 1000, 0);
+        boards.submit("x", 1, b, "Bea", 2000, 0);
+        boards.submit("x", 1, c, "Cy", 3000, 0);
+        assertTrue(boards.removePlayer("x", a));
+        assertFalse(boards.removePlayer("x", a), "only once");
+        assertFalse(boards.removePlayer("nope", b));
+        assertEquals(List.of(b, c), boards.top("x", 5).stream().map(Leaderboards.Entry::player).toList());
+        assertEquals(1, boards.rank("x", b));
+        store.flush(boards);
+        Leaderboards reloaded = new Leaderboards();
+        new LeaderboardStore(dir, line -> {}).loadInto(reloaded);
+        assertEquals(2, reloaded.size("x"));
+        assertEquals(0, reloaded.rank("x", a));
+        boards.submit("x", 1, a, "Alex", 1500, 0);
+        assertEquals(1, boards.rank("x", a), "a new run counts again");
+    }
 }

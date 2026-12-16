@@ -89,6 +89,38 @@ class SpleefRoundsTest {
         rounds.sync(List.of(arena));
     }
 
+    @Test void ticking_listsOnlyArenasThatNeedTheClock_andTickOfOneArenaAdvancesOnlyIt() {
+        assertEquals(List.of(), rounds.ticking(), "an idle arena costs nothing");
+        rounds.join(a, arena);
+        assertEquals(List.of(), rounds.ticking(), "one player waits: no countdown yet");
+        rounds.join(b, arena);
+        assertEquals(List.of("pit"), rounds.ticking());
+        now += 3 * S + 100_000_000L;
+        rounds.tick("elsewhere");
+        assertEquals(SpleefRounds.State.COUNTDOWN, rounds.state("pit").orElseThrow(), "another arena's tick leaves this one alone");
+        rounds.tick("pit");
+        assertEquals(SpleefRounds.State.RUNNING, rounds.state("pit").orElseThrow());
+    }
+
+    @Test void beginFailedOnThePlayersThread_removesHimWithoutARestore_andTooFewLeftEndsTheRoundVoid() {
+        startTwo();
+        rounds.beginFailed(a);
+        assertFalse(rounds.busy(a), "he never played");
+        assertEquals(0, port.restores.get(a), "nothing to give back from the round itself");
+        SpleefRounds.Notice.RoundEnded ended = notices(SpleefRounds.Notice.RoundEnded.class).get(0);
+        assertEquals(SpleefRounds.Kind.VOID, ended.outcome().kind());
+        rounds.beginFailed(a);
+        assertEquals(1, notices(SpleefRounds.Notice.RoundEnded.class).size(), "a second report changes nothing");
+    }
+
+    @Test void beginFailedWithEnoughLeft_theRoundGoesOn() {
+        rounds.join(c, arena);
+        startTwo();
+        rounds.beginFailed(c);
+        assertEquals(Set.of(a, b), rounds.alive("pit"));
+        assertEquals(SpleefRounds.State.RUNNING, rounds.state("pit").orElseThrow());
+    }
+
     SpleefRounds engine(FakePort p) {
         SpleefRounds r = new SpleefRounds(() -> now, p);
         r.floor("pit", FLOOR);

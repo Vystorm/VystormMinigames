@@ -188,6 +188,15 @@ public class Leaderboards {
         changed(courseId);
     }
 
+    /** Removes one player's time from the current list (admin, e.g. a cheated run); false when there was none. */
+    public synchronized boolean removePlayer(String courseId, UUID player) {
+        Board board = boards.get(courseId);
+        if (board == null || board.current.remove(player) == null) return false;
+        board.sorted = null;
+        changed(courseId);
+        return true;
+    }
+
     /** Forgets a deleted course. */
     public synchronized void remove(String courseId) { boards.remove(courseId); }
 

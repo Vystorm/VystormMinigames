@@ -38,10 +38,24 @@ public final class BukkitIcePort implements IceRounds.Port {
     private final Function<Player, PlayerPort> ports;
     private final IceTeams teams;
     private final Supplier<Material> weapon;
-    private final Map<UUID, Course> afterRespawn = new HashMap<>();
-    private final Set<UUID> ownTeleport = new HashSet<>();
+    private final Map<UUID, Course> afterRespawn = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<UUID> ownTeleport = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private Consumer<Player> saveFailed = p -> {};
-    private Course restoring;
+    /** The arena of the restore that runs right now on this thread. */
+    private final ThreadLocal<Course> restoring = new ThreadLocal<>();
+    private at.esoren.vystormminigames.Threads threads = at.esoren.vystormminigames.Threads.INLINE;
+
+    /**
+     * Where player work runs: the engine ticks an arena on its region's thread; a player who stands in another region
+     * (Folia) is handled on his own thread. On Paper, Purpur and Spigot everything runs at once, as before.
+     */
+    public void threads(at.esoren.vystormminigames.Threads value) { threads = value == null ? at.esoren.vystormminigames.Threads.INLINE : value; }
+
+    /** Work for an online player on his thread (at once when this thread owns him). */
+    private void forPlayer(UUID id, Consumer<Player> work) {
+        Player player = plugin.getServer().getPlayer(id);
+        if (player != null) threads.player(player, () -> work.accept(player));
+    }
 
     public BukkitIcePort(Plugin plugin, Sessions sessions, Function<Player, PlayerPort> ports, IceTeams teams, Supplier<Material> weapon) {
         this.plugin = plugin;
@@ -62,7 +76,7 @@ public final class BukkitIcePort implements IceRounds.Port {
     @Override public boolean enter(UUID id, Course arena, Course.Spot spawn) {
         Player player = plugin.getServer().getPlayer(id);
         World world = world(arena);
-        if (player == null || world == null || player.isDead()) return false;
+        if (player == null || world == null || player.isDead() || !threads.owns(player)) return false;
         try { sessions.begin(id, ports.apply(player), java.util.List.of()); }
         catch (RuntimeException failed) {
             if (!(failed instanceof Sessions.SessionException) && sessions.active(id)) sessions.end(id, ports.apply(player));
@@ -76,9 +90,14 @@ public final class BukkitIcePort implements IceRounds.Port {
     }
 
     @Override public void begin(UUID id, Course arena, Course.Spot spawn, int team, int halfHearts) {
-        Player player = plugin.getServer().getPlayer(id);
+        Player online = plugin.getServer().getPlayer(id);
+        if (world(arena) == null || online == null) throw new IllegalStateException("player or world gone");
+        forPlayer(id, player -> beginNow(player, arena, spawn, team, halfHearts));
+    }
+
+    private void beginNow(Player player, Course arena, Course.Spot spawn, int team, int halfHearts) {
         World world = world(arena);
-        if (player == null || world == null) throw new IllegalStateException("player or world gone");
+        if (world == null) return;
         var inventory = player.getInventory();
         inventory.clear();
         give(player, arena.ice().projectiles());
@@ -127,16 +146,24 @@ public final class BukkitIcePort implements IceRounds.Port {
     }
 
     @Override public void hearts(UUID id, int halfHearts, UUID shooter) {
-        Player player = plugin.getServer().getPlayer(id);
-        if (player == null) return;
-        health(player, halfHearts);
-        try { player.playHurtAnimation(0f); } catch (RuntimeException | LinkageError none) { /* older server */ }
-        player.getWorld().playSound(player.getLocation(), "minecraft:entity.player.hurt_freeze", 1f, 1f);
-        Player by = shooter == null ? null : plugin.getServer().getPlayer(shooter);
-        if (by != null) sound(by, "minecraft:entity.arrow.hit_player", 0.6f, 1.2f);
+        forPlayer(id, player -> {
+            health(player, halfHearts);
+            try { player.playHurtAnimation(0f); } catch (RuntimeException | LinkageError none) { /* older server */ }
+            player.getWorld().playSound(player.getLocation(), "minecraft:entity.player.hurt_freeze", 1f, 1f);
+        });
+        if (shooter != null) forPlayer(shooter, by -> sound(by, "minecraft:entity.arrow.hit_player", 0.6f, 1.2f));
     }
 
     @Override public boolean eliminated(UUID id, Course arena) {
+        Player player = plugin.getServer().getPlayer(id);
+        if (player == null || threads.owns(player)) return eliminatedNow(id, arena);
+        // out somewhere else (Folia): decided now, done on his thread
+        boolean watches = !player.isDead();
+        threads.player(player, () -> eliminatedNow(id, arena));
+        return watches;
+    }
+
+    private boolean eliminatedNow(UUID id, Course arena) {
         Player player = plugin.getServer().getPlayer(id);
         if (player == null) return false;
         if (player.isDead()) { afterRespawn.put(id, arena); return false; }
@@ -158,44 +185,43 @@ public final class BukkitIcePort implements IceRounds.Port {
     }
 
     @Override public void restore(UUID id, Course arena) {
-        Player player = plugin.getServer().getPlayer(id);
-        if (player == null) return;   // the snapshot stays; Sessions.onJoin gives it back at the next join
-        if (player.isDead()) { afterRespawn.put(id, arena); return; }
-        afterRespawn.remove(id);
-        teams.leave(player);
-        Course before = restoring;
-        restoring = arena;
-        try { if (sessions.active(id)) sessions.end(id, ports.apply(player)); }
-        finally { restoring = before; }
+        // a player who is offline keeps the snapshot; Sessions.onJoin gives it back at the next join
+        forPlayer(id, player -> {
+            if (player.isDead()) { afterRespawn.put(id, arena); return; }
+            afterRespawn.remove(id);
+            teams.leave(player);
+            Course before = restoring.get();
+            restoring.set(arena);
+            try { if (sessions.active(id)) sessions.end(id, ports.apply(player)); }
+            finally { restoring.set(before); }
+        });
     }
 
     @Override public void refill(UUID id, Course arena, int amount) {
-        Player player = plugin.getServer().getPlayer(id);
-        if (player == null) return;
-        give(player, amount);
-        player.getWorld().playSound(player.getLocation(), "minecraft:entity.item.pickup", 0.8f, 0.9f);
+        forPlayer(id, player -> {
+            give(player, amount);
+            player.getWorld().playSound(player.getLocation(), "minecraft:entity.item.pickup", 0.8f, 0.9f);
+        });
     }
 
     @Override public void scored(UUID id, UUID shooter, int points) {
-        Player player = plugin.getServer().getPlayer(id);
-        if (player != null) {
+        forPlayer(id, player -> {
             try { player.playHurtAnimation(0f); } catch (RuntimeException | LinkageError none) { /* older server */ }
             player.getWorld().playSound(player.getLocation(), "minecraft:entity.player.hurt_freeze", 1f, 1.2f);
             player.getWorld().spawnParticle(org.bukkit.Particle.SNOWFLAKE, player.getLocation().add(0, 1.1, 0), 14, 0.3, 0.45, 0.3, 0.02);
             player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.GLOWING,
                     (int) (IceRounds.HIT_IMMUNITY_NANOS / 50_000_000L), 0, false, false, false));
-        }
-        Player by = shooter == null ? null : plugin.getServer().getPlayer(shooter);
-        if (by != null) sound(by, "minecraft:entity.experience_orb.pickup", 0.7f, 1.3f);
+        });
+        if (shooter != null) forPlayer(shooter, by -> sound(by, "minecraft:entity.experience_orb.pickup", 0.7f, 1.3f));
     }
 
     @Override public void topUp(UUID id, Course arena, int upTo) {
-        Player player = plugin.getServer().getPlayer(id);
-        if (player == null) return;
-        Material m = weapon.get();
-        int held = 0;
-        for (ItemStack item : player.getInventory().getStorageContents()) if (item != null && item.getType() == m) held += item.getAmount();
-        if (held < upTo) give(player, 1);
+        forPlayer(id, player -> {
+            Material m = weapon.get();
+            int held = 0;
+            for (ItemStack item : player.getInventory().getStorageContents()) if (item != null && item.getType() == m) held += item.getAmount();
+            if (held < upTo) give(player, 1);
+        });
     }
 
     private static void sound(Player player, String sound, float volume, float pitch) {
@@ -211,7 +237,7 @@ public final class BukkitIcePort implements IceRounds.Port {
 
     /** Where a restored player stands: the arena's exit point when it has one, else where the player joined from. */
     public PlayerState place(UUID id, PlayerState saved) {
-        Course arena = restoring;
+        Course arena = restoring.get();
         if (arena == null || saved == null || arena.exit().isEmpty() || arena.world() == null) return saved;
         Course.Exit exit = arena.exit().get();
         return saved.at(arena.world(), exit.feet().x(), exit.feet().y(), exit.feet().z(), exit.yaw(), exit.pitch());
@@ -223,5 +249,5 @@ public final class BukkitIcePort implements IceRounds.Port {
         finally { ownTeleport.remove(player.getUniqueId()); }
     }
 
-    public boolean ownTeleport(UUID id) { return ownTeleport.contains(id); }
+    public boolean ownTeleport(UUID id) { return ownTeleport.contains(id) || at.esoren.vystormminigames.Teleports.landing(id); }
 }

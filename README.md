@@ -1,7 +1,7 @@
 # Vystorm Minigames
 
 Jump and run courses, elytra courses, spleef arenas and ice-ball battles for Paper, Purpur and Spigot 1.20.6 to 26.x,
-built on Vystorm Core (0.84.0 or newer). Admins build a course in the world and set it up in the game; players run it, see their time,
+built on Vystorm Core (0.88.0 or newer). Admins build a course in the world and set it up in the game; players run it, see their time,
 fall back to their last checkpoint and get a best time and a leaderboard per course. Spleef arenas have rounds
 instead of runs (see "Spleef arenas"). Minecart courses follow in a later version on the same framework.
 

@@ -41,7 +41,11 @@ public final class JoinSigns {
     /** The lines last written per sign, so a sign is only written when its text changes. */
     private BiConsumer<Course, Course.JoinSign> removed = (course, sign) -> {};
     public void onRemoved(BiConsumer<Course, Course.JoinSign> callback) { removed = callback; }
-    private final Map<String, String[]> written = new HashMap<>();
+    private at.esoren.vystormminigames.Threads threads = at.esoren.vystormminigames.Threads.INLINE;
+
+    /** Where a sign is written: on its chunk's thread (Folia: its region; elsewhere at once). */
+    public void threads(at.esoren.vystormminigames.Threads value) { threads = value == null ? at.esoren.vystormminigames.Threads.INLINE : value; }
+    private final Map<String, String[]> written = new java.util.concurrent.ConcurrentHashMap<>();
 
     public JoinSigns(Plugin plugin, SpleefRounds rounds, Supplier<Collection<Course>> courses, BooleanSupplier on, Texts texts, BiConsumer<Player, Course> join) {
         this.plugin = plugin;
@@ -108,7 +112,8 @@ public final class JoinSigns {
                 if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                 String key = key(sign.world(), x, y, z);
                 if (Arrays.equals(written.get(key), lines)) continue;
-                if (write(world.getBlockAt(x, y, z), lines)) written.put(key, lines);
+                String[] text = lines;
+                threads.place(new org.bukkit.Location(world, x, y, z), () -> { if (write(world.getBlockAt(x, y, z), text)) written.put(key, text); });
             }
         }
     }

@@ -7,7 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class MinigamesPlugin extends JavaPlugin {
     private static final Pattern VERSION = Pattern.compile("(\\d+)\\.(\\d+)(?:\\.\\d+)?(?:[-+].+)?");
-    static final String MIN_CORE = "0.84.0";
+    static final String MIN_CORE = "0.88.0";
     private Runnable shutdown;
 
     @Override public void onEnable() {
@@ -22,13 +22,13 @@ public final class MinigamesPlugin extends JavaPlugin {
         full.enable();
     }
 
-    /** The plugin requires Core 0.84.0 or later (the setup switches the ice-ball arenas off until an admin turns them on). */
+    /** The plugin requires Core 0.88.0 or later (region-scheduled tasks and teleports for Folia; the setup switches the ice-ball arenas off until an admin turns them on). */
     static boolean supportsCore(String version) {
         if (version == null) return false;
         Matcher parts = VERSION.matcher(version);
         if (!parts.matches()) return false;
         try {
-            return Integer.parseInt(parts.group(1)) > 0 || Integer.parseInt(parts.group(2)) >= 84;
+            return Integer.parseInt(parts.group(1)) > 0 || Integer.parseInt(parts.group(2)) >= 88;
         } catch (NumberFormatException invalid) {
             return false;
         }

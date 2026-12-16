@@ -40,6 +40,12 @@ public interface Host {
      */
     default void nextTick(Runnable task) { task.run(); }
 
+    /** Like {@link #nextTick(Runnable)}, on the player's thread (Folia: his region; not when he left). */
+    default void nextTick(Player player, Runnable task) { nextTick(task); }
+
+    /** Runs work for a player on his thread: at once when the current thread owns him (always outside Folia). */
+    default void onPlayer(Player player, Runnable work) { work.run(); }
+
     void openPlayerMenu(Player player);
 
     /**

@@ -59,7 +59,7 @@ public final class CourseChest {
 
     private final Host host;
     /** Item id a player clicked once on a delete or reset item: the second click does it. */
-    private final Map<UUID, String> armed = new HashMap<>();
+    private final Map<UUID, String> armed = new java.util.concurrent.ConcurrentHashMap<>();
 
     public CourseChest(Host host) { this.host = host; }
 
@@ -439,6 +439,22 @@ public final class CourseChest {
             host.say(p, "course.reset-done", "course", course.name());
             return Outcome.REFRESH;
         }));
+        int rank = 0;
+        for (var entry : host.boards().top(id, CourseMenu.REMOVABLE_TIMES)) {
+            rank++;
+            String itemId = "action.remove-time." + entry.player();
+            boolean armedHere = itemId.equals(armedId);
+            List<String> entryLore = new ArrayList<>(List.of(DESC + host.text(viewer, "course.remove-time-confirm", "player", entry.name(), "course", course.name())));
+            entryLore.add(armedHere ? OFF + host.text(viewer, "course.chest.confirm") : HINT + host.text(viewer, "course.chest.hint-twice"));
+            out.add(new Item(itemId, Icon.DANGER, OFF + host.text(viewer, "course.remove-time-entry", "rank", rank, "player", entry.name(),
+                    "time", at.esoren.vystormminigames.board.Times.format(entry.millis())), entryLore, (p, click) -> {
+                if (!itemId.equals(armed.get(p.getUniqueId()))) { armed.put(p.getUniqueId(), itemId); return Outcome.REFRESH; }
+                armed.remove(p.getUniqueId());
+                if (host.boards().removePlayer(id, entry.player())) host.say(p, "course.remove-time-done", "player", entry.name(), "course", course.name());
+                else host.say(p, "course.remove-time-gone");
+                return Outcome.REFRESH;
+            }));
+        }
     }
 
     // ------------------------------------------------------------------ values

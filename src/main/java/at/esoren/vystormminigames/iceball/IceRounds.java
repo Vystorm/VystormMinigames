@@ -140,7 +140,21 @@ public final class IceRounds {
     private final LongSupplier clock;
     private final Port port;
     private final Map<String, Round> rounds = new LinkedHashMap<>();
-    private final Map<UUID, String> where = new HashMap<>();
+    private final Map<UUID, String> where = new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * The engine's monitor. Rounds are ticked on their arena's region thread and players' events arrive on their own
+     * threads (Folia), so every public method holds it; {@link #busy} and {@link #arenaOf} read a concurrent map
+     * without it (other engines ask them inside their own monitor). Spleef and ice-ball share one monitor, so no
+     * order between two of them can deadlock.
+     */
+    private Object lock = this;
+
+    /** Shares the monitor with another engine (before the first use). */
+    public void shareLock(Object shared) { lock = shared == null ? this : shared; }
+
+    /** The engine's monitor (for {@link #shareLock} of the next engine). */
+    public Object monitor() { return lock; }
+
     private Consumer<Notice> notices = n -> {};
     private BooleanSupplier enabled = () -> true;
     private Function<UUID, JoinResult> refusals = p -> null;
@@ -152,14 +166,14 @@ public final class IceRounds {
         this.port = port;
     }
 
-    public void notices(Consumer<Notice> sink) { notices = sink == null ? n -> {} : sink; }
-    public void enabled(BooleanSupplier on) { enabled = on; }
-    public void refusals(Function<UUID, JoinResult> r) { refusals = r; }
-    public void admins(Predicate<UUID> a) { admins = a; }
-    public void random(Random r) { random = r; }
+    public void notices(Consumer<Notice> sink) { synchronized (lock) { notices = sink == null ? n -> {} : sink; }}
+    public void enabled(BooleanSupplier on) { synchronized (lock) { enabled = on; }}
+    public void refusals(Function<UUID, JoinResult> r) { synchronized (lock) { refusals = r; }}
+    public void admins(Predicate<UUID> a) { synchronized (lock) { admins = a; }}
+    public void random(Random r) { synchronized (lock) { random = r; }}
 
     /** Follows the loaded courses: an arena that is gone, closed or switched off ends its round (void, everyone restored). */
-    public void sync(Collection<Course> courses) {
+    public void sync(Collection<Course> courses) { synchronized (lock) {
         Map<String, Course> arenas = new HashMap<>();
         for (Course c : courses) if (c.mode() == Mode.ICEBALL) arenas.put(c.id(), c);
         for (Round r : List.copyOf(rounds.values())) {
@@ -169,36 +183,36 @@ public final class IceRounds {
             if (!enabled.getAsBoolean() || now.state() == Course.State.CLOSED) stop(r);
         }
         for (Course c : arenas.values()) rounds.computeIfAbsent(c.id(), id -> new Round(c));
-    }
+    }}
 
     // ------------------------------------------------------------------ views
 
-    public Optional<State> state(String arena) { return Optional.ofNullable(rounds.get(arena)).map(r -> r.state); }
-    public List<UUID> joined(String arena) { Round r = rounds.get(arena); return r == null ? List.of() : List.copyOf(r.joined); }
-    public Set<UUID> alive(String arena) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.alive); }
-    public Set<UUID> watching(String arena) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.out); }
-    public Set<UUID> roster(String arena) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.roster); }
-    public boolean test(String arena) { Round r = rounds.get(arena); return r != null && r.test; }
+    public Optional<State> state(String arena) { synchronized (lock) { return Optional.ofNullable(rounds.get(arena)).map(r -> r.state); }}
+    public List<UUID> joined(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? List.of() : List.copyOf(r.joined); }}
+    public Set<UUID> alive(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.alive); }}
+    public Set<UUID> watching(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.out); }}
+    public Set<UUID> roster(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.roster); }}
+    public boolean test(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r != null && r.test; }}
     public Optional<String> arenaOf(UUID player) { return Optional.ofNullable(where.get(player)); }
     /** Whether a player is in an arena (waiting, playing or watching): no run, no other arena. */
     public boolean busy(UUID player) { return where.containsKey(player); }
-    public boolean playing(UUID player) { Round r = roundOf(player); return r != null && r.state == State.RUNNING && r.alive.contains(player); }
-    public boolean waiting(UUID player) { Round r = roundOf(player); return r != null && r.joined.contains(player); }
-    public boolean watchingNow(UUID player) { Round r = roundOf(player); return r != null && r.out.contains(player); }
-    public Optional<Course> courseOf(UUID player) { Round r = roundOf(player); return r == null ? Optional.empty() : Optional.of(r.course); }
+    public boolean playing(UUID player) { synchronized (lock) { Round r = roundOf(player); return r != null && r.state == State.RUNNING && r.alive.contains(player); }}
+    public boolean waiting(UUID player) { synchronized (lock) { Round r = roundOf(player); return r != null && r.joined.contains(player); }}
+    public boolean watchingNow(UUID player) { synchronized (lock) { Round r = roundOf(player); return r != null && r.out.contains(player); }}
+    public Optional<Course> courseOf(UUID player) { synchronized (lock) { Round r = roundOf(player); return r == null ? Optional.empty() : Optional.of(r.course); }}
     /** Half hearts left (0 when not in a round). */
-    public int halfHearts(UUID player) { Round r = roundOf(player); return r == null ? 0 : r.hearts.getOrDefault(player, 0); }
-    public int hits(UUID player) { Round r = roundOf(player); return r == null ? 0 : r.hits.getOrDefault(player, 0); }
+    public int halfHearts(UUID player) { synchronized (lock) { Round r = roundOf(player); return r == null ? 0 : r.hearts.getOrDefault(player, 0); }}
+    public int hits(UUID player) { synchronized (lock) { Round r = roundOf(player); return r == null ? 0 : r.hits.getOrDefault(player, 0); }}
     /** Whether the running (or just ended) round of an arena is a highscore round. */
-    public boolean highscore(String arena) { Round r = rounds.get(arena); return r != null && r.highscore && (r.state == State.RUNNING || r.state == State.ENDED); }
+    public boolean highscore(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r != null && r.highscore && (r.state == State.RUNNING || r.state == State.ENDED); }}
     /** Highscore points of the player in the current round (0 when not in one). */
-    public int points(UUID player) { Round r = roundOf(player); return r == null ? 0 : r.points.getOrDefault(player, 0); }
+    public int points(UUID player) { synchronized (lock) { Round r = roundOf(player); return r == null ? 0 : r.points.getOrDefault(player, 0); }}
     /** How often the player was hit in the current highscore round. */
-    public int timesHit(UUID player) { Round r = roundOf(player); return r == null ? 0 : r.taken.getOrDefault(player, 0); }
+    public int timesHit(UUID player) { synchronized (lock) { Round r = roundOf(player); return r == null ? 0 : r.taken.getOrDefault(player, 0); }}
     /** Whether the player was just hit and cannot be scored on yet (highscore). */
-    public boolean immune(UUID player) { Round r = roundOf(player); return r != null && r.immuneUntil.getOrDefault(player, Long.MIN_VALUE) > clock.getAsLong(); }
+    public boolean immune(UUID player) { synchronized (lock) { Round r = roundOf(player); return r != null && r.immuneUntil.getOrDefault(player, Long.MIN_VALUE) > clock.getAsLong(); }}
     /** Points of every player of the round, highest first (ties: fewer times hit first). */
-    public List<Map.Entry<UUID, Integer>> ranking(String arena) {
+    public List<Map.Entry<UUID, Integer>> ranking(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         if (r == null) return List.of();
         List<Map.Entry<UUID, Integer>> out = new ArrayList<>();
@@ -207,53 +221,53 @@ public final class IceRounds {
                 ? Integer.compare(r.taken.getOrDefault(x.getKey(), 0), r.taken.getOrDefault(y.getKey(), 0))
                 : Integer.compare(y.getValue(), x.getValue()));
         return out;
-    }
+    }}
     /** Sum of the points of a team's members (also of members who are out but still in the arena). */
-    public int teamPoints(String arena, int team) {
+    public int teamPoints(String arena, int team) { synchronized (lock) {
         Round r = rounds.get(arena);
         if (r == null) return 0;
         int sum = 0;
         for (UUID p : r.roster) if (r.teams.getOrDefault(p, 0) == team && r.id.equals(where.get(p))) sum += r.points.getOrDefault(p, 0);
         return sum;
-    }
+    }}
     /** The player's team in the running round (0 = no teams). */
-    public int team(UUID player) { Round r = roundOf(player); return r == null ? 0 : r.teams.getOrDefault(player, 0); }
-    public int teamCount(String arena) { Round r = rounds.get(arena); return r == null ? 0 : r.teamCount; }
+    public int team(UUID player) { synchronized (lock) { Round r = roundOf(player); return r == null ? 0 : r.teams.getOrDefault(player, 0); }}
+    public int teamCount(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? 0 : r.teamCount; }}
     /** Half hearts of a team's alive members. */
-    public int teamHalfHearts(String arena, int team) {
+    public int teamHalfHearts(String arena, int team) { synchronized (lock) {
         Round r = rounds.get(arena);
         if (r == null) return 0;
         int sum = 0;
         for (UUID p : r.alive) if (r.teams.getOrDefault(p, 0) == team) sum += r.hearts.getOrDefault(p, 0);
         return sum;
-    }
-    public int countdownLeft(String arena) {
+    }}
+    public int countdownLeft(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         if (r == null || r.state != State.COUNTDOWN) return 0;
         return (int) Math.max(0, (r.countdownEnd - clock.getAsLong() + 999_999_999L) / 1_000_000_000L);
-    }
+    }}
     /** Seconds left on the round timer (0 when no round runs). */
-    public long secondsLeft(String arena) {
+    public long secondsLeft(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         if (r == null || r.state != State.RUNNING) return 0;
         long end = r.startedAt + r.course.ice().roundSeconds() * 1_000_000_000L;
         return Math.max(0, (end - clock.getAsLong() + 999_999_999L) / 1_000_000_000L);
-    }
+    }}
     /** Whether refill point {@code index} has ice balls now (always outside a running round). */
-    public boolean refillReady(String arena, int index) {
+    public boolean refillReady(String arena, int index) { synchronized (lock) {
         Round r = rounds.get(arena);
         return r == null || r.state != State.RUNNING || r.refillReady.getOrDefault(index, 0L) <= clock.getAsLong();
-    }
-    public boolean stoppable(String arena) { State s = state(arena).orElse(State.WAITING); return s == State.RUNNING || s == State.COUNTDOWN || !joined(arena).isEmpty(); }
+    }}
+    public boolean stoppable(String arena) { synchronized (lock) { State s = state(arena).orElse(State.WAITING); return s == State.RUNNING || s == State.COUNTDOWN || !joined(arena).isEmpty(); }}
 
     private Round roundOf(UUID player) { String id = where.get(player); return id == null ? null : rounds.get(id); }
 
     // ------------------------------------------------------------------ players
 
-    public JoinResult join(UUID player, Course arena) { return join(player, arena, false); }
+    public JoinResult join(UUID player, Course arena) { synchronized (lock) { return join(player, arena, false); }}
 
     /** An admin's test round alone: starts at once (no countdown), ends at the timer or on leaving; nothing counts. */
-    public JoinResult testRound(UUID admin, Course arena) { return join(admin, arena, true); }
+    public JoinResult testRound(UUID admin, Course arena) { synchronized (lock) { return join(admin, arena, true); }}
 
     private JoinResult join(UUID player, Course arena, boolean test) {
         if (arena.mode() != Mode.ICEBALL) return JoinResult.NOT_AN_ARENA;
@@ -282,10 +296,10 @@ public final class IceRounds {
     }
 
     /** {@code /games leave}: out of the waiting group, out of the round (never wins), or done watching. */
-    public boolean leave(UUID player) { return gone(player, Why.LEFT); }
+    public boolean leave(UUID player) { synchronized (lock) { return gone(player, Why.LEFT); }}
 
     /** The player left the server: the state is given back now (inside the quit event). */
-    public void quit(UUID player) { gone(player, Why.QUIT); }
+    public void quit(UUID player) { synchronized (lock) { gone(player, Why.QUIT); }}
 
     private boolean gone(UUID player, Why why) {
         Round r = roundOf(player);
@@ -313,26 +327,26 @@ public final class IceRounds {
     }
 
     /** An alive player left the arena region or died: out. */
-    public void out(UUID player, Why why) {
+    public void out(UUID player, Why why) { synchronized (lock) {
         Round r = roundOf(player);
         if (r == null || r.state != State.RUNNING || !r.alive.contains(player)) return;
         eliminate(r, player, why, null);
         checkEnd(r);
-    }
+    }}
 
     /** A waiting player walked out of the arena: no longer waiting. */
-    public void leftArena(UUID player) {
+    public void leftArena(UUID player) { synchronized (lock) {
         Round r = roundOf(player);
         if (r == null) return;
         if (r.joined.contains(player)) leave(player);
         else if (r.alive.contains(player)) out(player, Why.REGION);
-    }
+    }}
 
     /**
      * An ice ball of {@code shooter} hit {@code target}. Only counts when both are alive in the same running round and
      * not team mates; the hit costs the arena's hit value, at zero hearts the target is out.
      */
-    public Hit hit(UUID shooter, UUID target) {
+    public Hit hit(UUID shooter, UUID target) { synchronized (lock) {
         Round r = roundOf(target);
         if (r == null || r.state != State.RUNNING || shooter == null || shooter.equals(target)) return Hit.NONE;
         // a ball still in the air counts when its thrower got out meanwhile
@@ -350,7 +364,7 @@ public final class IceRounds {
         eliminate(r, target, Why.HEARTS, shooter);
         checkEnd(r);
         return Hit.OUT;
-    }
+    }}
 
     private Hit score(Round r, UUID shooter, UUID target) {
         long now = clock.getAsLong();
@@ -366,7 +380,7 @@ public final class IceRounds {
     }
 
     /** An alive player stands at {@code feet}: a ready refill point there (of the player's team or for all) gives ice balls. */
-    public boolean touch(UUID player, Vec feet) {
+    public boolean touch(UUID player, Vec feet) { synchronized (lock) {
         Round r = roundOf(player);
         if (r == null || r.state != State.RUNNING || !r.alive.contains(player)) return false;
         List<Course.Spot> spots = r.course.refills();
@@ -385,14 +399,31 @@ public final class IceRounds {
             return true;
         }
         return false;
-    }
+    }}
 
     // ------------------------------------------------------------------ the clock
 
     /** Every server tick. */
-    public void tick() {
+    public void tick() { synchronized (lock) {
         long now = clock.getAsLong();
-        for (Round r : List.copyOf(rounds.values())) {
+        for (Round r : List.copyOf(rounds.values())) tick(r, now);
+    }}
+
+    /** One arena's tick (on the arena's region thread); nothing for an arena without a round. */
+    public void tick(String arena) { synchronized (lock) {
+        Round r = rounds.get(arena);
+        if (r != null) tick(r, clock.getAsLong());
+    }}
+
+    /** The arenas whose round needs the clock now: a countdown, a round or its end (not idle ones). */
+    public List<String> ticking() { synchronized (lock) {
+        List<String> out = new ArrayList<>();
+        for (Round r : rounds.values()) if (r.state != State.WAITING) out.add(r.id);
+        return out;
+    }}
+
+    private void tick(Round r, long now) {
+        {
             switch (r.state) {
                 case COUNTDOWN -> {
                     if (now >= r.countdownEnd) { startRound(r); break; }
@@ -639,9 +670,9 @@ public final class IceRounds {
         r.state = State.WAITING;
     }
 
-    public void stop(String arena) { Round r = rounds.get(arena); if (r != null) stop(r); }
+    public void stop(String arena) { synchronized (lock) { Round r = rounds.get(arena); if (r != null) stop(r); }}
 
-    public void stopAll() { for (Round r : List.copyOf(rounds.values())) stop(r); }
+    public void stopAll() { synchronized (lock) { for (Round r : List.copyOf(rounds.values())) stop(r); }}
 
     /** Every player with a role, by arena (tests). */
     Map<UUID, String> roles() { return Map.copyOf(where); }

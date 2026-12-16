@@ -25,7 +25,7 @@ public final class NoPushTeam {
 
     private final Supplier<Scoreboard> main;
     private final Consumer<String> debug;
-    private final Set<String> added = new HashSet<>();
+    private final Set<String> added = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public NoPushTeam(Supplier<Scoreboard> main, Consumer<String> debug) {
         this.main = main;

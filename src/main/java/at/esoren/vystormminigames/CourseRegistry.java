@@ -21,14 +21,15 @@ import java.util.function.Consumer;
 public final class CourseRegistry {
     private final CourseStore store;
     private final CourseStore drafts;
-    private final Map<String, Course> staged = new TreeMap<>();
+    private final Map<String, Course> staged = new java.util.concurrent.ConcurrentSkipListMap<>();
     private java.util.function.BiConsumer<String, Integer> stagedNotice = (id, count) -> {};
     public void onStaged(java.util.function.BiConsumer<String, Integer> notice) { stagedNotice = notice; }
     public Optional<Course> editable(String id) { return Optional.ofNullable(staged.getOrDefault(id, courses.get(id))); }
 
     private final RunManager runs;
     private final Leaderboards boards;
-    private final Map<String, Course> courses = new TreeMap<>();
+    // read on every player's thread (moves, Folia), written by admin actions (synchronized)
+    private final Map<String, Course> courses = new java.util.concurrent.ConcurrentSkipListMap<>();
     private Consumer<Collection<Course>> changed = all -> {};
 
     public CourseRegistry(CourseStore store, RunManager runs, Leaderboards boards) {
@@ -47,7 +48,7 @@ public final class CourseRegistry {
      * raised it already past the leaderboard's) and saved, and a new leaderboard starts with the old list kept as
      * "previous". Files without a stored fingerprint (0.1.0, 0.2.0) are taken as they are.
      */
-    public void load() {
+    public synchronized void load() {
         courses.clear();
         staged.clear();
         staged.putAll(drafts.loadAll());
@@ -79,7 +80,7 @@ public final class CourseRegistry {
      * (deleted or now broken) end with {@code COURSE_REMOVED}, runs on a course closed in the file with {@code LEFT};
      * all other runs go on with the new course object. Broken files are set aside as at the start. Server thread.
      */
-    public ReloadResult reload() {
+    public synchronized ReloadResult reload() {
         Map<String, Course> fresh = store.loadAll();
         int aborted = 0;
         List<String> changedIds = new ArrayList<>();
@@ -119,7 +120,7 @@ public final class CourseRegistry {
     public boolean exists(String id) { return courses.containsKey(id) || store.broken(id); }
 
     /** Adds a new course and saves it. */
-    public void add(Course course) throws IOException {
+    public synchronized void add(Course course) throws IOException {
         if (exists(course.id())) throw new IllegalArgumentException("course " + course.id() + " exists");
         if (staged.containsKey(course.id())) { drafts.delete(course.id()); staged.remove(course.id()); }
         store.save(course);
@@ -132,7 +133,7 @@ public final class CourseRegistry {
      * Writes a detached candidate before publication. Timing changes on an occupied or ranked layout accumulate
      * in the staged course until staff publish between runs. Returns true for an immediately published layout change.
      */
-    public boolean update(String id, Consumer<Course> change) throws IOException {
+    public synchronized boolean update(String id, Consumer<Course> change) throws IOException {
         Course course = courses.get(id);
         if (course == null) throw new IllegalArgumentException("no course " + id);
         int before = course.layoutVersion();
@@ -169,7 +170,7 @@ public final class CourseRegistry {
         return layout;
     }
 
-    public boolean publish(String id) throws IOException {
+    public synchronized boolean publish(String id) throws IOException {
         Course candidate = staged.get(id);
         Course live = courses.get(id);
         if (candidate == null || live == null || runs.playersOn(id) != 0) return false;
@@ -185,7 +186,7 @@ public final class CourseRegistry {
     }
 
     /** Ends the runs, moves the file to deleted/ and forgets the course. */
-    public void delete(String id) throws IOException {
+    public synchronized void delete(String id) throws IOException {
         if (!courses.containsKey(id)) return;
         runs.abortCourse(id, RunManager.AbortReason.LEFT);
         drafts.delete(id);

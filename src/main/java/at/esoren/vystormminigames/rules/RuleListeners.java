@@ -61,8 +61,9 @@ public final class RuleListeners {
     private final Function<String, String> commandResolver;
     private final BiConsumer<Player, String> notify;
     /** True while we add the course's own effects. */
-    private final Map<Player, Long> interactionHints = new java.util.WeakHashMap<>();
-    private boolean applyingOwn;
+    private final Map<Player, Long> interactionHints = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    /** Our own effect is being given on this thread (each player's thread on Folia). */
+    private final ThreadLocal<Boolean> applyingOwn = ThreadLocal.withInitial(() -> false);
     private java.util.function.Predicate<UUID> arenaLethal = id -> false;
     private Function<UUID, Object> arenaSession = id -> null;
     public void arenas(java.util.function.Predicate<UUID> eliminate, Function<UUID, Object> session) {
@@ -70,6 +71,7 @@ public final class RuleListeners {
         arenaSession = session;
     }
     private Consumer<Runnable> nextTick = Runnable::run;
+    private java.util.function.BiConsumer<Player, Runnable> playerTick = (player, task) -> nextTick.accept(task);
     private BiConsumer<Player, Map<String, Object>> effectGiver = (player, map) -> player.addPotionEffect(new PotionEffect(map));
 
     /**
@@ -148,7 +150,7 @@ public final class RuleListeners {
         EntityPotionEffectEvent.Action action = event.getAction();
         boolean adds = action == EntityPotionEffectEvent.Action.ADDED || action == EntityPotionEffectEvent.Action.CHANGED;
         boolean milk = event.getCause() == EntityPotionEffectEvent.Cause.MILK;
-        if ((adds || milk) && !guard.effect(player.getUniqueId(), event.getCause().name(), applyingOwn)) { deny(event); return; }
+        if ((adds || milk) && !guard.effect(player.getUniqueId(), event.getCause().name(), applyingOwn.get())) { deny(event); return; }
         boolean removes = action == EntityPotionEffectEvent.Action.REMOVED || action == EntityPotionEffectEvent.Action.CLEARED;
         if (removes && event.getModifiedType() != null) effectRemoved(player, event.getModifiedType().getKey().toString());
     }
@@ -162,22 +164,25 @@ public final class RuleListeners {
      */
     private void reapplyLater(Player player, String effectKey) {
         UUID id = player.getUniqueId();
-        if (!guard.reapply(id, effectKey, applyingOwn)) return;
+        if (!guard.reapply(id, effectKey, applyingOwn.get())) return;
         Optional<Map<String, Object>> effect = guard.rulesOf(id).flatMap(rules -> RuleGuard.fixedEffect(rules, effectKey));
         Run run = runs.run(id).orElse(null);
         Object arena = run == null ? arenaSession.apply(id) : null;
         if (effect.isEmpty() || run == null && arena == null) return;
-        nextTick.accept(() -> {
+        playerTick.accept(player, () -> {
             if (!player.isOnline() || runs.run(id).orElse(null) != run || (arena != null && arenaSession.apply(id) != arena)) return;
-            applyingOwn = true;
+            applyingOwn.set(true);
             try { effectGiver.accept(player, effect.get()); }
             catch (RuntimeException unknown) { /* an effect this server does not have */ }
-            finally { applyingOwn = false; }
+            finally { applyingOwn.set(false); }
         });
     }
 
     /** Runs a task on the next server tick (the plugin's task group; tests collect them). */
-    public void nextTick(Consumer<Runnable> later) { nextTick = later; }
+    public void nextTick(Consumer<Runnable> later) { nextTick = later; playerTick = (player, task) -> later.accept(task); }
+
+    /** Runs a task for a player on his next tick, on his thread (Folia: his region). */
+    public void nextTickFor(java.util.function.BiConsumer<org.bukkit.entity.Player, Runnable> later) { playerTick = later; }
 
     /** Gives one effect from its Bukkit map (replaced in tests, where effect types need a server). */
     void effectGiver(BiConsumer<Player, Map<String, Object>> giver) { effectGiver = giver; }
@@ -281,12 +286,12 @@ public final class RuleListeners {
     /** Gives the course's fixed effects (effects rule FIXED); our own adds pass the effect rule. */
     public void applyFixedEffects(Player player, Rules rules) {
         if (rules.effects() != Rules.Effects.FIXED) return;
-        applyingOwn = true;
+        applyingOwn.set(true);
         try {
             for (Map<String, Object> map : rules.fixedEffects()) {
                 try { effectGiver.accept(player, map); } catch (RuntimeException unknown) { /* an effect this server does not have */ }
             }
-        } finally { applyingOwn = false; }
+        } finally { applyingOwn.set(false); }
     }
 
     /** A kit filter: removes Riptide from kit items unless the rules (asked when the kit is given) allow it. */

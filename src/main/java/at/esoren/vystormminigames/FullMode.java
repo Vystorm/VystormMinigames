@@ -114,6 +114,10 @@ final class FullMode implements Host {
     /** Config {@code elytra.check-after-edit}: the reachability check after every ring edit (off by default). */
     private volatile boolean checkAfterEdit;
     private TaskGroup tasks;
+    /** Where world work runs: at once on Paper, Purpur and Spigot; on Folia on the thread of the player or place. */
+    private Threads threads = Threads.INLINE;
+    /** Glides that wait for the runner's own teleport to land (Folia teleports asynchronously). */
+    private final Map<UUID, Runnable> afterLanding = new ConcurrentHashMap<>();
     private Panels panels;
     private PlayerMenu playerMenu;
     private AdminForms forms;
@@ -160,6 +164,8 @@ final class FullMode implements Host {
         var files = core.data().files();
         finishRewards = new at.esoren.vystormminigames.board.FinishRewards(data, files::write);
         tasks = core.tasks().of(plugin, "minigames");
+        threads = Threads.of(tasks);
+        Teleports.threads(threads);
         boards = new Leaderboards();
         boardStore = new LeaderboardStore(data, plugin.getLogger()::severe, files::write);
         boardStore.loadInto(boards);
@@ -172,7 +178,7 @@ final class FullMode implements Host {
         runs.resetHint((id, reason, checkpoint, penalty) -> {
             Player player = online(id);
             if (player != null) {
-                lang.actionBar(player, "reset-feedback", "reason", text(player, "reset-" + reason), "n", checkpoint, "time", Times.format(penalty));
+                bar(player, "reset-feedback", "reason", text(player, "reset-" + reason), "n", checkpoint, "time", Times.format(penalty));
                 feedbackUntil.put(player, System.nanoTime() + 1_500_000_000L);
             }
         });
@@ -182,6 +188,7 @@ final class FullMode implements Host {
         runs.events(this::runEvent);
         runs.kits(at.esoren.vystormminigames.elytra.CourseItems::kit);
         runs.teleporter(this::teleport);
+        runs.onRunner(this::forRunner);
         runs.names(id -> { OfflinePlayer p = plugin.getServer().getOfflinePlayer(id); return p.getName() == null ? id.toString().substring(0, 8) : p.getName(); });
         runs.admins(id -> { Player p = plugin.getServer().getPlayer(id); return p != null && p.hasPermission(ADMIN); });
         runs.enabled(mode -> Feature.of(mode).on());
@@ -208,7 +215,7 @@ final class FullMode implements Host {
         wand = new SetupWand();
 
         EventStages stages = core.priority().stages();
-        new MoveAdapter(plugin, runs, sessions, this::port, task -> tasks.later(1, task)).register(stages);
+        new MoveAdapter(plugin, runs, sessions, this::port, (player, task) -> threads.playerLater(player, 1, task)).register(stages);
         ruleListeners = new RuleListeners(plugin, new RuleGuard(this::rulesOf, this::elytraRunner), runs, this::resolveCommand, this::say);
         ruleListeners.arenas(id -> {
             if (!spleef.playing(id)) return false;
@@ -216,6 +223,7 @@ final class FullMode implements Host {
             return true;
         }, spleef::roundToken);
         ruleListeners.nextTick(task -> tasks.later(1, task));
+        ruleListeners.nextTickFor((player, task) -> threads.playerLater(player, 1, task));
         ruleListeners.register(stages);
         elytraListeners = new ElytraListeners(plugin, new ElytraGuard(this::elytraOf, runs::rulesOf), runs, System::nanoTime);
         elytraListeners.told(p -> say(p, "elytra.item-refused"));
@@ -225,9 +233,9 @@ final class FullMode implements Host {
             @Override public void boost(UUID id, Vec velocity) { glide(id, velocity, false); }
         });
         runs.looks(id -> { Player p = plugin.getServer().getPlayer(id); return p == null ? null : MoveAdapter.vec(p.getLocation().getDirection().toLocation(p.getWorld())); });
-        spleefListeners = new at.esoren.vystormminigames.spleef.SpleefListeners(plugin, spleef, roundPort, task -> tasks.later(1, task));
+        spleefListeners = new at.esoren.vystormminigames.spleef.SpleefListeners(plugin, spleef, roundPort, (player, task) -> threads.playerLater(player, 1, task));
         spleefListeners.register(stages);
-        new at.esoren.vystormminigames.iceball.IceListeners(plugin, ice, icePort, task -> tasks.later(1, task)).register(stages);
+        new at.esoren.vystormminigames.iceball.IceListeners(plugin, ice, icePort, (player, task) -> threads.playerLater(player, 1, task)).register(stages);
         joinSigns = new at.esoren.vystormminigames.spleef.JoinSigns(plugin, spleef, courses::all, () -> Feature.JOIN_SIGNS.on() && Feature.SPLEEF.on(),
                 (key, args) -> lang.plain(plugin.getServer().getConsoleSender(), key, args), (p, c) -> GamesCommand.joinArena(this, p, c));
         joinSigns.onRemoved((course, sign) -> {
@@ -235,6 +243,7 @@ final class FullMode implements Host {
             catch (IOException failure) { plugin.getLogger().warning("Could not remove join sign: " + failure); }
             joinSigns.refresh();
         });
+        joinSigns.threads(threads);
         joinSigns.register(stages);
         new CourseProtection(plugin, this::courseAt, (p, id) -> p.hasPermission(ADMIN) && wand.editing(p.getUniqueId(), id), this::say)
                 .namedHint((p, id) -> p.sendMessage(legacy(p, "protect.denied") + " (" + arenaName(id) + ")"))
@@ -248,14 +257,16 @@ final class FullMode implements Host {
             wand.corners(p.getUniqueId()).ifPresent(pair -> say(p, "region-preview", "a", blockPos(pair[0]), "b", blockPos(pair[1]),
                     "size", dimensions(pair[0], pair[1])));
         });
-        noPush = new NoPushTeam(() -> plugin.getServer().getScoreboardManager().getMainScoreboard(), line -> core.debug().low(line));
+        if (!TaskGroup.supports(TaskGroup.ServerFeature.SCOREBOARDS))
+            TaskGroup.unsupported(plugin, TaskGroup.ServerFeature.SCOREBOARDS, "The scoreboard team of the course rule \"pushing off\" and of the ice-ball team name colours");
+        noPush = new NoPushTeam(this::mainScoreboard, line -> core.debug().low(line));
         noPush.cleanup(); // a crash leaves the team (with its entries) in the world's scoreboard file
         hidden = new HiddenPlayers(new HiddenPlayers.View() {
-            @Override public void hide(UUID viewer, UUID target) { Player v = plugin.getServer().getPlayer(viewer), t = plugin.getServer().getPlayer(target); if (v != null && t != null) v.hidePlayer(plugin, t); }
-            @Override public void show(UUID viewer, UUID target) { Player v = plugin.getServer().getPlayer(viewer), t = plugin.getServer().getPlayer(target); if (v != null && t != null) v.showPlayer(plugin, t); }
+            @Override public void hide(UUID viewer, UUID target) { Player v = plugin.getServer().getPlayer(viewer), t = plugin.getServer().getPlayer(target); if (v != null && t != null) threads.player(v, () -> v.hidePlayer(plugin, t)); }
+            @Override public void show(UUID viewer, UUID target) { Player v = plugin.getServer().getPlayer(viewer), t = plugin.getServer().getPlayer(target); if (v != null && t != null) threads.player(v, () -> v.showPlayer(plugin, t)); }
         });
         stages.handle(plugin, PlayerJoinEvent.class, EventStage.OBSERVE, event -> hidden.joined(event.getPlayer().getUniqueId(), onlineIds()));
-        stages.handle(plugin, PlayerQuitEvent.class, EventStage.OBSERVE, event -> { prepared.remove(event.getPlayer().getUniqueId()); hidden.quit(event.getPlayer().getUniqueId()); elytraListeners.forget(event.getPlayer().getUniqueId()); });
+        stages.handle(plugin, PlayerQuitEvent.class, EventStage.OBSERVE, event -> { prepared.remove(event.getPlayer().getUniqueId()); afterLanding.remove(event.getPlayer().getUniqueId()); hidden.quit(event.getPlayer().getUniqueId()); elytraListeners.forget(event.getPlayer().getUniqueId()); });
 
         core.command().register(plugin, lang, GamesCommand.spec(new GamesCommand(this)));
         panels = core.gui().panels().of(plugin);
@@ -275,9 +286,11 @@ final class FullMode implements Host {
         new LeaderboardProvider(boards, spleefStats, iceScores, Feature.LEADERBOARDS::on).register(plugin.getServer().getServicesManager(), plugin);
 
         GatePreview preview = new GatePreview(this, core.particle().visuals());
-        int strays = at.esoren.vystormminigames.elytra.BukkitDisplayPort.removeStrays();
+        // ring displays are not saved with the world: strays only come from a reload without onDisable, which Folia
+        // does not have (and where it could not scan every region from here)
+        int strays = TaskGroup.supports(TaskGroup.ServerFeature.MAIN_THREAD) ? at.esoren.vystormminigames.elytra.BukkitDisplayPort.removeStrays() : 0;
         if (strays > 0) plugin.getLogger().info(strays + " ring displays of an earlier start removed.");
-        ringDisplays = new at.esoren.vystormminigames.elytra.RingDisplays(new at.esoren.vystormminigames.elytra.BukkitDisplayPort(plugin), this::ringsShown);
+        ringDisplays = new at.esoren.vystormminigames.elytra.RingDisplays(new at.esoren.vystormminigames.elytra.BukkitDisplayPort(plugin, threads), this::ringsShown);
         ringDisplays.draftViewers(course -> {
             Set<UUID> viewers = new java.util.HashSet<>();
             wand.editors().forEach((id, editing) -> {
@@ -292,7 +305,13 @@ final class FullMode implements Host {
         checks = new at.esoren.vystormminigames.elytra.CourseCheck.Runner(task -> tasks.async(task), task -> tasks.now(task))
                 .log((line, failure) -> plugin.getLogger().log(java.util.logging.Level.SEVERE, line, failure));
         tasks.timer(5, 5, runs::tick);
-        tasks.timer(1, 1, () -> { spleefClock.advance(); spleef.tick(); iceClock.advance(); ice.tick(); });
+        // the clocks count here; each arena with a round ticks on its own region's thread (at once on Paper)
+        tasks.timer(1, 1, () -> {
+            spleefClock.advance();
+            for (String arena : spleef.ticking()) inArena(arena, () -> spleef.tick(arena));
+            iceClock.advance();
+            for (String arena : ice.ticking()) inArena(arena, () -> ice.tick(arena));
+        });
         tasks.timer(10, 10, this::iceMarkers);
         tasks.timer(5, 10, this::iceBars);
         tasks.timer(20, 20, joinSigns::update);
@@ -302,11 +321,11 @@ final class FullMode implements Host {
         tasks.timer(GatePreview.PERIOD_TICKS, GatePreview.PERIOD_TICKS, preview::tick);
         tasks.asyncTimer(LeaderboardStore.DEBOUNCE_SECONDS * 20L, LeaderboardStore.DEBOUNCE_SECONDS * 20L, () -> boardStore.flush(boards));
         // a reload: players online now joined before this plugin could settle their saved state
-        for (Player player : plugin.getServer().getOnlinePlayers()) {
+        for (Player player : plugin.getServer().getOnlinePlayers()) threads.player(player, () -> {
             try { sessions.onJoin(player.getUniqueId(), port(player)); }
             catch (RuntimeException failure) { plugin.getLogger().severe("Could not settle the saved state of " + player.getName() + ": " + failure); }
             runs.joined(player.getUniqueId());
-        }
+        });
         plugin.getLogger().info(courses.all().size() + " courses loaded.");
     }
 
@@ -360,7 +379,7 @@ final class FullMode implements Host {
         iceWeapon = plugin.getConfig().getString("iceball.weapon", "auto");
         Feature.Switches.apply(switches);
         if (runs != null) for (Run run : runs.runs())
-            if (!switches.on(Feature.of(run.course().mode()))) runs.abort(run.player(), RunManager.AbortReason.DISABLE);
+            if (!switches.on(Feature.of(run.course().mode()))) forRunner(run.player(), () -> runs.abort(run.player(), RunManager.AbortReason.DISABLE));
         if (hidden != null && !switches.on(Feature.HIDE_PLAYERS)) hidden.showAll(onlineIds());
         if (spleef != null) {
             spleef.restoreBudget(plugin.getConfig().getInt("spleef.restore-blocks-per-tick", 1000));
@@ -408,7 +427,51 @@ final class FullMode implements Host {
     @Override public Leaderboards boards() { return boards; }
     @Override public SetupWand wand() { return wand; }
 
-    @Override public void say(CommandSender to, String key, Object... args) { if (to != null) lang.send(to, key, args); }
+    @Override public void say(CommandSender to, String key, Object... args) {
+        if (to instanceof Player player && !threads.owns(player)) threads.player(player, () -> lang.send(player, key, args));
+        else if (to != null) lang.send(to, key, args);
+    }
+
+    /** An action bar line, sent on the player's thread. */
+    private void bar(Player player, String key, Object... args) {
+        if (player == null) return;
+        if (threads.owns(player)) lang.actionBar(player, key, args);
+        else threads.player(player, () -> lang.actionBar(player, key, args));
+    }
+
+    /** Work about one runner on his thread (at once on Paper, Purpur and Spigot, and for a player who is offline). */
+    private void forRunner(UUID id, Runnable work) {
+        Player player = online(id);
+        if (player == null) work.run();
+        else threads.player(player, work);
+    }
+
+    /** The main scoreboard; null on Folia, which has none (the pushing rule and the team name colours are off there). */
+    private org.bukkit.scoreboard.Scoreboard mainScoreboard() {
+        if (!TaskGroup.supports(TaskGroup.ServerFeature.SCOREBOARDS)) return null;
+        return plugin.getServer().getScoreboardManager().getMainScoreboard();
+    }
+
+    /** The place an arena's round ticks at: the middle of its top floor layer (spleef), else of its region. */
+    private Location anchor(Course course) {
+        World world = course == null || course.world() == null ? null : plugin.getServer().getWorld(course.world());
+        if (world == null) return null;
+        if (course.mode() == at.esoren.vystormminigames.course.Mode.SPLEEF && spleef != null) {
+            var floor = spleef.floor(course.id());
+            if (floor.isPresent() && !floor.get().layers().isEmpty()) {
+                var top = floor.get().layers().get(0);
+                return new Location(world, (top.minX() + top.maxX() + 1) / 2.0, top.minY(), (top.minZ() + top.maxZ() + 1) / 2.0);
+            }
+        }
+        Vec middle = course.regionMin().plus(course.regionMax()).scale(0.5);
+        return new Location(world, middle.x(), middle.y(), middle.z());
+    }
+
+    /** Runs an arena's work on its region's thread (at once on Paper, Purpur and Spigot). */
+    private void inArena(String arena, Runnable work) {
+        Location at = courses == null ? null : courses.get(arena).map(this::anchor).orElse(null);
+        threads.place(at, work);
+    }
 
     @Override public String text(CommandSender to, String key, Object... args) { return lang.plain(to, key, args); }
 
@@ -425,12 +488,16 @@ final class FullMode implements Host {
 
     @Override public void nextTick(Runnable task) { tasks.later(1, task); }
 
+    @Override public void nextTick(Player player, Runnable task) { threads.playerLater(player, 1, task); }
+
+    @Override public void onPlayer(Player player, Runnable work) { threads.player(player, work); }
+
     @Override public void openPlayerMenu(Player player) {
         if (player.getGameMode() == org.bukkit.GameMode.SPECTATOR) playerMenu.chat(player);
         else panels.open(player, PlayerMenu.PANEL);
     }
 
-    @Override public void hub(Player p) { p.performCommand("vmenu"); }
+    @Override public void hub(Player p) { tasks.command(p, "vmenu"); }
 
     @Override public void showRanking(Player p, List<String> lines) {
         var body = lines.stream().map(line -> Vystorm.vystorm_core.compat.dialog.DialogBody.plainMessage(
@@ -481,7 +548,7 @@ final class FullMode implements Host {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
                         int slot = event.getRawSlot(); // raw slots below the chest size are the chest's own
-                        if (slot == 45 || slot == 53) { page[0] += slot == 45 ? -1 : 1; tasks.later(1, fill); return; }
+                        if (slot == 45 || slot == 53) { page[0] += slot == 45 ? -1 : 1; threads.playerLater(player, 1, fill); return; }
                         if (slot < 0 || slot >= shown.size()) return;
                         CourseChest.Item item = shown.get(slot);
                         if (item.handler() == null) return;
@@ -493,7 +560,7 @@ final class FullMode implements Host {
                             default -> null;   // number keys, drops, double clicks: nothing
                         };
                         if (click == null) return;
-                        tasks.later(1, () -> {
+                        threads.playerLater(player, 1, () -> {
                             if (!player.isOnline() || !player.hasPermission(ADMIN) || courses.get(courseId).orElse(null) != course) return;
                             CourseChest.Outcome outcome = item.handler().click(player, click);
                             if (!outcome.close()) { fill.run(); return; }
@@ -543,7 +610,7 @@ final class FullMode implements Host {
             @Override public void click(InventoryClickEvent event) {
                 event.setCancelled(true);
                 Runnable action = clicks.get(event.getRawSlot());
-                if (action != null) nextTick(() -> {
+                if (action != null) nextTick(p, () -> {
                     if (p.isOnline() && InventoryCompat.top(p.getOpenInventory()) == event.getInventory()) {
                         p.closeInventory();
                         action.run();
@@ -615,7 +682,7 @@ final class FullMode implements Host {
 
     @Override public void teleportTo(Player player, Course course, Gate gate) {
         World world = course.world() == null ? null : plugin.getServer().getWorld(course.world());
-        if (world != null) player.teleport(new Location(world, gate.respawn().x(), gate.respawn().y(), gate.respawn().z(), gate.yaw(), gate.pitch()));
+        if (world != null) Teleports.teleport(player, new Location(world, gate.respawn().x(), gate.respawn().y(), gate.respawn().z(), gate.yaw(), gate.pitch()), null);
     }
 
     @Override public CourseRegistry.ReloadResult reloadCourses() {
@@ -624,19 +691,19 @@ final class FullMode implements Host {
         iceScoreStore.reload(iceScores);
         CourseRegistry.ReloadResult result = courses.reload();
         loadFloors(true);
-        for (Player player : plugin.getServer().getOnlinePlayers()) {
+        for (Player player : plugin.getServer().getOnlinePlayers()) threads.player(player, () -> {
             UUID id = player.getUniqueId();
             if (!sessions.active(id) && runs.run(id).isEmpty() && !spleef.busy(id) && !ice.busy(id) && sessions.store().exists(id))
                 sessions.onJoin(id, port(player));
-        }
+        });
         plugin.getLogger().info("Reloaded: " + result.courses() + " courses loaded, " + result.abortedRuns() + " runs ended"
                 + (result.changed().isEmpty() ? "" : ", new layout for " + String.join(", ", result.changed()))
                 + (result.broken() > 0 ? ", " + result.broken() + " files with errors" : "") + ".");
         return result;
     }
 
-    private final Map<Player, List<String>> checkDetails = new java.util.WeakHashMap<>();
-    private final Map<Player, Long> feedbackUntil = new java.util.WeakHashMap<>();
+    private final Map<Player, List<String>> checkDetails = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private final Map<Player, Long> feedbackUntil = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final org.bukkit.NamespacedKey QUIET = org.bukkit.NamespacedKey.fromString("minigames:quiet-hud");
     private boolean quiet(Player player) {
         return player.getPersistentDataContainer().has(QUIET, org.bukkit.persistence.PersistentDataType.BYTE);
@@ -671,8 +738,14 @@ final class FullMode implements Host {
             return;
         }
         boolean started = checks.submit(at.esoren.vystormminigames.elytra.CourseCheck.Input.of(course), warnings -> {
-            Player p = plugin.getServer().getPlayer(id);
-            if (p == null) return;
+            Player admin2 = plugin.getServer().getPlayer(id);
+            if (admin2 != null) threads.player(admin2, () -> checkResult(admin2, name, warnings));
+        });
+        say(admin, started ? "check.started" : "check.busy", "course", name);
+    }
+
+    private void checkResult(Player p, String name, List<at.esoren.vystormminigames.elytra.CourseCheck.Warning> warnings) {
+        {
             if (warnings == null) { say(p, "check.failed", "course", name); return; }
             if (warnings.isEmpty()) { say(p, "check.ok", "course", name); return; }
             say(p, "check.header", "course", name, "n", warnings.size());
@@ -681,8 +754,7 @@ final class FullMode implements Host {
                     "value", String.format(Locale.ROOT, "%.1f", w.kind() == at.esoren.vystormminigames.elytra.CourseCheck.Kind.SLOW ? w.value() * 20 : w.value())));
             checkDetails.put(p, lines);
             checkPage(p, 1);
-        });
-        say(admin, started ? "check.started" : "check.busy", "course", name);
+        }
     }
 
     @Override public void afterRingEdit(Player admin, Course course) {
@@ -708,7 +780,7 @@ final class FullMode implements Host {
         Inventory inventory = core.gui().createInventory(plugin, null, player.getUniqueId(), 45, lang.plain(player, "course.kit-title", "course", course.name()),
                 new at.esoren.vystormminigames.ui.KitEditor(player,
                         () -> courses.editable(course.id()).orElse(null) == course && original.equals(course.rules().kit()),
-                        editor -> saveKit(player, course.id(), editor), () -> say(player, "kit-conflict"), this::nextTick));
+                        editor -> saveKit(player, course.id(), editor), () -> say(player, "kit-conflict"), task -> nextTick(player, task)));
         int slot = 0;
         for (Map<String, Object> map : original) {
             if (slot >= 36) { say(player, "kit-too-large"); return; }
@@ -770,6 +842,8 @@ final class FullMode implements Host {
     private void glide(UUID id, Vec velocity, boolean launch) {
         Player player = plugin.getServer().getPlayer(id);
         if (player == null) return;
+        // the runner's own teleport has not landed yet (Folia): the glide follows the landing
+        if (Teleports.landing(id)) { afterLanding.put(id, () -> glide(id, velocity, launch)); return; }
         org.bukkit.util.Vector v = new org.bukkit.util.Vector(velocity.x(), velocity.y(), velocity.z());
         elytraListeners.ownVelocity(id, velocity);
         if (launch) {
@@ -779,7 +853,7 @@ final class FullMode implements Host {
         player.setVelocity(v);
         if (!launch) return;
         Run run = runs.run(id).orElse(null);
-        tasks.later(1, () -> {
+        threads.playerLater(player, 1, () -> {
             if (!player.isOnline() || runs.run(id).orElse(null) != run || run == null || player.isGliding()) return;
             elytraListeners.ownVelocity(id, velocity);
             player.setFallDistance(0f);
@@ -793,7 +867,10 @@ final class FullMode implements Host {
         if (player == null) return;
         World world = runs.courseFor(id).map(Course::world).map(plugin.getServer()::getWorld).orElse(null);
         if (world == null) return;
-        MoveAdapter.teleportClean(player, new Location(world, feet.x(), feet.y(), feet.z(), yaw, pitch));
+        MoveAdapter.teleportClean(player, new Location(world, feet.x(), feet.y(), feet.z(), yaw, pitch), () -> {
+            Runnable next = afterLanding.remove(id);
+            if (next != null) next.run();
+        });
     }
 
     private void prepare(Player player, Course course) {
@@ -832,7 +909,7 @@ final class FullMode implements Host {
             case RunEvents.CheckpointEvent checkpoint -> {
                 nextRing(base.playerId());
                 if (player != null) {
-                    lang.actionBar(player, "run.checkpoint", "n", checkpoint.gateIndex(), "time", Times.format(checkpoint.splitMillis()));
+                    bar(player, "run.checkpoint", "n", checkpoint.gateIndex(), "time", Times.format(checkpoint.splitMillis()));
                     feedbackUntil.put(player, System.nanoTime() + 1_000_000_000L);
                 }
             }
@@ -869,35 +946,47 @@ final class FullMode implements Host {
             plugin.getLogger().log(java.util.logging.Level.SEVERE, "Could not persist reward eligibility for " + finished.playerId(), failure);
             return;
         }
-        boolean dispatched = false;
+        // console commands run where the console may (main thread; Folia: the global region, a moment later)
+        List<java.util.concurrent.CompletableFuture<Boolean>> sent = new ArrayList<>();
         for (String command : rules.finishCommands()) {
             String line = command.replace("{player}", player.getName()).replaceFirst("^/", "");
-            try { dispatched |= plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), line); }
-            catch (RuntimeException failure) { plugin.getLogger().warning("Finish command of " + finished.courseId() + " failed: " + line + " (" + failure + ")"); }
+            java.util.function.Consumer<Throwable> failed = failure -> plugin.getLogger().warning("Finish command of " + finished.courseId() + " failed: " + line + " ("
+                    + (failure instanceof java.util.concurrent.CompletionException && failure.getCause() != null ? failure.getCause() : failure) + ")");
+            try { sent.add(tasks.console(line).exceptionally(failure -> { failed.accept(failure); return false; })); }
+            catch (RuntimeException failure) { failed.accept(failure); }
         }
-        if (!dispatched && rules.finishMode() == Rules.FinishCommands.EVERY) try {
-            finishRewards.releaseFailedPayout(finished.playerId(), finished.courseId(), reservation);
-        } catch (IOException failure) { plugin.getLogger().warning("Could not release failed payout: " + failure); }
+        if (rules.finishMode() == Rules.FinishCommands.EVERY)
+            java.util.concurrent.CompletableFuture.allOf(sent.toArray(java.util.concurrent.CompletableFuture[]::new)).whenComplete((done, failure) -> {
+                if (sent.stream().anyMatch(answer -> Boolean.TRUE.equals(answer.getNow(false)))) return;
+                try { finishRewards.releaseFailedPayout(finished.playerId(), finished.courseId(), reservation); }
+                catch (IOException failed) { plugin.getLogger().warning("Could not release failed payout: " + failed); }
+            });
     }
 
     private void actionBars() {
         long now = runs.now();
         for (Run run : runs.runs()) {
             Player player = plugin.getServer().getPlayer(run.player());
-            if (player == null) continue;
+            if (player != null) threads.player(player, () -> actionBar(run, player, now));
+        }
+    }
+
+    /** One runner's action bar, on his thread. */
+    private void actionBar(Run run, Player player, long now) {
+        {
             java.util.OptionalLong split = run.splitDelta(now);
             int limit = run.course().rules().timeLimitSeconds();
             if (run.boundarySeconds(now) >= 0)
-                lang.actionBar(player, "boundary-warning", "course", run.course().name(), "s", run.boundarySeconds(now));
-            else if (quiet(player) || feedbackUntil.getOrDefault(player, 0L) > now) continue;
+                bar(player, "boundary-warning", "course", run.course().name(), "s", run.boundarySeconds(now));
+            else if (quiet(player) || feedbackUntil.getOrDefault(player, 0L) > now) return;
             else if (run.started() && limit > 0 && (split.isEmpty() || (now - run.startNanos()) / 1_000_000_000L >= limit - 5))
-                lang.actionBar(player, "limit-warning", "time", Times.format(run.elapsedMillis(now)), "limit", Times.format(limit * 1000L),
+                bar(player, "limit-warning", "time", Times.format(run.elapsedMillis(now)), "limit", Times.format(limit * 1000L),
                         "s", Math.max(0, limit - (now - run.startNanos()) / 1_000_000_000L));
             else if (run.started() && split.isPresent())
-                lang.actionBar(player, split.getAsLong() < 0 ? "run.split-ahead" : "run.split-behind", "time", Times.format(run.elapsedMillis(now)),
+                bar(player, split.getAsLong() < 0 ? "run.split-ahead" : "run.split-behind", "time", Times.format(run.elapsedMillis(now)),
                         "n", run.splitGate(), "split", Times.delta(split.getAsLong()));
-            else if (run.started()) lang.actionBar(player, "run.timer", "time", Times.format(run.elapsedMillis(now)), "course", run.course().name(), "resets", run.resets());
-            else lang.actionBar(player, "run.armed-bar", "course", run.course().name());
+            else if (run.started()) bar(player, "run.timer", "time", Times.format(run.elapsedMillis(now)), "course", run.course().name(), "resets", run.resets());
+            else bar(player, "run.armed-bar", "course", run.course().name());
         }
     }
 
@@ -927,6 +1016,8 @@ final class FullMode implements Host {
         roundPort = new at.esoren.vystormminigames.spleef.BukkitRoundPort(plugin, sessions, this::port, floorStore, id -> spleef.floor(id), Feature.SPLEEF_SPECTATORS::on);
         roundPort.prepare(this::prepare, (p, c) -> unprepare(p.getUniqueId()));
         roundPort.saveFailed(p -> say(p, "save-failed"));
+        roundPort.threads(threads);
+        roundPort.onBeginFailed(id -> spleef.beginFailed(id));
         // game time, not the wall clock: a slowed or lagging server plays the round at the speed its players see
         spleefClock = new at.esoren.vystormminigames.spleef.TickClock();
         spleef = new at.esoren.vystormminigames.spleef.SpleefRounds(spleefClock, roundPort);
@@ -943,7 +1034,7 @@ final class FullMode implements Host {
         spleef.restoreBudget(plugin.getConfig().getInt("spleef.restore-blocks-per-tick", 1000));
         spleef.rimHint((id, seconds) -> {
             Player player = online(id);
-            if (player != null) lang.actionBar(player, "off-floor-warning", "s", seconds);
+            if (player != null) bar(player, "off-floor-warning", "s", seconds);
         });
         spleef.scanning(scanning::contains);
         spleef.notices(this::spleefNotice);
@@ -984,13 +1075,15 @@ final class FullMode implements Host {
         iceScores = new at.esoren.vystormminigames.iceball.IceHighscores();
         iceScoreStore = new at.esoren.vystormminigames.iceball.IceScoreStore(data, plugin.getLogger()::severe, files::write);
         iceScoreStore.loadInto(iceScores);
-        iceTeams = new at.esoren.vystormminigames.iceball.IceTeams(() -> plugin.getServer().getScoreboardManager().getMainScoreboard());
+        iceTeams = new at.esoren.vystormminigames.iceball.IceTeams(this::mainScoreboard);
         iceTeams.cleanup();   // a crash leaves the coloured teams in the world's scoreboard file
         icePort = new at.esoren.vystormminigames.iceball.BukkitIcePort(plugin, sessions, this::port, iceTeams,
                 () -> at.esoren.vystormminigames.iceball.Weapon.material(iceWeapon));
         icePort.saveFailed(p -> say(p, "save-failed"));
+        icePort.threads(threads);
         iceClock = new at.esoren.vystormminigames.spleef.TickClock();
         ice = new at.esoren.vystormminigames.iceball.IceRounds(iceClock, icePort);
+        ice.shareLock(spleef.monitor());   // one monitor for both arena engines: no lock order between them
         ice.enabled(Feature.ICEBALL::on);
         ice.admins(id -> { Player p = plugin.getServer().getPlayer(id); return p != null && p.hasPermission(ADMIN); });
         ice.refusals(id -> {
@@ -1045,8 +1138,8 @@ final class FullMode implements Host {
                 // the last ten seconds tick audibly, higher towards the end
                 for (UUID p : f.players()) {
                     Player player = online(p);
-                    if (player != null) player.playSound(player.getLocation(), "minecraft:block.note_block.hat", 0.8f,
-                            0.9f + (at.esoren.vystormminigames.iceball.IceRounds.FINAL_SECONDS - f.secondsLeft()) * 0.08f);
+                    float pitch = 0.9f + (at.esoren.vystormminigames.iceball.IceRounds.FINAL_SECONDS - f.secondsLeft()) * 0.08f;
+                    if (player != null) threads.player(player, () -> player.playSound(player.getLocation(), "minecraft:block.note_block.hat", 0.8f, pitch));
                 }
             }
             case at.esoren.vystormminigames.iceball.IceRounds.Notice.RoundEnded e -> {
@@ -1088,12 +1181,12 @@ final class FullMode implements Host {
     }
 
     @SuppressWarnings("deprecation") // the String title setter is the one Spigot, Paper and Purpur share
-    private static void title(Player player, String title, String subtitle, int in, int stay, int out) {
-        player.sendTitle(title, subtitle, in, stay, out);
+    private void title(Player player, String title, String subtitle, int in, int stay, int out) {
+        threads.player(player, () -> player.sendTitle(title, subtitle, in, stay, out));
     }
 
-    private static void sound(Player player, String sound, float pitch) {
-        if (player != null) player.playSound(player.getLocation(), sound, 1f, pitch);
+    private void sound(Player player, String sound, float pitch) {
+        if (player != null) threads.player(player, () -> player.playSound(player.getLocation(), sound, 1f, pitch));
     }
 
     /** The action bar of everyone in an ice-ball arena: waiting count or countdown, hearts and time, the watchers' view. */
@@ -1106,8 +1199,8 @@ final class FullMode implements Host {
                 Player player = online(p);
                 if (player == null) continue;
                 if (state == at.esoren.vystormminigames.iceball.IceRounds.State.COUNTDOWN)
-                    lang.actionBar(player, "iceball.bar-countdown", "arena", course.name(), "s", ice.countdownLeft(id));
-                else lang.actionBar(player, "iceball.bar-waiting", "arena", course.name(), "n", ice.joined(id).size(), "min", course.ice().minPlayers());
+                    bar(player, "iceball.bar-countdown", "arena", course.name(), "s", ice.countdownLeft(id));
+                else bar(player, "iceball.bar-waiting", "arena", course.name(), "n", ice.joined(id).size(), "min", course.ice().minPlayers());
             }
             if (state != at.esoren.vystormminigames.iceball.IceRounds.State.RUNNING) continue;
             long secs = ice.secondsLeft(id);
@@ -1118,13 +1211,13 @@ final class FullMode implements Host {
                 if (player == null) continue;
                 int team = ice.team(p);
                 String hearts = String.format(Locale.ROOT, "%.1f", ice.halfHearts(p) / 2.0).replace(".0", "");
-                if (team > 0) lang.actionBar(player, "iceball.bar-team", "hearts", hearts, "hits", ice.hits(p), "time", time,
+                if (team > 0) bar(player, "iceball.bar-team", "hearts", hearts, "hits", ice.hits(p), "time", time,
                         "team", text(player, "iceball.team." + team), "left", String.format(Locale.ROOT, "%.1f", ice.teamHalfHearts(id, team) / 2.0).replace(".0", ""));
-                else lang.actionBar(player, "iceball.bar", "hearts", hearts, "hits", ice.hits(p), "time", time, "left", ice.alive(id).size());
+                else bar(player, "iceball.bar", "hearts", hearts, "hits", ice.hits(p), "time", time, "left", ice.alive(id).size());
             }
             for (UUID p : ice.watching(id)) {
                 Player player = online(p);
-                if (player != null) lang.actionBar(player, "iceball.bar-watching", "time", time, "left", ice.alive(id).size());
+                if (player != null) bar(player, "iceball.bar-watching", "time", time, "left", ice.alive(id).size());
             }
         }
     }
@@ -1151,10 +1244,10 @@ final class FullMode implements Host {
             if (team > 0) {
                 int own = teamScores.getOrDefault(team, 0), other = 0;
                 for (var t : teamScores.entrySet()) if (t.getKey() != team) other = Math.max(other, t.getValue());
-                lang.actionBar(player, key, "score", ranking.get(i).getValue(), "team", text(player, "iceball.team." + team), "teamscore", own,
+                bar(player, key, "score", ranking.get(i).getValue(), "team", text(player, "iceball.team." + team), "teamscore", own,
                         "other", other, "time", clock);
             } else {
-                lang.actionBar(player, key, "score", ranking.get(i).getValue(), "place", i + 1, "of", ranking.size(), "leader", leader, "time", clock);
+                bar(player, key, "score", ranking.get(i).getValue(), "place", i + 1, "of", ranking.size(), "leader", leader, "time", clock);
             }
         }
     }
@@ -1166,12 +1259,20 @@ final class FullMode implements Host {
     private void iceMarkers() {
         for (Course course : courses.all()) {
             if (course.mode() != at.esoren.vystormminigames.course.Mode.ICEBALL || course.state() == Course.State.CLOSED || !Feature.ICEBALL.on()) continue;
-            World world = course.world() == null ? null : plugin.getServer().getWorld(course.world());
-            if (world == null) continue;
+            Location at = anchor(course);
+            // only arenas someone is near (a loaded middle); the particles are made on the arena's region thread
+            if (at == null || !at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) continue;
+            threads.place(at, () -> iceMarkers(course, at.getWorld()));
+        }
+    }
+
+    private void iceMarkers(Course course, World world) {
+        {
             List<Course.Spot> refills = course.refills();
             for (int i = 0; i < refills.size(); i++) {
                 Course.Spot s = refills.get(i);
                 if (!ice.refillReady(course.id(), i) || !world.isChunkLoaded((int) Math.floor(s.feet().x()) >> 4, (int) Math.floor(s.feet().z()) >> 4)) continue;
+                if (!threads.owns(new Location(world, s.feet().x(), s.feet().y(), s.feet().z()))) continue;   // another region's point (Folia)
                 Location spot = new Location(world, s.feet().x(), s.feet().y() + 0.6, s.feet().z());
                 if (s.team() > 0 && course.ice().teamPlay())
                     world.spawnParticle(org.bukkit.Particle.DUST, spot, 8, 0.25, 0.35, 0.25, 0,
@@ -1181,9 +1282,12 @@ final class FullMode implements Host {
             for (var entry : wand.editors().entrySet()) {
                 if (!entry.getValue().equals(course.id())) continue;
                 Player admin = online(entry.getKey());
-                if (admin == null || !admin.getWorld().equals(world) || !admin.hasPermission(ADMIN)) continue;
-                for (Course.Spot s : course.iceSpawns())
-                    admin.spawnParticle(org.bukkit.Particle.END_ROD, new Location(world, s.feet().x(), s.feet().y() + 0.2, s.feet().z()), 3, 0.1, 0.1, 0.1, 0);
+                if (admin == null) continue;
+                threads.player(admin, () -> {
+                    if (!admin.getWorld().equals(world) || !admin.hasPermission(ADMIN)) return;
+                    for (Course.Spot s : course.iceSpawns())
+                        admin.spawnParticle(org.bukkit.Particle.END_ROD, new Location(world, s.feet().x(), s.feet().y() + 0.2, s.feet().z()), 3, 0.1, 0.1, 0.1, 0);
+                });
             }
         }
     }
@@ -1252,7 +1356,7 @@ final class FullMode implements Host {
         core.particle().visuals().particles(admin, org.bukkit.Particle.END_ROD, points, null);
     }
 
-    private final Set<String> scanning = new java.util.HashSet<>();
+    private final Set<String> scanning = ConcurrentHashMap.newKeySet();
 
     @Override public void saveFloor(Player admin, Course arena) {
         if (spleef.busyArena(arena.id()) || scanning.contains(arena.id()) || spleef.stoppable(arena.id())) { say(admin, "spleef.floor.busy", "arena", arena.name()); return; }
@@ -1273,6 +1377,8 @@ final class FullMode implements Host {
             return;
         }
         scanning.add(arena.id());
+        // the floor is read on the arena's region thread (Folia; at once on Paper, Purpur and Spigot)
+        Location place = new Location(world, (min.x() + max.x()) / 2, (min.y() + max.y()) / 2, (min.z() + max.z()) / 2);
         Runnable step = new Runnable() {
             int ticks;
             @Override public void run() {
@@ -1285,11 +1391,15 @@ final class FullMode implements Host {
                     }
                     var floor = scan.step(1000);
                     if (floor != null) { finishFloor(admin, arena, floor); return; }
-                    if (ticks++ % 20 == 0) lang.actionBar(admin, "floor-progress", "arena", arena.name(), "n", scan.progress());
-                    tasks.later(1, this);
+                    if (ticks++ % 20 == 0) bar(admin, "floor-progress", "arena", arena.name(), "n", scan.progress());
+                    tasks.regionLater(place, 1, this);
                     again = true;
                 } catch (at.esoren.vystormminigames.spleef.FloorTemplate.FloorException refused) {
                     say(admin, refused.key(), "arena", arena.name(), "n", refused.value(), "materials", String.join(", ", materials));
+                } catch (RuntimeException outside) {
+                    // a block of another region (Folia: an arena larger than one region): the scan cannot read it
+                    plugin.getLogger().warning("Floor scan of " + arena.id() + " stopped: " + outside);
+                    say(admin, "spleef.floor.no-region", "arena", arena.name());
                 } finally {
                     if (!again) {
                         scanning.remove(arena.id());
@@ -1298,7 +1408,7 @@ final class FullMode implements Host {
                 }
             }
         };
-        step.run();
+        threads.place(place, step);
     }
 
     private void finishFloor(Player admin, Course arena, at.esoren.vystormminigames.spleef.FloorTemplate floor) {
@@ -1337,7 +1447,7 @@ final class FullMode implements Host {
                 for (UUID p : c.queue()) say(online(p), "spleef.countdown-started", "arena", arena, "s", c.seconds());
             }
             case at.esoren.vystormminigames.spleef.SpleefRounds.Notice.Countdown c -> {
-                for (UUID p : c.queue()) { Player player = online(p); if (player != null) lang.actionBar(player, "spleef.countdown-bar", "arena", arena, "s", c.secondsLeft()); }
+                for (UUID p : c.queue()) { Player player = online(p); if (player != null) bar(player, "spleef.countdown-bar", "arena", arena, "s", c.secondsLeft()); }
             }
             case at.esoren.vystormminigames.spleef.SpleefRounds.Notice.CountdownCancelled c -> {
                 for (UUID p : c.queue()) say(online(p), "spleef.countdown-cancelled", "arena", arena);
@@ -1352,7 +1462,7 @@ final class FullMode implements Host {
                 String name = names(List.of(o.player()));
                 say(online(o.player()), "spleef.you-out", "arena", arena, "reason", text(online(o.player()), "spleef.why." + o.why().name().toLowerCase(Locale.ROOT).replace('_', '-')));
                 Player spectator = online(o.player());
-                if (spectator != null && spleef.watchingNow(o.player())) playerMenu.chatActions(spectator);
+                if (spectator != null && spleef.watchingNow(o.player())) threads.player(spectator, () -> playerMenu.chatActions(spectator));
                 for (UUID p : o.roster()) if (!p.equals(o.player()) && inRound(p, o.arena())) say(online(p), "spleef.out", "name", name, "left", o.left());
             }
             case at.esoren.vystormminigames.spleef.SpleefRounds.Notice.RoundEnded e -> {
@@ -1402,8 +1512,8 @@ final class FullMode implements Host {
                     visible.put(id, previous);
                     continue;
                 }
-                if (rim >= 0) lang.actionBar(p, "off-floor-warning", "s", rim);
-                else lang.actionBar(p, decay > 0 ? "spleef.bar" : "spleef.bar-decay", "arena", course.name(), "left", left, "s", decay);
+                if (rim >= 0) bar(p, "off-floor-warning", "s", rim);
+                else bar(p, decay > 0 ? "spleef.bar" : "spleef.bar-decay", "arena", course.name(), "left", left, "s", decay);
                 visible.put(id, new SentBar(value, now));
             }
         }

@@ -205,6 +205,12 @@ menu:
   chat-header: "<gold>Offene Strecken (/games play STRECKE):"
   chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} spielen"
 course:
+  remove-time: "Zeit entfernen:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Diese Zeit entfernen?"
+  remove-time-confirm: "Die Zeit von {player} auf {course} wird aus der Bestenliste entfernt."
+  remove-time-done: "<green>Die Zeit von {player} auf {course} wurde entfernt."
+  remove-time-gone: "<red>Diese Zeit steht nicht mehr in der Bestenliste."
   menu-title: "Strecke"
   unknown: "Diese Strecke gibt es nicht mehr."
   title: "Strecke {course}"

@@ -35,9 +35,14 @@ public final class SpleefListeners {
     private final Plugin plugin;
     private final SpleefRounds rounds;
     private final BukkitRoundPort port;
-    private final Consumer<Runnable> nextTick;
+    private final java.util.function.BiConsumer<Player, Runnable> nextTick;
 
     public SpleefListeners(Plugin plugin, SpleefRounds rounds, BukkitRoundPort port, Consumer<Runnable> nextTick) {
+        this(plugin, rounds, port, (player, task) -> nextTick.accept(task));
+    }
+
+    /** {@code nextTick} runs work for a player on his next tick, on his thread (Folia: his region). */
+    public SpleefListeners(Plugin plugin, SpleefRounds rounds, BukkitRoundPort port, java.util.function.BiConsumer<Player, Runnable> nextTick) {
         this.plugin = plugin;
         this.rounds = rounds;
         this.port = port;
@@ -82,6 +87,8 @@ public final class SpleefListeners {
         UUID id = player.getUniqueId();
         Location to = event.getTo();
         if (to == null || !rounds.busy(id)) return;
+        // an own teleport (or a round start handed to the player's thread) is still on the way: the old place does not count
+        if (at.esoren.vystormminigames.Teleports.landing(id)) return;
         Optional<Course> course = rounds.courseOf(id);
         if (course.isEmpty()) return;
         Course arena = course.get();
@@ -131,6 +138,6 @@ public final class SpleefListeners {
     void respawn(PlayerRespawnEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         if (!port.waitsForRespawn(id)) return;
-        nextTick.accept(() -> port.respawned(id));
+        nextTick.accept(event.getPlayer(), () -> port.respawned(id));
     }
 }

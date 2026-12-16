@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-12-16
+
+- Runs on Folia: jump and run, elytra, spleef and ice-ball rounds play there. Each arena runs on the thread of its own region and each player on his own; teleports into and out of a game wait until the player has landed. Off on Folia, with one console line: the `pushing` course rule cannot switch pushing off and ice-ball team names are not coloured, because Folia has no shared scoreboard for the teams. Paper, Purpur and Spigot keep everything as before.
+- Requires Vystorm Core 0.88.0 or newer.
+- Course menu (screen and chest): the five best times of a course each have a remove button with a confirmation, so an admin can take out one cheated or bugged run without resetting the whole leaderboard. The player's next run counts again as usual.
+
 ## 0.5.1 — 2026-12-12
 
 - Minecraft 1.20.6 only: a click on a course in the `/games` menu starts it again. Before, nothing happened; `/games play COURSE` was not affected.

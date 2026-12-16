@@ -24,7 +24,7 @@ public final class IceTeams {
 
     private final Supplier<Scoreboard> board;
     /** Player name -> the scoreboard team the player was in before the round. */
-    private final Map<UUID, String> before = new HashMap<>();
+    private final Map<UUID, String> before = new java.util.concurrent.ConcurrentHashMap<>();
 
     public IceTeams(Supplier<Scoreboard> board) { this.board = board; }
 

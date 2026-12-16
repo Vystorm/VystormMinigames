@@ -13,3 +13,4 @@ permissions:
   vystormminigames.admin:
     description: Create, edit, open, close and test courses; run draft courses.
     default: op
+folia-supported: true

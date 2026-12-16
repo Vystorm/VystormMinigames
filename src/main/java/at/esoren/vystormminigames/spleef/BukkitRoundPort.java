@@ -1,5 +1,7 @@
 package at.esoren.vystormminigames.spleef;
 
+import at.esoren.vystormminigames.Teleports;
+import at.esoren.vystormminigames.Threads;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.Vec;
 import at.esoren.vystormminigames.run.MoveAdapter;
@@ -31,7 +33,8 @@ import org.bukkit.plugin.Plugin;
  * the arena tool and snowballs, survival, and puts the player on the spawn. An out player watches as a spectator
  * inside the arena (switch "spectators in spleef") or gets everything back at once. A dead player is restored after
  * the respawn. Floor blocks are written without physics; the arena's floor chunks stay loaded (plugin chunk tickets)
- * from a round start until the floor is whole again. Server thread.
+ * from a round start until the floor is whole again. Work for a player runs on his thread and block writes on their
+ * chunk's thread (see {@link #threads}).
  */
 public final class BukkitRoundPort implements SpleefRounds.Port {
     private final Plugin plugin;
@@ -40,15 +43,27 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
     private final FloorStore floors;
     private final Function<String, Optional<FloorTemplate>> templates;
     private final BooleanSupplier spectators;
-    private final Map<String, BlockData> blockData = new HashMap<>();
+    private final Map<String, BlockData> blockData = new java.util.concurrent.ConcurrentHashMap<>();
     /** Players to restore after their respawn (a dead player cannot be restored or teleported). */
-    private final Map<UUID, Course> afterRespawn = new HashMap<>();
+    private final Map<UUID, Course> afterRespawn = new java.util.concurrent.ConcurrentHashMap<>();
     /** Players we teleport right now (spawns, watch point): not a foreign teleport. */
-    private final Set<UUID> ownTeleport = new HashSet<>();
+    private final Set<UUID> ownTeleport = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private BiConsumer<Player, Course> prepare = (p, c) -> {}, unprepare = (p, c) -> {};
     private Consumer<Player> saveFailed = p -> {};
-    /** The arena of the restore that runs right now (where the restored player stands: its exit point if set). */
-    private Course restoring;
+    /** The arena of the restore that runs right now on this thread (where the restored player stands: its exit point if set). */
+    private final ThreadLocal<Course> restoring = new ThreadLocal<>();
+    private Threads threads = Threads.INLINE;
+    private Consumer<UUID> beginFailed = id -> {};
+
+    /**
+     * Where player and block work runs. The engine ticks an arena on its region's thread; a player who stands in
+     * another region (Folia) is started, put out and given back on his own thread, a block outside the region is
+     * written on its chunk's thread. On Paper, Purpur and Spigot everything runs at once, as before.
+     */
+    public void threads(Threads value) { threads = value == null ? Threads.INLINE : value; }
+
+    /** A round start handed to the player's thread failed (see {@link SpleefRounds#beginFailed}). */
+    public void onBeginFailed(Consumer<UUID> sink) { beginFailed = sink == null ? id -> {} : sink; }
 
     public BukkitRoundPort(Plugin plugin, Sessions sessions, Function<Player, PlayerPort> ports, FloorStore floors,
                            Function<String, Optional<FloorTemplate>> templates, BooleanSupplier spectators) {
@@ -68,6 +83,22 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
     private Server server() { return plugin.getServer(); }
 
     @Override public boolean begin(UUID id, Course arena, Course.Exit spawn) {
+        Player player = server().getPlayer(id);
+        if (player == null || threads.owns(player)) return beginNow(id, arena, spawn);
+        // he stands in another region (Folia): the start runs on his thread; until he stands on the spawn his moves
+        // from the old place do not count
+        Teleports.hold(id);
+        threads.player(player, () -> {
+            boolean began = false;
+            try { began = beginNow(id, arena, spawn); }
+            catch (RuntimeException failed) { plugin.getLogger().warning("Spleef " + arena.id() + ": " + failed); }
+            finally { Teleports.release(id); }
+            if (!began) beginFailed.accept(id);
+        });
+        return true;
+    }
+
+    private boolean beginNow(UUID id, Course arena, Course.Exit spawn) {
         Player player = server().getPlayer(id);
         World world = arena.world() == null ? null : server().getWorld(arena.world());
         if (player == null || world == null || player.isDead()) return false;
@@ -101,6 +132,15 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
 
     @Override public boolean eliminated(UUID id, Course arena) {
         Player player = server().getPlayer(id);
+        if (player == null || threads.owns(player)) return eliminatedNow(id, arena);
+        // he is out somewhere else (Folia): what happens is decided now, done on his thread
+        boolean watches = !player.isDead() && spectators.getAsBoolean();
+        threads.player(player, () -> eliminatedNow(id, arena));
+        return watches;
+    }
+
+    private boolean eliminatedNow(UUID id, Course arena) {
+        Player player = server().getPlayer(id);
         if (player == null) return false;
         if (player.isDead()) { afterRespawn.put(id, arena); return false; }
         unprepare.accept(player, arena);
@@ -132,13 +172,17 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
     @Override public void restore(UUID id, Course arena) {
         Player player = server().getPlayer(id);
         if (player == null) return;   // the snapshot stays; Sessions.onJoin gives it back at the next join
+        threads.player(player, () -> restoreNow(player, id, arena));
+    }
+
+    private void restoreNow(Player player, UUID id, Course arena) {
         if (player.isDead()) { afterRespawn.put(id, arena); return; }
         afterRespawn.remove(id);
         unprepare.accept(player, arena);
-        Course before = restoring;
-        restoring = arena;
+        Course before = restoring.get();
+        restoring.set(arena);
         try { sessions.end(id, ports.apply(player)); }
-        finally { restoring = before; }
+        finally { restoring.set(before); }
     }
 
     /** Whether a player waits for the respawn to be restored. */
@@ -155,7 +199,7 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
      * player was when the round started. Only while this port restores; everyone else is left as saved.
      */
     public PlayerState place(UUID id, PlayerState saved) {
-        Course arena = restoring;
+        Course arena = restoring.get();
         if (arena == null || saved == null || arena.exit().isEmpty() || arena.world() == null) return saved;
         Course.Exit exit = arena.exit().get();
         return saved.at(arena.world(), exit.feet().x(), exit.feet().y(), exit.feet().z(), exit.yaw(), exit.pitch());
@@ -165,6 +209,7 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
         World world = server().getWorld(arena.world());
         if (world == null) return false;
         int x = (int) Math.floor(feet.x()), y = (int) Math.floor(feet.y()), z = (int) Math.floor(feet.z());
+        if (!threads.owns(new Location(world, x, y, z))) return true;   // another region's blocks (Folia): taken as clear
         return world.getBlockAt(x, y - 1, z).getType().isSolid()
                 && world.getBlockAt(x, y, z).isPassable() && world.getBlockAt(x, y + 1, z).isPassable();
     }
@@ -179,7 +224,7 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
         BlockData value = blockData.computeIfAbsent(data, d -> {
             try { return server().createBlockData(d); } catch (IllegalArgumentException unknown) { return Material.AIR.createBlockData(); }
         });
-        world.getBlockAt(x, y, z).setBlockData(value, false);
+        threads.place(new Location(world, x, y, z), () -> world.getBlockAt(x, y, z).setBlockData(value, false));
     }
 
     @Override public void marker(String arena, boolean round) {
@@ -187,7 +232,7 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
         templates.apply(arena).ifPresent(floor -> tickets(arena, floor, round));
     }
 
-    private final Map<String, String> worlds = new HashMap<>();
+    private final Map<String, String> worlds = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The world of an arena (tickets are added and removed in the same world). */
     public void world(String arena, String world) { if (world != null) worlds.put(arena, world); }
@@ -196,10 +241,13 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
         World world = worlds.get(arena) == null ? null : server().getWorld(worlds.get(arena));
         if (world == null) return;
         for (int[] chunk : floor.chunks()) {
-            try {
-                if (add) world.addPluginChunkTicket(chunk[0], chunk[1], plugin);
-                else world.removePluginChunkTicket(chunk[0], chunk[1], plugin);
-            } catch (RuntimeException ignored) { /* a world that went away */ }
+            int cx = chunk[0], cz = chunk[1];
+            threads.place(new Location(world, cx << 4, 0, cz << 4), () -> {
+                try {
+                    if (add) world.addPluginChunkTicket(cx, cz, plugin);
+                    else world.removePluginChunkTicket(cx, cz, plugin);
+                } catch (RuntimeException ignored) { /* a world that went away */ }
+            });
         }
     }
 
@@ -210,5 +258,5 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
         finally { ownTeleport.remove(player.getUniqueId()); }
     }
 
-    public boolean ownTeleport(UUID id) { return ownTeleport.contains(id); }
+    public boolean ownTeleport(UUID id) { return ownTeleport.contains(id) || Teleports.landing(id); }
 }

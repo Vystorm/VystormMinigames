@@ -672,6 +672,30 @@ class RunManagerTest {
         return (RunEvents.RunAbortedEvent) events.stream().filter(e -> e instanceof RunEvents.RunAbortedEvent).reduce((a, b) -> b).orElseThrow();
     }
 
+    @Test void onRunner_handsTheTickAndAbortsToTheRunnersThread() {
+        var handed = new ArrayList<Runnable>();
+        runs.onRunner((id, work) -> handed.add(work));
+        course.rules(course.rules().with("timeLimitSeconds", 5));
+        walk(5, 12);
+        clock.addAndGet(6_000 * MS);
+        runs.tick();
+        assertTrue(runs.run(p).isPresent(), "nothing happens before the runner's thread runs it");
+        assertEquals(1, handed.size());
+        handed.remove(0).run();
+        assertTrue(runs.run(p).isEmpty());
+        assertEquals(RunManager.AbortReason.TIME_LIMIT, aborted().reason());
+    }
+
+    @Test void tickOfOnePlayer_timeLimitAbortsOnlyHim() {
+        course.rules(course.rules().with("timeLimitSeconds", 5));
+        walk(5, 12);
+        clock.addAndGet(6_000 * MS);
+        runs.tick(UUID.randomUUID());
+        assertTrue(runs.run(p).isPresent(), "a stranger's tick");
+        runs.tick(p);
+        assertTrue(runs.run(p).isEmpty());
+    }
+
     private RunEvents.RunFinishedEvent finished() {
         return (RunEvents.RunFinishedEvent) events.stream().filter(e -> e instanceof RunEvents.RunFinishedEvent).reduce((a, b) -> b).orElseThrow();
     }

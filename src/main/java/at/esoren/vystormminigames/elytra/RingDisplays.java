@@ -38,7 +38,7 @@ public final class RingDisplays {
     private final Predicate<Course> shown;
     private record Audience(String course, UUID viewer) {}
     private java.util.function.Function<Course, Set<UUID>> draftViewers;
-    public void draftViewers(java.util.function.Function<Course, Set<UUID>> viewers) { draftViewers = viewers; }
+    public synchronized void draftViewers(java.util.function.Function<Course, Set<UUID>> viewers) { draftViewers = viewers; }
     private final Map<Audience, Map<Integer, Entry>> rings = new HashMap<>();
     private record Target(UUID runner, int index) {}
     private final Map<Target, Highlight> highlights = new HashMap<>();
@@ -57,7 +57,7 @@ public final class RingDisplays {
     }
 
     /** Brings the displays in line with the courses: spawns what is missing and loaded, removes what is not shown. */
-    public void sync(Collection<Course> courses) {
+    public synchronized void sync(Collection<Course> courses) {
         Map<String, Course> byId = new HashMap<>();
         for (Course c : courses) byId.put(c.id(), c);
         Set<Audience> audiences = new HashSet<>();
@@ -101,11 +101,11 @@ public final class RingDisplays {
     }
 
     /** The runner's next ring is now this gate: the highlight moves there (or waits until its chunk is loaded). */
-    public void next(UUID runner, Course course, int gateIndex) {
+    public synchronized void next(UUID runner, Course course, int gateIndex) {
         next(runner, course, List.of(gateIndex));
     }
 
-    public void next(UUID runner, Course course, List<Integer> indices) {
+    public synchronized void next(UUID runner, Course course, List<Integer> indices) {
         Set<Target> desired = new HashSet<>();
         if (course.mode() == Mode.ELYTRA) for (int i : indices) {
             if (i < 0 || i >= course.gates().size()) continue;
@@ -131,7 +131,7 @@ public final class RingDisplays {
     /** The highlight sits just outside the ring so it shows over the ring's own displays. */
     static GateShape.Ring enlarged(GateShape.Ring ring) { return new GateShape.Ring(ring.centre(), ring.normal(), ring.radius() + 0.35); }
 
-    public void endRun(UUID runner) {
+    public synchronized void endRun(UUID runner) {
         for (Target target : Set.copyOf(highlights.keySet())) if (target.runner().equals(runner)) removeHighlight(target);
     }
 
@@ -141,13 +141,13 @@ public final class RingDisplays {
     }
 
     /** Everything removed (plugin disabled). */
-    public void removeAll() {
+    public synchronized void removeAll() {
         for (Audience id : Set.copyOf(rings.keySet())) removeCourse(id);
         for (Target target : Set.copyOf(highlights.keySet())) removeHighlight(target);
     }
 
     /** Number of rings with displays (for tests and the status line). */
-    public int ringCount() {
+    public synchronized int ringCount() {
         int n = 0;
         for (Map<Integer, Entry> e : rings.values()) n += e.size();
         return n;

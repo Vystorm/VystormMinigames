@@ -410,7 +410,7 @@ public final class CourseMenu {
     Ui.Section gates(PanelContext ctx, Course course) {
         Ui.Section section = Ui.section(ctx.text("course.gates"));
         section.child(Ui.button("gate.add").label(ctx.text("qol.gate")).onClick(a -> {
-            a.closeAndThen(p -> host.nextTick(() -> host.openGateForm(p, course)));
+            a.closeAndThen(p -> host.nextTick(p, () -> host.openGateForm(p, course)));
             return Result.ok();
         }));
         if (course.gates().isEmpty()) section.child(Ui.text(ctx.text("course.no-gates")));
@@ -441,7 +441,7 @@ public final class CourseMenu {
 
     /** "Test run" in the screen: starts one tick later, once the closed screen has let the admin off its seat. */
     void testRunAfterScreen(Player player, String courseId) {
-        host.nextTick(() -> {
+        host.nextTick(player, () -> {
             if (player.isOnline()) host.courses().editable(courseId).ifPresent(c -> host.startRun(player, c, RunManager.StartCause.TEST));
         });
     }
@@ -466,14 +466,38 @@ public final class CourseMenu {
                         }),
                 Ui.button("action.reset-board").label(ctx.text("course.reset-board")).danger()
                         .confirm(ctx.text("course.reset-confirm-title"), ctx.text("course.reset-confirm", "course", course.name()))
-                        .onClick(a -> { host.boards().reset(course.id()); a.refresh(); return Result.ok(ctx.text("course.reset-done", "course", course.name())); })));
+                        .onClick(a -> { host.boards().reset(course.id()); a.refresh(); return Result.ok(ctx.text("course.reset-done", "course", course.name())); })),
+                removeTimes(ctx, course));
+    }
+
+    /** Shown times an admin may remove one by one (a cheated or bugged run), each with a confirmation. */
+    static final int REMOVABLE_TIMES = 5;
+
+    Ui.Box removeTimes(PanelContext ctx, Course course) {
+        List<at.esoren.vystormminigames.board.Leaderboards.Entry> top = host.boards().top(course.id(), REMOVABLE_TIMES);
+        Ui.Box row = Ui.row().wrap();
+        if (top.isEmpty()) return row;
+        row.child(Ui.text(ctx.text("course.remove-time")));
+        int rank = 0;
+        for (var entry : top) {
+            rank++;
+            String shown = ctx.text("course.remove-time-entry", "rank", rank, "player", entry.name(), "time", at.esoren.vystormminigames.board.Times.format(entry.millis()));
+            row.child(Ui.button("action.remove-time." + entry.player()).label(shown).danger()
+                    .confirm(ctx.text("course.remove-time-title"), ctx.text("course.remove-time-confirm", "player", entry.name(), "course", course.name()))
+                    .onClick(a -> {
+                        boolean removed = host.boards().removePlayer(course.id(), entry.player());
+                        a.refresh();
+                        return removed ? Result.ok(ctx.text("course.remove-time-done", "player", entry.name(), "course", course.name())) : Result.error(ctx.text("course.remove-time-gone"));
+                    }));
+        }
+        return row;
     }
 
     /** The actions of an arena: test round, open or close, end the round now, reset the statistics. */
     private Ui.Section arenaActions(PanelContext ctx, Course course, Ui.Section section, boolean open) {
         return section.children(Ui.row().children(
                 Ui.button("action.test").label(ctx.text("spleef.menu.test")).primary().tooltip(ctx.text("spleef.menu.test-desc"))
-                        .onClick(a -> { a.closeAndThen(p -> host.nextTick(() -> { if (p.isOnline()) {
+                        .onClick(a -> { a.closeAndThen(p -> host.nextTick(p, () -> { if (p.isOnline()) {
                             if (course.mode() == at.esoren.vystormminigames.course.Mode.ICEBALL) GamesCommand.testIce(host, p, course);
                             else GamesCommand.testRound(host, p, course);
                         } })); return Result.ok(); }),

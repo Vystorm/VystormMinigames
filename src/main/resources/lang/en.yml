@@ -205,6 +205,12 @@ menu:
   chat-header: "<gold>Open courses (/games play COURSE):"
   chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} playing"
 course:
+  remove-time: "Remove a time:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Remove this time?"
+  remove-time-confirm: "The time of {player} on {course} is removed from the leaderboard."
+  remove-time-done: "<green>The time of {player} on {course} was removed."
+  remove-time-gone: "<red>That time is no longer on the leaderboard."
   menu-title: "Course"
   unknown: "This course does not exist any more."
   title: "Course {course}"

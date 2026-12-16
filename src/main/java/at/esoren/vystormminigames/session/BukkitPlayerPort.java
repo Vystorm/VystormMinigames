@@ -61,7 +61,15 @@ public final class BukkitPlayerPort implements PlayerPort {
         ItemStack offHand = stack(s.offHand(), "off-hand");
         ItemStack cursor = stack(s.cursor(), "cursor");
         World world = s.world() == null ? null : Bukkit.getWorld(s.world());
-        if (world == null || !player.teleport(new Location(world, s.x(), s.y(), s.z(), s.yaw(), s.pitch())))
+        if (world == null) throw new IllegalStateException("Cannot return player to saved destination in " + s.world());
+        // synchronous where the server can (the answer is known here, as always); Folia: the teleport lands later, and
+        // the rest of the state is set meanwhile on this (the player's) thread
+        boolean[] returned = {false};
+        var moved = at.esoren.vystormminigames.Teleports.teleport(player, new Location(world, s.x(), s.y(), s.z(), s.yaw(), s.pitch()), ok -> {
+            if (!ok && returned[0]) Bukkit.getLogger().warning("[VystormMinigames] Could not return " + player.getName() + " to the saved place in " + s.world() + ".");
+        });
+        returned[0] = true;
+        if (moved.isDone() && !Boolean.TRUE.equals(moved.getNow(false)))
             throw new IllegalStateException("Cannot return player to saved destination in " + s.world());
         inv.setStorageContents(storage);
         inv.setArmorContents(armour);

@@ -12,9 +12,11 @@ public final class TickClock implements LongSupplier {
     /** One server tick in the engine's nanoseconds. */
     public static final long TICK_NANOS = 50_000_000L;
 
-    private long ticks;
+    /** Written by the one clock task (Folia: the global region), read by the arenas' region threads. */
+    private volatile long ticks;
 
     /** One server tick has passed (call once per tick, before the engine's tick). */
+    @SuppressWarnings("NonAtomicOperationOnVolatileField") // one writer
     public void advance() { ticks++; }
 
     public long ticks() { return ticks; }

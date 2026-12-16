@@ -33,7 +33,7 @@ import org.bukkit.plugin.Plugin;
 public final class CourseProtection {
     public static final String REGION_KIND = "minigame";
 
-    private final java.util.Map<Player, Long> lastDenial = new java.util.WeakHashMap<>();
+    private final java.util.Map<Player, Long> lastDenial = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private final Plugin plugin;
     private final Function<Location, Optional<String>> courseAt;
     private final BiPredicate<Player, String> mayEdit;

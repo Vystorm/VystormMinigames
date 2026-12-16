@@ -205,6 +205,12 @@ menu:
   chat-header: "<gold>Parcours ouverts (/games play PARCOURS) :"
   chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} joueurs"
 course:
+  remove-time: "Retirer un temps :"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Retirer ce temps ?"
+  remove-time-confirm: "Le temps de {player} sur {course} est retiré du classement."
+  remove-time-done: "<green>Le temps de {player} sur {course} a été retiré."
+  remove-time-gone: "<red>Ce temps n'est plus dans le classement."
   menu-title: "Parcours"
   unknown: "Ce parcours n'existe plus."
   title: "Parcours {course}"

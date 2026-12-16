@@ -125,24 +125,38 @@ public final class SpleefRounds {
     private final Port port;
     private final Map<String, Round> rounds = new LinkedHashMap<>();
     private final Map<String, FloorTemplate> floors = new HashMap<>();
-    private final Map<UUID, String> where = new HashMap<>();
+    private final Map<UUID, String> where = new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * The engine's monitor. Rounds are ticked on their arena's region thread and players' events arrive on their own
+     * threads (Folia), so every public method holds it; {@link #busy} and {@link #arenaOf} read a concurrent map
+     * without it (other engines ask them inside their own monitor). Spleef and ice-ball share one monitor, so no
+     * order between two of them can deadlock.
+     */
+    private Object lock = this;
+
+    /** Shares the monitor with another engine (before the first use). */
+    public void shareLock(Object shared) { lock = shared == null ? this : shared; }
+
+    /** The engine's monitor (for {@link #shareLock} of the next engine). */
+    public Object monitor() { return lock; }
+
     private Consumer<Notice> notices = n -> {};
     private BooleanSupplier enabled = () -> true;
     private Function<UUID, JoinResult> refusals = p -> null;
     private Predicate<UUID> admins = p -> false;
     private Random random = new Random();
     private final Set<UUID> rematches = new HashSet<>();
-    public boolean rematch(UUID player, boolean enabled) {
+    public boolean rematch(UUID player, boolean enabled) { synchronized (lock) {
         if (!enabled && rematches.remove(player)) return true;
         Round r = roundOf(player);
         if (r == null || r.test || !r.roster.contains(player)) return false;
         if (enabled) rematches.add(player); else rematches.remove(player);
         return true;
-    }
+    }}
     private java.util.function.BiConsumer<UUID, Long> rimHint = (player, seconds) -> {};
-    public void rimHint(java.util.function.BiConsumer<UUID, Long> hint) { rimHint = hint; }
+    public void rimHint(java.util.function.BiConsumer<UUID, Long> hint) { synchronized (lock) { rimHint = hint; }}
     private Predicate<String> scanning = id -> false;
-    public void scanning(Predicate<String> value) { scanning = value; }
+    public void scanning(Predicate<String> value) { synchronized (lock) { scanning = value; }}
     private int restoreBudget = 1000;
 
     public SpleefRounds(LongSupplier nanoClock, Port port) {
@@ -152,35 +166,35 @@ public final class SpleefRounds {
 
     // ------------------------------------------------------------------ wiring
 
-    public void notices(Consumer<Notice> sink) { notices = sink == null ? n -> {} : sink; }
+    public void notices(Consumer<Notice> sink) { synchronized (lock) { notices = sink == null ? n -> {} : sink; }}
     /** Whether the spleef switch is on. */
-    public void enabled(BooleanSupplier on) { enabled = on; }
+    public void enabled(BooleanSupplier on) { synchronized (lock) { enabled = on; }}
     /** Reasons the server knows to refuse a join (in a run, dead, in a vehicle); null = none. */
-    public void refusals(Function<UUID, JoinResult> r) { refusals = r; }
+    public void refusals(Function<UUID, JoinResult> r) { synchronized (lock) { refusals = r; }}
     /** Who may join draft arenas and start test rounds. */
-    public void admins(Predicate<UUID> a) { admins = a; }
-    public void random(Random r) { random = r; }
+    public void admins(Predicate<UUID> a) { synchronized (lock) { admins = a; }}
+    public void random(Random r) { synchronized (lock) { random = r; }}
     /** Floor blocks written per tick while restoring. */
-    public void restoreBudget(int blocks) { restoreBudget = Math.max(1, blocks); }
+    public void restoreBudget(int blocks) { synchronized (lock) { restoreBudget = Math.max(1, blocks); }}
 
     /** The saved floor of an arena (null removes it). */
-    public void floor(String arena, FloorTemplate floor) {
+    public void floor(String arena, FloorTemplate floor) { synchronized (lock) {
         if (floor == null) floors.remove(arena); else floors.put(arena, floor);
-    }
+    }}
 
-    public void scanEnded(String arena) {
+    public void scanEnded(String arena) { synchronized (lock) {
         Round round = rounds.get(arena);
         if (round != null && enabled.getAsBoolean() && round.course.state() != Course.State.CLOSED) maybeCountdown(round);
-    }
+    }}
 
-    public Optional<FloorTemplate> floor(String arena) { return Optional.ofNullable(floors.get(arena)); }
+    public Optional<FloorTemplate> floor(String arena) { synchronized (lock) { return Optional.ofNullable(floors.get(arena)); }}
 
     /**
      * Follows the loaded courses: new arenas get a round state; an arena that is gone, closed or no longer a spleef
      * arena ends its round (void, everyone restored, floor restored at once) and drops its queue; the others go on with
      * the new course object. With the switch off every round ends.
      */
-    public void sync(Collection<Course> courses) {
+    public void sync(Collection<Course> courses) { synchronized (lock) {
         Map<String, Course> arenas = new HashMap<>();
         for (Course c : courses) if (c.mode() == Mode.SPLEEF) arenas.put(c.id(), c);
         for (Round r : List.copyOf(rounds.values())) {
@@ -196,41 +210,41 @@ public final class SpleefRounds {
             if (!enabled.getAsBoolean() || now.state() == Course.State.CLOSED) stop(r);
         }
         for (Course c : arenas.values()) rounds.computeIfAbsent(c.id(), id -> new Round(c));
-    }
+    }}
 
     /** At the start: an arena whose marker survived a crash restores its floor before anything else. */
-    public void recover(String arena) {
+    public void recover(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         if (r == null) return;
         r.state = State.RESTORING;
         r.cursor = new FloorTemplate.Cursor();
-    }
+    }}
 
     // ------------------------------------------------------------------ views
 
-    public Optional<State> state(String arena) { return Optional.ofNullable(rounds.get(arena)).map(r -> r.state); }
-    public List<UUID> queue(String arena) { Round r = rounds.get(arena); return r == null ? List.of() : List.copyOf(r.queue); }
-    public Set<UUID> alive(String arena) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.alive); }
-    public Set<UUID> watching(String arena) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.out); }
+    public Optional<State> state(String arena) { synchronized (lock) { return Optional.ofNullable(rounds.get(arena)).map(r -> r.state); }}
+    public List<UUID> queue(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? List.of() : List.copyOf(r.queue); }}
+    public Set<UUID> alive(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.alive); }}
+    public Set<UUID> watching(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.out); }}
     /** The players of the running (or ending) round of an arena: alive, out and done. */
-    public Set<UUID> roster(String arena) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.roster); }
+    public Set<UUID> roster(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r == null ? Set.of() : Set.copyOf(r.roster); }}
     /** Seconds left in the countdown (0 when none runs). */
-    public int countdownLeft(String arena) {
+    public int countdownLeft(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         if (r == null || r.state != State.COUNTDOWN) return 0;
         return (int) Math.max(0, (r.countdownEnd - clock.getAsLong() + 999_999_999L) / 1_000_000_000L);
-    }
+    }}
     /** Seconds since the round started (0 when none runs). */
-    public long secondsRunning(String arena) {
+    public long secondsRunning(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         return r == null || r.state != State.RUNNING ? 0 : (clock.getAsLong() - r.startedAt) / 1_000_000_000L;
-    }
+    }}
     /** Seconds until the floor starts to vanish (negative when it already does; 0 when no round runs). */
-    public long secondsToDecay(String arena) {
+    public long secondsToDecay(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         return r == null || r.state != State.RUNNING ? 0 : r.course.spleef().decaySeconds() - secondsRunning(arena);
-    }
-    public boolean test(String arena) { Round r = rounds.get(arena); return r != null && r.test; }
+    }}
+    public boolean test(String arena) { synchronized (lock) { Round r = rounds.get(arena); return r != null && r.test; }}
 
     /** The arena a player is queued in or plays in. */
     public Optional<String> arenaOf(UUID player) { return Optional.ofNullable(where.get(player)); }
@@ -239,56 +253,56 @@ public final class SpleefRounds {
     public boolean busy(UUID player) { return where.containsKey(player); }
 
     /** Whether the player is alive in a running round. */
-    public boolean playing(UUID player) {
+    public boolean playing(UUID player) { synchronized (lock) {
         Round r = roundOf(player);
         return r != null && r.state == State.RUNNING && r.alive.contains(player);
-    }
+    }}
 
     /** Whether the player is out and watches the rest of the round. */
-    public boolean watchingNow(UUID player) { Round r = roundOf(player); return r != null && r.out.contains(player); }
+    public boolean watchingNow(UUID player) { synchronized (lock) { Round r = roundOf(player); return r != null && r.out.contains(player); }}
 
     /** The rules an alive player of a running round plays under (empty for everyone else). */
-    public Optional<Rules> rulesOf(UUID player) {
+    public Optional<Rules> rulesOf(UUID player) { synchronized (lock) {
         Round r = roundOf(player);
         return r != null && r.state == State.RUNNING && r.alive.contains(player) ? Optional.of(r.course.rules()) : Optional.empty();
-    }
+    }}
 
     /** The arena course of an alive or watching player. */
-    public Optional<Course> courseOf(UUID player) {
+    public Optional<Course> courseOf(UUID player) { synchronized (lock) {
         Round r = roundOf(player);
         return r == null || !r.roster.contains(player) ? Optional.empty() : Optional.of(r.course);
-    }
+    }}
 
     /** Whether this player may break this block now: alive in a running round and a floor block of its arena. */
-    public boolean mayBreak(UUID player, int x, int y, int z) {
+    public boolean mayBreak(UUID player, int x, int y, int z) { synchronized (lock) {
         Round r = roundOf(player);
         if (r == null || r.state != State.RUNNING || !r.alive.contains(player)) return false;
         FloorTemplate floor = floors.get(r.id);
         return floor != null && floor.floor(x, y, z);
-    }
+    }}
 
     /** Whether a round of this arena is running, ending or restoring (the floor must not be saved then). */
-    public int restorePercent(String arena) {
+    public int restorePercent(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         FloorTemplate floor = floors.get(arena);
         return r == null || r.cursor == null || floor == null ? 0 : r.cursor.written() * 100 / Math.max(1, floor.size());
-    }
+    }}
 
-    public boolean busyArena(String arena) {
+    public boolean busyArena(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         return r != null && r.state != State.WAITING && r.state != State.COUNTDOWN;
-    }
+    }}
 
-    public boolean stoppable(String arena) {
+    public boolean stoppable(String arena) { synchronized (lock) {
         State state = state(arena).orElse(State.WAITING);
         return state == State.RUNNING || state == State.COUNTDOWN;
-    }
+    }}
 
     private Round roundOf(UUID player) { String id = where.get(player); return id == null ? null : rounds.get(id); }
 
     // ------------------------------------------------------------------ players
 
-    public JoinResult join(UUID player, Course arena) {
+    public JoinResult join(UUID player, Course arena) { synchronized (lock) {
         if (arena.mode() != Mode.SPLEEF) return JoinResult.NOT_AN_ARENA;
         if (!enabled.getAsBoolean()) return JoinResult.FEATURE_OFF;
         String at = where.get(player);
@@ -306,10 +320,10 @@ public final class SpleefRounds {
         notices.accept(new Notice.Queued(r.id, player, r.queue.size(), r.course.spleef().minPlayers()));
         maybeCountdown(r);
         return JoinResult.QUEUED;
-    }
+    }}
 
     /** {@code /games leave}: out of the queue, out of the round (counts as out, never wins), or done watching. */
-    public boolean leave(UUID player) {
+    public boolean leave(UUID player) { synchronized (lock) {
         rematches.remove(player);
         Round r = roundOf(player);
         if (r == null) return false;
@@ -323,10 +337,10 @@ public final class SpleefRounds {
         if (r.alive.contains(player)) { r.pending.putIfAbsent(player, Why.LEFT); return true; }
         if (r.out.remove(player) || r.done.remove(player)) { finishPlayer(r, player); return true; }
         return false;
-    }
+    }}
 
     /** The player left the server: out of the queue, or out of the round with the state given back now. */
-    public void quit(UUID player) {
+    public void quit(UUID player) { synchronized (lock) {
         rematches.remove(player);
         Round r = roundOf(player);
         if (r == null) return;
@@ -337,64 +351,64 @@ public final class SpleefRounds {
             return;
         }
         if (r.out.remove(player) || r.done.remove(player)) finishPlayer(r, player);
-    }
+    }}
 
     /** An alive player fell below the lose height, left the arena, stood off the floor too long, or died. */
-    public Object roundToken(UUID player) {
+    public Object roundToken(UUID player) { synchronized (lock) {
         Round r = roundOf(player);
         return r != null && r.alive.contains(player) && !r.pending.containsKey(player) ? r.plan : null;
-    }
+    }}
 
-    public void out(UUID player, Why why) {
+    public void out(UUID player, Why why) { synchronized (lock) {
         Round r = roundOf(player);
         if (r == null || r.state != State.RUNNING || !r.alive.contains(player)) return;
         r.pending.putIfAbsent(player, why);
-    }
+    }}
 
     /** Where an alive player stands: on a block that is not floor (true) or not (false). */
-    public long rimSeconds(UUID player) {
+    public long rimSeconds(UUID player) { synchronized (lock) {
         Round r = roundOf(player);
         Long since = r == null ? null : r.offFloorSince.get(player);
         return since == null ? -1 : Math.max(0, r.course.spleef().offFloorSeconds() - (clock.getAsLong() - since) / 1_000_000_000L);
-    }
+    }}
 
-    public void offFloor(UUID player, boolean off) {
+    public void offFloor(UUID player, boolean off) { synchronized (lock) {
         Round r = roundOf(player);
         if (r == null || r.state != State.RUNNING || !r.alive.contains(player)) return;
         if (off) {
             if (r.offFloorSince.putIfAbsent(player, clock.getAsLong()) == null)
                 rimHint.accept(player, (long) r.course.spleef().offFloorSeconds());
         } else r.offFloorSince.remove(player);
-    }
+    }}
 
     /** {@code /games start}: a vote to start with fewer than the arena's minimum. */
-    public VoteResult vote(UUID player) {
+    public VoteResult vote(UUID player) { synchronized (lock) {
         Round r = roundOf(player);
         if (r == null || !r.queue.contains(player)) return VoteResult.NOT_QUEUED;
         if (r.state != State.WAITING) return r.state == State.COUNTDOWN ? VoteResult.STARTING : VoteResult.NOT_WAITING;
         r.votes.add(player);
         maybeCountdown(r);
         return r.state == State.COUNTDOWN ? VoteResult.STARTING : VoteResult.VOTED;
-    }
+    }}
 
     /** Votes still needed for a vote start (0 once the countdown runs). */
-    public boolean voteUseful(UUID player) {
+    public boolean voteUseful(UUID player) { synchronized (lock) {
         Round r = roundOf(player);
         return r != null && r.queue.contains(player) && r.state == State.WAITING && r.course.spleef().minPlayers() > 2;
-    }
+    }}
 
-    public int votesNeeded(String arena) {
+    public int votesNeeded(String arena) { synchronized (lock) {
         Round r = rounds.get(arena);
         if (r == null || r.state != State.WAITING) return 0;
         int need = Math.max(2, (int) Math.ceil(r.queue.size() * VOTE_SHARE));
         return Math.max(0, need - r.votes.size());
-    }
+    }}
 
     /**
      * An admin's test round alone (the arena menu's "Test round"): starts at once when nothing runs and nobody waits,
      * ends when the admin is out; no winner, nothing counts.
      */
-    public JoinResult testRound(UUID admin, Course arena) {
+    public JoinResult testRound(UUID admin, Course arena) { synchronized (lock) {
         if (arena.mode() != Mode.SPLEEF) return JoinResult.NOT_AN_ARENA;
         if (!enabled.getAsBoolean()) return JoinResult.FEATURE_OFF;
         if (where.containsKey(admin)) return JoinResult.ALREADY_QUEUED;
@@ -410,14 +424,46 @@ public final class SpleefRounds {
         r.test = true;
         startRound(r);
         return JoinResult.QUEUED;
-    }
+    }}
 
     // ------------------------------------------------------------------ the clock
 
     /** Every server tick. */
-    public void tick() {
+    public void tick() { synchronized (lock) {
         long now = clock.getAsLong();
-        for (Round r : List.copyOf(rounds.values())) {
+        for (Round r : List.copyOf(rounds.values())) tick(r, now);
+    }}
+
+    /** One arena's tick (on the arena's region thread); nothing for an arena without a round. */
+    public void tick(String arena) { synchronized (lock) {
+        Round r = rounds.get(arena);
+        if (r != null) tick(r, clock.getAsLong());
+    }}
+
+    /** The arenas whose round needs the clock now: a countdown, a round, its end or the floor restore (not idle ones). */
+    public List<String> ticking() { synchronized (lock) {
+        List<String> out = new ArrayList<>();
+        for (Round r : rounds.values()) if (r.state != State.WAITING) out.add(r.id);
+        return out;
+    }}
+
+    /**
+     * A round start handed to the player's thread (he stood elsewhere, Folia) could not save or prepare him: he never
+     * played and has nothing to get back. With too few players left the round ends void, as when the start failed at once.
+     */
+    public void beginFailed(UUID player) { synchronized (lock) {
+        Round r = roundOf(player);
+        if (r == null || !r.alive.contains(player)) return;
+        r.alive.remove(player);
+        r.roster.remove(player);
+        r.offFloorSince.remove(player);
+        r.pending.remove(player);
+        where.remove(player);
+        if (r.state == State.RUNNING && (r.test ? r.alive.isEmpty() : r.alive.size() < 2)) finish(r, Outcome.nobody());
+    }}
+
+    private void tick(Round r, long now) {
+        {
             processPending(r);
             switch (r.state) {
                 case COUNTDOWN -> {
@@ -597,10 +643,10 @@ public final class SpleefRounds {
     }
 
     /** The plugin is disabled or the server stops: every round ends now. */
-    public void stopAll() { for (Round r : List.copyOf(rounds.values())) stop(r); }
+    public void stopAll() { synchronized (lock) { for (Round r : List.copyOf(rounds.values())) stop(r); }}
 
     /** Ends one arena's round now (an admin action). */
-    public void stop(String arena) { Round r = rounds.get(arena); if (r != null) stop(r); }
+    public void stop(String arena) { synchronized (lock) { Round r = rounds.get(arena); if (r != null) stop(r); }}
 
     /** The round state of an arena (tests check the engine's invariants on it). */
     Round round(String arena) { return rounds.get(arena); }
