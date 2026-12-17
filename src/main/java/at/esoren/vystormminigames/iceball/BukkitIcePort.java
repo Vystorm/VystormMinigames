@@ -1,5 +1,6 @@
 package at.esoren.vystormminigames.iceball;
 
+import at.esoren.vystormminigames.platform.Teleports;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.Vec;
 import at.esoren.vystormminigames.run.MoveAdapter;
@@ -33,6 +34,7 @@ import org.bukkit.plugin.Plugin;
  * immunity) show the hit; the thrower hears the experience pickup. Server thread.
  */
 public final class BukkitIcePort implements IceRounds.Port {
+    private final Teleports teleports;
     private final Plugin plugin;
     private final Sessions sessions;
     private final Function<Player, PlayerPort> ports;
@@ -43,13 +45,13 @@ public final class BukkitIcePort implements IceRounds.Port {
     private Consumer<Player> saveFailed = p -> {};
     /** The arena of the restore that runs right now on this thread. */
     private final ThreadLocal<Course> restoring = new ThreadLocal<>();
-    private at.esoren.vystormminigames.Threads threads = at.esoren.vystormminigames.Threads.INLINE;
+    private at.esoren.vystormminigames.platform.Threads threads = at.esoren.vystormminigames.platform.Threads.INLINE;
 
     /**
      * Where player work runs: the engine ticks an arena on its region's thread; a player who stands in another region
      * (Folia) is handled on his own thread. On Paper, Purpur and Spigot everything runs at once, as before.
      */
-    public void threads(at.esoren.vystormminigames.Threads value) { threads = value == null ? at.esoren.vystormminigames.Threads.INLINE : value; }
+    public void threads(at.esoren.vystormminigames.platform.Threads value) { threads = value == null ? at.esoren.vystormminigames.platform.Threads.INLINE : value; }
 
     /** Work for an online player on his thread (at once when this thread owns him). */
     private void forPlayer(UUID id, Consumer<Player> work) {
@@ -57,7 +59,8 @@ public final class BukkitIcePort implements IceRounds.Port {
         if (player != null) threads.player(player, () -> work.accept(player));
     }
 
-    public BukkitIcePort(Plugin plugin, Sessions sessions, Function<Player, PlayerPort> ports, IceTeams teams, Supplier<Material> weapon) {
+    public BukkitIcePort(Teleports teleports, Plugin plugin, Sessions sessions, Function<Player, PlayerPort> ports, IceTeams teams, Supplier<Material> weapon) {
+        this.teleports = teleports;
         this.plugin = plugin;
         this.sessions = sessions;
         this.ports = ports;
@@ -245,9 +248,9 @@ public final class BukkitIcePort implements IceRounds.Port {
 
     public void teleport(Player player, Location to) {
         ownTeleport.add(player.getUniqueId());
-        try { MoveAdapter.teleportClean(player, to); }
+        try { MoveAdapter.teleportClean(teleports, player, to); }
         finally { ownTeleport.remove(player.getUniqueId()); }
     }
 
-    public boolean ownTeleport(UUID id) { return ownTeleport.contains(id) || at.esoren.vystormminigames.Teleports.landing(id); }
+    public boolean ownTeleport(UUID id) { return ownTeleport.contains(id) || Teleports.landing(id); }
 }

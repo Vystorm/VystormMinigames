@@ -97,6 +97,7 @@ exit:
   at-start: "<red>Mettiti ad almeno {min} m dalla porta di partenza; un punto di uscita lì farebbe partire subito la corsa successiva."
   other-world: "<red>Mettiti nel mondo di {course}."
 check:
+  next-page: "/games checkpage {page}"
   started: "<gray>Controllo di {course} con il modello di volo (senza razzi)..."
   busy: "<yellow>Un controllo è già in corso. Riprova tra poco."
   ok: "<green>{course}: il modello raggiunge ogni anello. Vola tu stesso per esserne sicuro."

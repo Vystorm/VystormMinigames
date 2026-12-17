@@ -51,7 +51,7 @@ class SpleefListenersTest {
         for (int i = 0; i < 80; i++) { now += 50_000_000L; rounds.tick(); }
         assertTrue(rounds.playing(a.getUniqueId()));
         Plugin plugin = EventStageTesting.plugin("VystormMinigames");
-        BukkitRoundPort bukkitPort = new BukkitRoundPort(plugin, null, null, null, id -> Optional.of(SpleefRoundsTest.FLOOR), () -> true);
+        BukkitRoundPort bukkitPort = new BukkitRoundPort(at.esoren.vystormminigames.platform.TeleportsTest.inline(), plugin, null, null, null, id -> Optional.of(SpleefRoundsTest.FLOOR), () -> true);
         SpleefListeners listeners = new SpleefListeners(plugin, rounds, bukkitPort, Runnable::run);
         stages = EventStageTesting.detached();
         listeners.register(stages.stages());

@@ -2,7 +2,7 @@ package at.esoren.vystormminigames.rules;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import at.esoren.vystormminigames.CourseRegistry;
+import at.esoren.vystormminigames.course.CourseRegistry;
 import at.esoren.vystormminigames.board.Leaderboards;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.CourseStore;

@@ -1,6 +1,6 @@
 package at.esoren.vystormminigames.course;
 
-import at.esoren.vystormminigames.YamlCheck;
+import at.esoren.vystormminigames.storage.YamlCheck;
 import java.io.IOException;
 import java.lang.reflect.RecordComponent;
 import java.nio.file.Files;

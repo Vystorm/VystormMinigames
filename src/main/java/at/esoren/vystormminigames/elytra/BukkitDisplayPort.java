@@ -32,18 +32,18 @@ public final class BukkitDisplayPort implements RingDisplays.DisplayPort {
     static final float THICK = 0.3f, THICK_NEXT = 0.45f;
 
     private final Plugin plugin;
-    private final at.esoren.vystormminigames.Threads threads;
+    private final at.esoren.vystormminigames.platform.Threads threads;
     /** A ring whose spawn was handed to its region and has not run after this long is spawned again. */
     static final long PENDING_NANOS = 10_000_000_000L;
 
-    public BukkitDisplayPort(Plugin plugin) { this(plugin, at.esoren.vystormminigames.Threads.INLINE); }
+    public BukkitDisplayPort(Plugin plugin) { this(plugin, at.esoren.vystormminigames.platform.Threads.INLINE); }
 
     /**
      * {@code threads}: a ring is spawned, checked and removed on the thread of its chunk. Where the caller owns that
      * chunk (always on Paper, Purpur and Spigot) this happens at once, as before; elsewhere (Folia: the ring timer runs
      * on the global region, a runner's highlight on the runner's region) it is handed to the ring's region.
      */
-    public BukkitDisplayPort(Plugin plugin, at.esoren.vystormminigames.Threads threads) {
+    public BukkitDisplayPort(Plugin plugin, at.esoren.vystormminigames.platform.Threads threads) {
         this.plugin = plugin;
         this.threads = threads;
     }

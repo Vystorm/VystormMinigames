@@ -1,6 +1,6 @@
 package at.esoren.vystormminigames.spleef;
 
-import at.esoren.vystormminigames.YamlCheck;
+import at.esoren.vystormminigames.storage.YamlCheck;
 import at.esoren.vystormminigames.course.CourseStore;
 import java.io.IOException;
 import java.nio.file.Files;

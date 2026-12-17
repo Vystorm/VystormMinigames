@@ -1,7 +1,5 @@
 package at.esoren.vystormminigames.ui;
 
-import at.esoren.vystormminigames.Feature;
-
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.compat.dialog.DialogButton;
 import Vystorm.vystorm_core.compat.dialog.DialogInput;
@@ -11,6 +9,8 @@ import Vystorm.vystorm_core.compat.dialog.SingleOptionDialogInput.OptionEntry;
 import Vystorm.vystorm_core.panel.Result;
 import Vystorm.vystorm_core.picker.EntryPick;
 import Vystorm.vystorm_core.picker.PickReturn;
+import at.esoren.vystormminigames.Feature;
+import at.esoren.vystormminigames.command.GamesCommand;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.Mode;
 import at.esoren.vystormminigames.course.SpleefSettings;

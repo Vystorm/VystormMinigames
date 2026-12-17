@@ -1,4 +1,4 @@
-package at.esoren.vystormminigames;
+package at.esoren.vystormminigames.course;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,6 +36,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /** {@code /games reload}: course files and leaderboards are read again from disk while the server runs. */
+/** Exercises CourseRegistry without a live server. Any thread. */
 class CourseRegistryReloadTest {
     @TempDir Path dir;
     private MockedStatic<Bukkit> bukkit;

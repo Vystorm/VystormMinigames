@@ -1,6 +1,6 @@
 package at.esoren.vystormminigames.rules;
 
-import Vystorm.vystorm_core.compat.InventoryCompat;
+import Vystorm.vystorm_core.compat.InventoryCompatInterface;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages;
 import at.esoren.vystormminigames.course.Rules;
@@ -55,6 +55,7 @@ import org.bukkit.potion.PotionEffect;
  * Riptide through the kit (the riptide event cannot be cancelled). Server thread.
  */
 public final class RuleListeners {
+    private final InventoryCompatInterface inventory;
     private final Plugin plugin;
     private final RuleGuard guard;
     private final RunManager runs;
@@ -78,7 +79,9 @@ public final class RuleListeners {
      * @param commandResolver maps a typed label (lower case, without slash and namespace) to the command's real label
      * @param notify tells a player a language key (an action was refused)
      */
-    public RuleListeners(Plugin plugin, RuleGuard guard, RunManager runs, Function<String, String> commandResolver, BiConsumer<Player, String> notify) {
+    public RuleListeners(InventoryCompatInterface inventory, Plugin plugin,
+            RuleGuard guard, RunManager runs, Function<String, String> commandResolver, BiConsumer<Player, String> notify) {
+        this.inventory = inventory;
         this.plugin = plugin;
         this.guard = guard;
         this.runs = runs;
@@ -254,7 +257,7 @@ public final class RuleListeners {
     /** Inside the own inventory a runner may sort; any other open inventory, the crafting grid and drops are refused. */
     public void click(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player) || guard.dropOrMove(player.getUniqueId())) return;
-        boolean own = InventoryCompat.top(event.getView()).getType() == InventoryType.CRAFTING;
+        boolean own = inventory.top(event.getView()).getType() == InventoryType.CRAFTING;
         InventoryType.SlotType slot = event.getSlotType();
         boolean crafting = slot == InventoryType.SlotType.CRAFTING || slot == InventoryType.SlotType.RESULT;
         boolean outside = slot == InventoryType.SlotType.OUTSIDE || event.getAction().name().startsWith("DROP");
@@ -263,8 +266,8 @@ public final class RuleListeners {
 
     public void drag(InventoryDragEvent event) {
         if (!(event.getWhoClicked() instanceof Player player) || guard.dropOrMove(player.getUniqueId())) return;
-        if (InventoryCompat.top(event.getView()).getType() != InventoryType.CRAFTING) { deny(event); return; }
-        int top = InventoryCompat.top(event.getView()).getSize();
+        if (inventory.top(event.getView()).getType() != InventoryType.CRAFTING) { deny(event); return; }
+        int top = inventory.top(event.getView()).getSize();
         for (int raw : event.getRawSlots()) if (raw < top) { deny(event); return; }
     }
 

@@ -1,5 +1,6 @@
 package at.esoren.vystormminigames.run;
 
+import at.esoren.vystormminigames.platform.Teleports;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages;
 import at.esoren.vystormminigames.course.Vec;
@@ -67,17 +68,17 @@ public final class MoveAdapter {
      * Our own teleports (start, checkpoint resets, restore): no speed and no fall distance before AND after the
      * teleport, so a reset after a long fall never ends in fall damage.
      */
-    public static void teleportClean(Player player, Location to) { teleportClean(player, to, null); }
+    public static void teleportClean(Teleports teleports, Player player, Location to) { teleportClean(teleports, player, to, null); }
 
     /**
-     * Like {@link #teleportClean(Player, Location)}; {@code landed} runs on the player's thread once he stands there:
+     * Like {@link #teleportClean(Teleports, Player, Location)}; {@code landed} runs on the player's thread once he stands there:
      * at once where the server teleports synchronously, after the asynchronous teleport on Folia (see
-     * {@link at.esoren.vystormminigames.Teleports}).
+     * {@link at.esoren.vystormminigames.platform.Teleports}).
      */
-    public static void teleportClean(Player player, Location to, Runnable landed) {
+    public static void teleportClean(Teleports teleports, Player player, Location to, Runnable landed) {
         player.setFallDistance(0f);
         player.setVelocity(new org.bukkit.util.Vector());
-        at.esoren.vystormminigames.Teleports.teleport(player, to, ok -> {
+        teleports.teleport(player, to, ok -> {
             player.setFallDistance(0f);
             if (landed != null) landed.run();
         });
@@ -90,7 +91,7 @@ public final class MoveAdapter {
         if (event instanceof PlayerTeleportEvent) return;
         Player player = event.getPlayer();
         // an own teleport is still on the way (Folia): these moves come from the old place
-        if (at.esoren.vystormminigames.Teleports.landing(player.getUniqueId())) return;
+        if (at.esoren.vystormminigames.platform.Teleports.landing(player.getUniqueId())) return;
         if (runs.run(player.getUniqueId()).isPresent() || player.hasPermission(at.esoren.vystormminigames.ui.Host.PLAY))
             runs.move(player.getUniqueId(), vec(from), vec(to));
     }
@@ -111,7 +112,7 @@ public final class MoveAdapter {
         UUID id = event.getPlayer().getUniqueId();
         runs.abort(id, RunManager.AbortReason.QUIT);
         runs.forget(id);
-        at.esoren.vystormminigames.Teleports.forget(id);
+        at.esoren.vystormminigames.platform.Teleports.forget(id);
     }
 
     void join(PlayerJoinEvent event) {

@@ -97,6 +97,7 @@ exit:
   at-start: "<red>Stell dich mindestens {min} m vom Starttor weg; ein Ausgangspunkt dort würde sofort den nächsten Lauf starten."
   other-world: "<red>Stell dich in die Welt von {course}."
 check:
+  next-page: "/games checkpage {page}"
   started: "<gray>Prüfe {course} mit dem Flugmodell (ohne Raketen) ..."
   busy: "<yellow>Es läuft schon eine Streckenprüfung. Versuch es gleich noch einmal."
   ok: "<green>{course}: Das Modell erreicht jeden Ring. Flieg selbst, um sicher zu sein."

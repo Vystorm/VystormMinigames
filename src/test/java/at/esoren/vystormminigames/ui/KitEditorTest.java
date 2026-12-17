@@ -33,7 +33,8 @@ class KitEditorTest {
         AtomicBoolean current = new AtomicBoolean(false);
         @SuppressWarnings("unchecked") Consumer<Inventory> save = mock(Consumer.class);
         Runnable conflict = mock(Runnable.class);
-        KitEditor editor = new KitEditor(player, current::get, save, conflict, Runnable::run);
+        KitEditor editor = new KitEditor(Vystorm.vystorm_core.compat.InventoryCompatInterface.DEFAULT,
+                player, current::get, save, conflict, Runnable::run);
         editor.click(click);
         verify(click).setCancelled(true);
         verify(top).setItem(0, copy);

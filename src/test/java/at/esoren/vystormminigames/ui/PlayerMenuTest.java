@@ -2,7 +2,7 @@ package at.esoren.vystormminigames.ui;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-
+import at.esoren.vystormminigames.command.GamesCommand;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.Gate;
 import at.esoren.vystormminigames.course.GateShape;

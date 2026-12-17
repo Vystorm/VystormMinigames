@@ -1,7 +1,7 @@
 package at.esoren.vystormminigames.spleef;
 
-import at.esoren.vystormminigames.Teleports;
-import at.esoren.vystormminigames.Threads;
+import at.esoren.vystormminigames.platform.Teleports;
+import at.esoren.vystormminigames.platform.Threads;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.Vec;
 import at.esoren.vystormminigames.run.MoveAdapter;
@@ -37,6 +37,7 @@ import org.bukkit.plugin.Plugin;
  * chunk's thread (see {@link #threads}).
  */
 public final class BukkitRoundPort implements SpleefRounds.Port {
+    private final Teleports teleports;
     private final Plugin plugin;
     private final Sessions sessions;
     private final Function<Player, PlayerPort> ports;
@@ -65,8 +66,9 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
     /** A round start handed to the player's thread failed (see {@link SpleefRounds#beginFailed}). */
     public void onBeginFailed(Consumer<UUID> sink) { beginFailed = sink == null ? id -> {} : sink; }
 
-    public BukkitRoundPort(Plugin plugin, Sessions sessions, Function<Player, PlayerPort> ports, FloorStore floors,
+    public BukkitRoundPort(Teleports teleports, Plugin plugin, Sessions sessions, Function<Player, PlayerPort> ports, FloorStore floors,
                            Function<String, Optional<FloorTemplate>> templates, BooleanSupplier spectators) {
+        this.teleports = teleports;
         this.plugin = plugin;
         this.sessions = sessions;
         this.ports = ports;
@@ -254,7 +256,7 @@ public final class BukkitRoundPort implements SpleefRounds.Port {
     /** Teleports as our own (the listeners do not take it as leaving). */
     public void teleport(Player player, Location to) {
         ownTeleport.add(player.getUniqueId());
-        try { MoveAdapter.teleportClean(player, to); }
+        try { MoveAdapter.teleportClean(teleports, player, to); }
         finally { ownTeleport.remove(player.getUniqueId()); }
     }
 

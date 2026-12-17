@@ -1,6 +1,6 @@
 package at.esoren.vystormminigames.ui;
 
-import at.esoren.vystormminigames.CourseRegistry;
+import at.esoren.vystormminigames.course.CourseRegistry;
 import at.esoren.vystormminigames.Feature;
 import at.esoren.vystormminigames.board.Leaderboards;
 import at.esoren.vystormminigames.course.Course;

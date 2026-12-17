@@ -97,6 +97,7 @@ exit:
   at-start: "<red>请离起点门至少 {min} 米；出口点设在那里会立刻开始下一场比赛。"
   other-world: "<red>请站在 {course} 所在的世界里。"
 check:
+  next-page: "/games checkpage {page}"
   started: "<gray>正在用飞行模型检查 {course}（不使用火箭）..."
   busy: "<yellow>已有检查正在进行，请稍后再试。"
   ok: "<green>{course}：模型能到达每个圆环。请亲自飞一遍确认。"

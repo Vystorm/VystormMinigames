@@ -332,14 +332,13 @@ that team.
 Wins count on the same lists as spleef: `/games top frost`, the player menu, placeholders and Vystorm Boards
 (`minigames:frost:wins`); in a team round every member of the winning team gets the win.
 
-The ice-ball battle is gameplay: on a fresh install it is switched off until an admin turns it on in Vystorm Core's
-setup (`/vadmin setup`), or with `iceball.enabled` in `/vadmin features`.
+The ice-ball battle is on from the start like every other mode. To switch it off use `iceball.enabled` in
+`/vadmin features` or the optional setup (`/vadmin setup`).
 
 ## Switches (`/vadmin features`)
 
 `parkour.enabled`, `leaderboards.enabled`, `menu-tile.enabled`, `finish-commands.enabled`, `hide-players.enabled`,
-`elytra.enabled`, `spleef.enabled`, `spleef.spectators`, `spleef.join-signs`, `iceball.enabled` (all on; ice-ball
-off on a fresh install until the setup), and `minecart.enabled`
+`elytra.enabled`, `spleef.enabled`, `spleef.spectators`, `spleef.join-signs`, `iceball.enabled` (all on), and `minecart.enabled`
 (listed already, not available in this version).
 With a mode's switch off its courses cannot start and its running runs end; the shared commands stay while any mode
 is on.

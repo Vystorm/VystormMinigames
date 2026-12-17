@@ -46,7 +46,8 @@ class RuleListenersStagesTest {
     @BeforeEach void setUp() {
         rules.put(runnerId, Rules.classic());
         Plugin plugin = EventStageTesting.plugin("VystormMinigames");
-        listeners = new RuleListeners(plugin, new RuleGuard(id -> Optional.ofNullable(rules.get(id))), runs, label -> label, (p, key) -> told.add(key));
+        listeners = new RuleListeners(Vystorm.vystorm_core.compat.InventoryCompatInterface.DEFAULT,
+                plugin, new RuleGuard(id -> Optional.ofNullable(rules.get(id))), runs, label -> label, (p, key) -> told.add(key));
         stages = EventStageTesting.detached();
         stages.handle(other, PlayerTeleportEvent.class, EventStage.ACT, event -> calls.add("act " + event.getCause()));
         listeners.register(stages.stages());

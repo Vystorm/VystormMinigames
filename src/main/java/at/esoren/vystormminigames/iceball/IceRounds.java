@@ -6,7 +6,6 @@ import at.esoren.vystormminigames.course.Mode;
 import at.esoren.vystormminigames.course.Vec;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -15,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -137,17 +135,17 @@ public final class IceRounds {
         Round(Course course) { this.id = course.id(); this.course = course; }
     }
 
-    private final LongSupplier clock;
-    private final Port port;
-    private final Map<String, Round> rounds = new LinkedHashMap<>();
-    private final Map<UUID, String> where = new java.util.concurrent.ConcurrentHashMap<>();
+    final LongSupplier clock;
+    final Port port;
+    final Map<String, Round> rounds = new LinkedHashMap<>();
+    final Map<UUID, String> where = new java.util.concurrent.ConcurrentHashMap<>();
     /**
      * The engine's monitor. Rounds are ticked on their arena's region thread and players' events arrive on their own
      * threads (Folia), so every public method holds it; {@link #busy} and {@link #arenaOf} read a concurrent map
      * without it (other engines ask them inside their own monitor). Spleef and ice-ball share one monitor, so no
      * order between two of them can deadlock.
      */
-    private Object lock = this;
+    Object lock = this;
 
     /** Shares the monitor with another engine (before the first use). */
     public void shareLock(Object shared) { lock = shared == null ? this : shared; }
@@ -155,11 +153,14 @@ public final class IceRounds {
     /** The engine's monitor (for {@link #shareLock} of the next engine). */
     public Object monitor() { return lock; }
 
-    private Consumer<Notice> notices = n -> {};
-    private BooleanSupplier enabled = () -> true;
-    private Function<UUID, JoinResult> refusals = p -> null;
-    private Predicate<UUID> admins = p -> false;
-    private Random random = new Random();
+    Consumer<Notice> notices = n -> {};
+    BooleanSupplier enabled = () -> true;
+    Function<UUID, JoinResult> refusals = p -> null;
+    Predicate<UUID> admins = p -> false;
+    Random random = new Random();
+
+    final IceRoundStart starts = new IceRoundStart(this);
+    final IceRoundEnd ends = new IceRoundEnd(this);
 
     public IceRounds(LongSupplier nanoClock, Port port) {
         this.clock = nanoClock;
@@ -459,207 +460,26 @@ public final class IceRounds {
     }
 
     /** Everyone of the round still in the arena (alive or watching). */
-    private List<UUID> inArena(Round r) {
+    List<UUID> inArena(Round r) {
         List<UUID> out = new ArrayList<>();
         for (UUID p : r.roster) if (r.id.equals(where.get(p))) out.add(p);
         return out;
     }
 
-    private void maybeCountdown(Round r) {
-        if (r.state != State.WAITING || r.joined.size() < r.course.ice().minPlayers()) return;
-        r.state = State.COUNTDOWN;
-        int seconds = r.course.ice().countdownSeconds();
-        r.countdownEnd = clock.getAsLong() + seconds * 1_000_000_000L;
-        r.lastSecond = seconds;
-        notices.accept(new Notice.CountdownStarted(r.id, seconds, List.copyOf(r.joined)));
-    }
+    // countdown and round start: IceRoundStart
+    void maybeCountdown(Round r) { starts.maybeCountdown(r); }
+    static Map<UUID, Integer> deal(List<UUID> players, int teams, Random random) { return IceRoundStart.deal(players, teams, random); }
+    static List<Course.Spot> spawnsFor(List<Course.Spot> spawns, int team) { return IceRoundStart.spawnsFor(spawns, team); }
+    void startRound(Round r) { starts.startRound(r); }
 
-    /** Teams for a round: the players in random order, dealt out in turn (sizes differ by at most one). */
-    static Map<UUID, Integer> deal(List<UUID> players, int teams, Random random) {
-        Map<UUID, Integer> out = new LinkedHashMap<>();
-        if (teams < 2) return out;
-        List<UUID> order = new ArrayList<>(players);
-        Collections.shuffle(order, random);
-        for (int i = 0; i < order.size(); i++) out.put(order.get(i), i % teams + 1);
-        return out;
-    }
-
-    /** The spawns of a team: its own points, else the shared ones (team 0), else all. */
-    static List<Course.Spot> spawnsFor(List<Course.Spot> spawns, int team) {
-        List<Course.Spot> own = spawns.stream().filter(s -> team > 0 && s.team() == team).toList();
-        if (!own.isEmpty()) return own;
-        List<Course.Spot> shared = spawns.stream().filter(s -> s.team() == 0).toList();
-        return shared.isEmpty() ? spawns : shared;
-    }
-
-    private void startRound(Round r) {
-        List<UUID> players = new ArrayList<>(r.joined);
-        IceSettings s = r.course.ice();
-        if (players.size() < (r.test ? 1 : 2) || r.course.iceSpawns().isEmpty()) {
-            r.state = State.WAITING;
-            r.test = false;
-            notices.accept(new Notice.CountdownCancelled(r.id, List.copyOf(r.joined)));
-            return;
-        }
-        r.joined.clear();
-        clearRound(r);
-        r.highscore = s.highscore();
-        r.lastFinal = 0;
-        r.teamCount = s.teamPlay() && !r.test ? Math.min(s.teams(), players.size()) : 0;
-        if (r.teamCount < 2) r.teamCount = 0;
-        r.teams.putAll(deal(players, r.teamCount, random));
-        r.state = State.RUNNING;
-        r.startedAt = clock.getAsLong();
-        Map<Integer, Integer> used = new HashMap<>();
-        int startHearts = r.highscore ? FULL_HALF_HEARTS : s.halfHearts();
-        for (UUID p : players) {
-            int team = r.teams.getOrDefault(p, 0);
-            List<Course.Spot> spawns = spawnsFor(r.course.iceSpawns(), team);
-            int n = used.merge(team, 1, Integer::sum) - 1;
-            try { port.begin(p, r.course, spawns.get(n % spawns.size()), team, startHearts); }
-            catch (RuntimeException failed) { where.remove(p); port.restore(p, r.course); continue; }
-            r.roster.add(p);
-            r.alive.add(p);
-            r.hearts.put(p, startHearts);
-        }
-        notices.accept(new Notice.RoundStarted(r.id, List.copyOf(r.roster), Map.copyOf(r.teams), r.test));
-        if (r.test ? r.alive.isEmpty() : r.alive.size() < 2) finish(r, Outcome.nobody(false));
-        else checkEnd(r);
-    }
-
-    private void eliminate(Round r, UUID p, Why why, UUID by) {
-        r.alive.remove(p);
-        r.hearts.put(p, 0);
-        if (port.eliminated(p, r.course)) r.out.add(p);
-        else where.remove(p);
-        notices.accept(new Notice.PlayerOut(r.id, p, why, by, List.copyOf(r.roster)));
-    }
-
-    /** One player (one team) left wins; nobody left = void. */
-    private void checkEnd(Round r) {
-        if (r.state != State.RUNNING) return;
-        if (r.test) { if (r.alive.isEmpty()) finish(r, Outcome.nobody(false)); return; }
-        if (r.alive.isEmpty()) { finish(r, Outcome.nobody(false)); return; }
-        if (r.teamCount >= 2) {
-            Set<Integer> teamsLeft = new java.util.HashSet<>();
-            for (UUID p : r.alive) teamsLeft.add(r.teams.getOrDefault(p, 0));
-            if (teamsLeft.size() == 1) {
-                int team = teamsLeft.iterator().next();
-                finish(r, new Outcome(Kind.WINNER, members(r, team), team, false));
-            }
-        } else if (r.alive.size() == 1) finish(r, new Outcome(Kind.WINNER, List.copyOf(r.alive), 0, false));
-    }
-
-    private List<UUID> members(Round r, int team) {
-        List<UUID> out = new ArrayList<>();
-        for (UUID p : r.roster) if (r.teams.getOrDefault(p, 0) == team && where.containsKey(p) && r.id.equals(where.get(p))) out.add(p);
-        return out;
-    }
-
-    /** The timer ran out: most hearts left (teams: the sum of alive members), then most hits; else a draw. */
-    private void timeUp(Round r) {
-        if (r.test) { finish(r, Outcome.nobody(true)); return; }
-        if (r.highscore) { highscoreTimeUp(r); return; }
-        if (r.teamCount >= 2) {
-            Map<Integer, int[]> score = new TreeMap<>();   // team -> {hearts, hits}
-            for (UUID p : r.roster) {
-                int team = r.teams.getOrDefault(p, 0);
-                int[] s = score.computeIfAbsent(team, t -> new int[2]);
-                if (r.alive.contains(p)) s[0] += r.hearts.getOrDefault(p, 0);
-                s[1] += r.hits.getOrDefault(p, 0);
-            }
-            score.entrySet().removeIf(e -> e.getValue()[0] == 0);
-            List<Integer> best = best(score);
-            if (best.isEmpty()) { finish(r, Outcome.nobody(true)); return; }
-            if (best.size() == 1) { finish(r, new Outcome(Kind.WINNER, members(r, best.get(0)), best.get(0), true)); return; }
-            List<UUID> tied = new ArrayList<>();
-            for (int t : best) tied.addAll(members(r, t));
-            finish(r, new Outcome(Kind.DRAW, tied, 0, true));
-            return;
-        }
-        Map<UUID, int[]> score = new LinkedHashMap<>();
-        for (UUID p : r.alive) score.put(p, new int[]{r.hearts.getOrDefault(p, 0), r.hits.getOrDefault(p, 0)});
-        List<UUID> best = best(score);
-        if (best.isEmpty()) finish(r, Outcome.nobody(true));
-        else finish(r, new Outcome(best.size() == 1 ? Kind.WINNER : Kind.DRAW, best, 0, true));
-    }
-
-    /**
-     * Highscore at the timer: the highest score (teams: the sum of the members still in the arena, a team needs one
-     * member still playing), then the fewest times hit; else a draw. Players out by the region or a death keep their
-     * points for their team but cannot win alone.
-     */
-    private void highscoreTimeUp(Round r) {
-        if (r.teamCount >= 2) {
-            Map<Integer, int[]> score = new TreeMap<>();   // team -> {points, -times hit}
-            Set<Integer> playing = new java.util.HashSet<>();
-            for (UUID p : r.alive) playing.add(r.teams.getOrDefault(p, 0));
-            for (UUID p : r.roster) {
-                if (!r.id.equals(where.get(p))) continue;
-                int team = r.teams.getOrDefault(p, 0);
-                int[] s = score.computeIfAbsent(team, t -> new int[2]);
-                s[0] += r.points.getOrDefault(p, 0);
-                s[1] -= r.taken.getOrDefault(p, 0);
-            }
-            score.keySet().retainAll(playing);
-            finish(r, teamOutcome(r, best(score)));
-            return;
-        }
-        Map<UUID, int[]> score = new LinkedHashMap<>();
-        for (UUID p : r.alive) score.put(p, new int[]{r.points.getOrDefault(p, 0), -r.taken.getOrDefault(p, 0)});
-        List<UUID> best = best(score);
-        if (best.isEmpty()) finish(r, Outcome.nobody(true));
-        else finish(r, new Outcome(best.size() == 1 ? Kind.WINNER : Kind.DRAW, best, 0, true));
-    }
-
-    private Outcome teamOutcome(Round r, List<Integer> best) {
-        if (best.isEmpty()) return Outcome.nobody(true);
-        if (best.size() == 1) return new Outcome(Kind.WINNER, members(r, best.get(0)), best.get(0), true);
-        List<UUID> tied = new ArrayList<>();
-        for (int t : best) tied.addAll(members(r, t));
-        return new Outcome(Kind.DRAW, tied, 0, true);
-    }
-
-    /** The keys with the highest {hearts, hits} (highscore: {points, minus times hit}). */
-    static <K> List<K> best(Map<K, int[]> score) {
-        int hearts = -1, hits = -1;
-        List<K> out = new ArrayList<>();
-        for (Map.Entry<K, int[]> e : score.entrySet()) {
-            int h = e.getValue()[0], k = e.getValue()[1];
-            if (h > hearts || h == hearts && k > hits) { hearts = h; hits = k; out.clear(); out.add(e.getKey()); }
-            else if (h == hearts && k == hits) out.add(e.getKey());
-        }
-        return out;
-    }
-
-    private void finish(Round r, Outcome outcome) {
-        r.state = State.ENDED;
-        r.endedAt = clock.getAsLong();
-        boolean counts = !r.test && outcome.kind() != Kind.VOID && r.roster.size() >= r.course.ice().statsMinPlayers();
-        Map<UUID, Integer> scores = new LinkedHashMap<>();
-        if (r.highscore) for (UUID p : inArena(r)) scores.put(p, r.points.getOrDefault(p, 0));
-        notices.accept(new Notice.RoundEnded(r.id, outcome, List.copyOf(r.roster), counts, r.test, r.highscore, Collections.unmodifiableMap(scores)));
-    }
-
-    /** ENDED is over: everybody still in the round gets their things back. */
-    private void endRound(Round r) {
-        for (UUID p : List.copyOf(r.roster)) {
-            if (!r.id.equals(where.get(p)) || r.joined.contains(p)) continue;
-            where.remove(p);
-            port.restore(p, r.course);
-        }
-        clearRound(r);
-        r.teamCount = 0;
-        r.test = false;
-        r.highscore = false;
-        r.state = State.WAITING;
-        maybeCountdown(r);
-    }
-
-    private static void clearRound(Round r) {
-        r.roster.clear(); r.alive.clear(); r.out.clear(); r.hearts.clear(); r.hits.clear(); r.teams.clear(); r.refillReady.clear();
-        r.points.clear(); r.taken.clear(); r.immuneUntil.clear(); r.nextBall.clear();
-    }
+    // eliminations and the end of a round: IceRoundEnd
+    void eliminate(Round r, UUID p, Why why, UUID by) { ends.eliminate(r, p, why, by); }
+    void checkEnd(Round r) { ends.checkEnd(r); }
+    void timeUp(Round r) { ends.timeUp(r); }
+    static <K> List<K> best(Map<K, int[]> score) { return IceRoundEnd.best(score); }
+    void finish(Round r, Outcome outcome) { ends.finish(r, outcome); }
+    void endRound(Round r) { ends.endRound(r); }
+    static void clearRound(Round r) { IceRoundEnd.clearRound(r); }
 
     /** Ends the round of an arena now (closed, deleted, switched off, an admin): void, everyone restored. */
     private void stop(Round r) {

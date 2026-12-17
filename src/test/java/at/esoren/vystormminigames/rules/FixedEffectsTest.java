@@ -36,7 +36,8 @@ class FixedEffectsTest {
     @BeforeEach void setUp() {
         rules.put(id, Rules.classic().with("effects", Rules.Effects.FIXED).with("fixedEffects", List.of(SPEED)));
         when(runs.run(id)).thenReturn(Optional.of(run));
-        listeners = new RuleListeners(EventStageTesting.plugin("VystormMinigames"), new RuleGuard(u -> Optional.ofNullable(rules.get(u))), runs, l -> l, (p, k) -> {});
+        listeners = new RuleListeners(Vystorm.vystorm_core.compat.InventoryCompatInterface.DEFAULT,
+                EventStageTesting.plugin("VystormMinigames"), new RuleGuard(u -> Optional.ofNullable(rules.get(u))), runs, l -> l, (p, k) -> {});
         listeners.nextTick(nextTick::add);
         listeners.effectGiver((p, map) -> given.add(String.valueOf(map.get("effect"))));
         player = mock(Player.class);

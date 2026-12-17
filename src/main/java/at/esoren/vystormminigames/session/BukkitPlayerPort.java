@@ -1,5 +1,6 @@
 package at.esoren.vystormminigames.session;
 
+import at.esoren.vystormminigames.platform.Teleports;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,13 +31,15 @@ public final class BukkitPlayerPort implements PlayerPort {
     /** Marker in the player's data: the id of the open snapshot. */
     public static final NamespacedKey MARKER = NamespacedKey.fromString("minigames:run");
 
+    private final Teleports teleports;
     private final Player player;
     /** Changes a kit item before it is given (e.g. strips Riptide); identity by default. */
     private final UnaryOperator<ItemStack> kitFilter;
 
-    public BukkitPlayerPort(Player player) { this(player, UnaryOperator.identity()); }
+    public BukkitPlayerPort(Teleports teleports, Player player) { this(teleports, player, UnaryOperator.identity()); }
 
-    public BukkitPlayerPort(Player player, UnaryOperator<ItemStack> kitFilter) {
+    public BukkitPlayerPort(Teleports teleports, Player player, UnaryOperator<ItemStack> kitFilter) {
+        this.teleports = teleports;
         this.player = player;
         this.kitFilter = kitFilter;
     }
@@ -65,7 +68,7 @@ public final class BukkitPlayerPort implements PlayerPort {
         // synchronous where the server can (the answer is known here, as always); Folia: the teleport lands later, and
         // the rest of the state is set meanwhile on this (the player's) thread
         boolean[] returned = {false};
-        var moved = at.esoren.vystormminigames.Teleports.teleport(player, new Location(world, s.x(), s.y(), s.z(), s.yaw(), s.pitch()), ok -> {
+        var moved = teleports.teleport(player, new Location(world, s.x(), s.y(), s.z(), s.yaw(), s.pitch()), ok -> {
             if (!ok && returned[0]) Bukkit.getLogger().warning("[VystormMinigames] Could not return " + player.getName() + " to the saved place in " + s.world() + ".");
         });
         returned[0] = true;

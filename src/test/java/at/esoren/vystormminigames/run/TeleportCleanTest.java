@@ -29,7 +29,7 @@ class TeleportCleanTest {
     @Test void fallDistanceIsZeroAfterTheTeleport() {
         Player player = mock(Player.class);
         Location to = new Location(null, 1, 64, 1);
-        MoveAdapter.teleportClean(player, to);
+        MoveAdapter.teleportClean(at.esoren.vystormminigames.platform.TeleportsTest.inline(), player, to);
         InOrder order = inOrder(player);
         order.verify(player).setFallDistance(0f);
         order.verify(player).teleport(to);

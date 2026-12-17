@@ -8,6 +8,9 @@ import Vystorm.vystorm_core.panel.Ui;
 import at.esoren.vystormminigames.Feature;
 import at.esoren.vystormminigames.board.Leaderboards;
 import at.esoren.vystormminigames.board.Times;
+import at.esoren.vystormminigames.command.ArenaCommands;
+import at.esoren.vystormminigames.command.GamesCommand;
+import at.esoren.vystormminigames.command.Rankings;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.run.RunManager;
 import java.util.List;
@@ -86,7 +89,7 @@ public final class PlayerMenu {
         GamesCommand command = new GamesCommand(host);
         switch (action.command()) {
             case "reset" -> command.reset(player);
-            case "start" -> command.vote(player);
+            case "start" -> command.arenas().vote(player);
             case "leave" -> command.leave(player);
         }
     }
@@ -101,7 +104,7 @@ public final class PlayerMenu {
         if (view == View.MANAGE) command.edit(p, id);
         else {
             List<String> lines = new java.util.ArrayList<>();
-            command.ranking(course.get(), (key, args) -> lines.add(host.text(p, key, args)));
+            Rankings.ranking(host, course.get(), (key, args) -> lines.add(host.text(p, key, args)));
             host.showRanking(p, lines);
         }
     }
@@ -124,8 +127,8 @@ public final class PlayerMenu {
     public void play(Player player, String courseId) {
         Optional<Course> course = host.courses().get(courseId);
         if (course.isEmpty() || course.get().state() != Course.State.OPEN || !host.on(Feature.of(course.get().mode())) || !player.hasPermission(Host.PLAY)) { host.say(player, "menu.gone"); return; }
-        if (course.get().mode() == at.esoren.vystormminigames.course.Mode.SPLEEF) { GamesCommand.joinArena(host, player, course.get()); return; }
-        if (course.get().mode() == at.esoren.vystormminigames.course.Mode.ICEBALL) { GamesCommand.joinIce(host, player, course.get()); return; }
+        if (course.get().mode() == at.esoren.vystormminigames.course.Mode.SPLEEF) { ArenaCommands.joinArena(host, player, course.get()); return; }
+        if (course.get().mode() == at.esoren.vystormminigames.course.Mode.ICEBALL) { ArenaCommands.joinIce(host, player, course.get()); return; }
         host.startRun(player, course.get(), RunManager.StartCause.MENU);
     }
 

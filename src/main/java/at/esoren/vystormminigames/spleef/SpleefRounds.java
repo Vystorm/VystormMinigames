@@ -4,7 +4,6 @@ import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.Vec;
 import at.esoren.vystormminigames.course.Mode;
 import at.esoren.vystormminigames.course.Rules;
-import at.esoren.vystormminigames.course.SpleefSettings;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -121,18 +120,18 @@ public final class SpleefRounds {
         Round(Course course) { this.id = course.id(); this.course = course; }
     }
 
-    private final LongSupplier clock;
-    private final Port port;
-    private final Map<String, Round> rounds = new LinkedHashMap<>();
-    private final Map<String, FloorTemplate> floors = new HashMap<>();
-    private final Map<UUID, String> where = new java.util.concurrent.ConcurrentHashMap<>();
+    final LongSupplier clock;
+    final Port port;
+    final Map<String, Round> rounds = new LinkedHashMap<>();
+    final Map<String, FloorTemplate> floors = new HashMap<>();
+    final Map<UUID, String> where = new java.util.concurrent.ConcurrentHashMap<>();
     /**
      * The engine's monitor. Rounds are ticked on their arena's region thread and players' events arrive on their own
      * threads (Folia), so every public method holds it; {@link #busy} and {@link #arenaOf} read a concurrent map
      * without it (other engines ask them inside their own monitor). Spleef and ice-ball share one monitor, so no
      * order between two of them can deadlock.
      */
-    private Object lock = this;
+    Object lock = this;
 
     /** Shares the monitor with another engine (before the first use). */
     public void shareLock(Object shared) { lock = shared == null ? this : shared; }
@@ -140,12 +139,12 @@ public final class SpleefRounds {
     /** The engine's monitor (for {@link #shareLock} of the next engine). */
     public Object monitor() { return lock; }
 
-    private Consumer<Notice> notices = n -> {};
-    private BooleanSupplier enabled = () -> true;
-    private Function<UUID, JoinResult> refusals = p -> null;
-    private Predicate<UUID> admins = p -> false;
-    private Random random = new Random();
-    private final Set<UUID> rematches = new HashSet<>();
+    Consumer<Notice> notices = n -> {};
+    BooleanSupplier enabled = () -> true;
+    Function<UUID, JoinResult> refusals = p -> null;
+    Predicate<UUID> admins = p -> false;
+    Random random = new Random();
+    final Set<UUID> rematches = new HashSet<>();
     public boolean rematch(UUID player, boolean enabled) { synchronized (lock) {
         if (!enabled && rematches.remove(player)) return true;
         Round r = roundOf(player);
@@ -153,11 +152,14 @@ public final class SpleefRounds {
         if (enabled) rematches.add(player); else rematches.remove(player);
         return true;
     }}
-    private java.util.function.BiConsumer<UUID, Long> rimHint = (player, seconds) -> {};
+    java.util.function.BiConsumer<UUID, Long> rimHint = (player, seconds) -> {};
     public void rimHint(java.util.function.BiConsumer<UUID, Long> hint) { synchronized (lock) { rimHint = hint; }}
-    private Predicate<String> scanning = id -> false;
+    Predicate<String> scanning = id -> false;
     public void scanning(Predicate<String> value) { synchronized (lock) { scanning = value; }}
-    private int restoreBudget = 1000;
+    int restoreBudget = 1000;
+
+    final SpleefRoundStart starts = new SpleefRoundStart(this);
+    final SpleefRoundEnd ends = new SpleefRoundEnd(this);
 
     public SpleefRounds(LongSupplier nanoClock, Port port) {
         this.clock = nanoClock;
@@ -503,144 +505,17 @@ public final class SpleefRounds {
         }
     }
 
-    private void maybeCountdown(Round r) {
-        if (r.state != State.WAITING || floors.get(r.id) == null || r.course.floorStale() || scanning.test(r.id)) return;
-        int min = r.course.spleef().minPlayers();
-        boolean voted = r.queue.size() >= 2 && r.votes.size() >= Math.max(2, (int) Math.ceil(r.queue.size() * VOTE_SHARE));
-        if (r.queue.size() < min && !voted) return;
-        r.effectiveMin = r.queue.size() >= min ? min : 2;
-        r.state = State.COUNTDOWN;
-        int seconds = r.course.spleef().countdownSeconds();
-        r.countdownEnd = clock.getAsLong() + seconds * 1_000_000_000L;
-        r.lastSecond = seconds;
-        notices.accept(new Notice.CountdownStarted(r.id, seconds, List.copyOf(r.queue)));
-    }
+    // countdown, round start and pending joins: SpleefRoundStart
+    void maybeCountdown(Round r) { starts.maybeCountdown(r); }
+    void checkCountdownMin(Round r) { starts.checkCountdownMin(r); }
+    void startRound(Round r) { starts.startRound(r); }
+    void processPending(Round r) { starts.processPending(r); }
 
-    private void checkCountdownMin(Round r) {
-        if (r.state != State.COUNTDOWN || r.queue.size() >= r.effectiveMin) return;
-        r.state = State.WAITING;
-        notices.accept(new Notice.CountdownCancelled(r.id, List.copyOf(r.queue)));
-    }
-
-    private void startRound(Round r) {
-        FloorTemplate floor = floors.get(r.id);
-        if (floor == null || r.course.floorStale()) { r.state = State.WAITING; return; }
-        int n = Math.min(r.queue.size(), r.course.spleef().maxPlayers());
-        List<Course.Exit> spawns = Spawns.place(n, r.course.spawns(), floor, feet -> port.spawnClear(r.course, feet));
-        n = Math.min(n, spawns.size());
-        if (n < (r.test ? 1 : 2)) {
-            r.test = false;
-            r.state = State.WAITING;
-            notices.accept(new Notice.CountdownCancelled(r.id, List.copyOf(r.queue)));
-            return;
-        }
-        List<UUID> players = new ArrayList<>(r.queue.subList(0, n));
-        r.queue.removeAll(players);
-        r.votes.removeAll(players);
-        r.roster.clear(); r.alive.clear(); r.out.clear(); r.done.clear(); r.pending.clear(); r.offFloorSince.clear();
-        port.marker(r.id, true);   // before anything breaks: a crash from here on restores the floor at the next start
-        r.state = State.RUNNING;
-        r.startedAt = clock.getAsLong();
-        for (int i = 0; i < players.size(); i++) {
-            UUID p = players.get(i);
-            boolean began;
-            try { began = port.begin(p, r.course, spawns.get(i)); } catch (RuntimeException failed) { began = false; }
-            if (began) { r.roster.add(p); r.alive.add(p); }
-            else where.remove(p);
-        }
-        SpleefSettings s = r.course.spleef();
-        r.plan = DecayPlan.of(floor, s.decaySeconds() * 1000L, Math.round(s.ringSeconds() * 1000), random);
-        notices.accept(new Notice.RoundStarted(r.id, List.copyOf(r.roster), r.test));
-        if (r.test ? r.alive.isEmpty() : r.alive.size() < 2) finish(r, Outcome.nobody());
-        else if (!r.queue.isEmpty()) for (UUID waiting : r.queue) notices.accept(new Notice.Queued(r.id, waiting, r.queue.size(), s.minPlayers()));
-    }
-
-    private void processPending(Round r) {
-        if (r.pending.isEmpty()) return;
-        Map<UUID, Why> batch = new LinkedHashMap<>();
-        for (Map.Entry<UUID, Why> e : r.pending.entrySet()) if (r.alive.contains(e.getKey())) batch.put(e.getKey(), e.getValue());
-        r.pending.clear();
-        if (batch.isEmpty()) return;
-        for (Map.Entry<UUID, Why> e : batch.entrySet()) {
-            UUID p = e.getKey();
-            r.alive.remove(p);
-            r.offFloorSince.remove(p);
-            if (e.getValue() == Why.QUIT) where.remove(p);   // restored in the quit event
-            else if (e.getValue() == Why.LEFT) { port.restore(p, r.course); where.remove(p); }   // leaving means leaving, not watching
-            else if (r.state == State.RUNNING && port.eliminated(p, r.course)) r.out.add(p);
-            else where.remove(p);
-            notices.accept(new Notice.PlayerOut(r.id, p, e.getValue(), r.alive.size(), List.copyOf(r.roster)));
-        }
-        if (r.state != State.RUNNING) return;
-        if (r.test) { if (r.alive.isEmpty()) finish(r, Outcome.nobody()); return; }
-        if (r.alive.size() == 1) { finish(r, Outcome.winner(r.alive.iterator().next())); return; }
-        if (!r.alive.isEmpty()) return;
-        List<UUID> fell = new ArrayList<>();
-        for (Map.Entry<UUID, Why> e : batch.entrySet()) if (e.getValue().fell()) fell.add(e.getKey());
-        finish(r, fell.size() >= 2 ? Outcome.draw(fell) : fell.size() == 1 ? Outcome.winner(fell.get(0)) : Outcome.nobody());
-    }
-
-    private void finish(Round r, Outcome outcome) {
-        r.done.addAll(r.alive);
-        r.alive.clear();
-        r.offFloorSince.clear();
-        r.state = State.ENDED;
-        r.endedAt = clock.getAsLong();
-        boolean counts = !r.test && outcome.kind() != Kind.VOID && r.roster.size() >= r.course.spleef().statsMinPlayers();
-        notices.accept(new Notice.RoundEnded(r.id, outcome, List.copyOf(r.roster), counts, r.test));
-    }
-
-    /** ENDED is over: everybody still in the round gets their things back; the floor is restored next. */
-    private void endRound(Round r) {
-        List<UUID> again = r.roster.stream().filter(p -> !where.containsKey(p) || r.id.equals(where.get(p))).filter(rematches::remove).toList();
-        for (UUID p : List.copyOf(r.out)) finishPlayer(r, p);
-        for (UUID p : List.copyOf(r.done)) finishPlayer(r, p);
-        r.out.clear();
-        r.done.clear();
-        r.roster.clear();
-        r.plan = null;
-        r.state = State.RESTORING;
-        for (UUID p : again) join(p, r.course);
-        r.cursor = new FloorTemplate.Cursor();
-    }
-
-    /** One player's part in a round is over: the state comes back (once). */
-    private void finishPlayer(Round r, UUID p) {
-        r.out.remove(p);
-        r.done.remove(p);
-        if (r.id.equals(where.get(p))) where.remove(p);
-        port.restore(p, r.course);
-    }
-
-    /** Ends the round of an arena now (closed, deleted, switched off, plugin disabled): void, all restored, floor whole. */
-    private void stop(Round r) {
-        rematches.removeAll(r.roster);
-        if (r.state == State.RUNNING) {
-            processPendingQuitsOnly(r);
-            finish(r, Outcome.nobody());
-        }
-        if (r.state == State.ENDED) endRound(r);
-        for (UUID p : List.copyOf(r.queue)) { where.remove(p); notices.accept(new Notice.Unqueued(r.id, p)); }
-        r.queue.clear();
-        r.votes.clear();
-        if (r.state == State.COUNTDOWN) r.state = State.WAITING;
-        if (r.state == State.RESTORING) {
-            FloorTemplate floor = floors.get(r.id);
-            if (floor == null || !port.worldLoaded(r.course)) return;
-            if (!floor.restore((x, y, z, data) -> port.block(r.course, x, y, z, data), r.cursor, restoreBudget)) return;
-            port.marker(r.id, false);
-            r.state = State.WAITING;
-            r.cursor = null;
-            r.test = false;
-        }
-    }
-
-    /** Before a forced end: quitters already got their things back and must not be restored again. */
-    private void processPendingQuitsOnly(Round r) {
-        for (Map.Entry<UUID, Why> e : List.copyOf(r.pending.entrySet()))
-            if (e.getValue() == Why.QUIT && r.alive.remove(e.getKey())) where.remove(e.getKey());
-        r.pending.clear();
-    }
+    // the end of a round: SpleefRoundEnd
+    void finish(Round r, Outcome outcome) { ends.finish(r, outcome); }
+    void endRound(Round r) { ends.endRound(r); }
+    void finishPlayer(Round r, UUID p) { ends.finishPlayer(r, p); }
+    void stop(Round r) { ends.stop(r); }
 
     /** The plugin is disabled or the server stops: every round ends now. */
     public void stopAll() { synchronized (lock) { for (Round r : List.copyOf(rounds.values())) stop(r); }}

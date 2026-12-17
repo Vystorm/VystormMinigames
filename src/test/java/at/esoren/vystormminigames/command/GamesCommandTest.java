@@ -1,8 +1,7 @@
-package at.esoren.vystormminigames.ui;
+package at.esoren.vystormminigames.command;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStageTesting;
 import Vystorm.vystorm_core.commands.CommandRegistration;
@@ -16,6 +15,10 @@ import at.esoren.vystormminigames.course.GateShape;
 import at.esoren.vystormminigames.course.Mode;
 import at.esoren.vystormminigames.course.Vec;
 import at.esoren.vystormminigames.rules.CourseProtection;
+import at.esoren.vystormminigames.ui.CourseMenu;
+import at.esoren.vystormminigames.ui.FakeHost;
+import at.esoren.vystormminigames.ui.Host;
+import at.esoren.vystormminigames.ui.SetupWand;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -38,7 +41,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-class GamesCommandTest {
+/** Exercises games commands with a fake host. Any thread. */
+public class GamesCommandTest {
     @TempDir Path dir;
     private MockedStatic<Bukkit> bukkit;
     FakeHost host;
@@ -56,7 +60,7 @@ class GamesCommandTest {
         Feature.Switches.apply(null);
     }
 
-    static Player admin(Vec feet, float yaw) {
+    public static Player admin(Vec feet, float yaw) {
         Player player = mock(Player.class);
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
         when(player.hasPermission(anyString())).thenReturn(true);

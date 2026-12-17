@@ -97,6 +97,7 @@ exit:
   at-start: "<red>Stand at least {min} m away from the start gate; an exit point there would start the next run at once."
   other-world: "<red>Stand in the world of {course}."
 check:
+  next-page: "/games checkpage {page}"
   started: "<gray>Checking {course} with the flight model (no rockets)..."
   busy: "<yellow>A course check is already running. Try again in a moment."
   ok: "<green>{course}: every ring can be reached by the model. Fly it yourself to be sure."

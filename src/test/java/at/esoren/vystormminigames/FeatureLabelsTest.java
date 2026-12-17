@@ -54,9 +54,20 @@ class FeatureLabelsTest {
         for (String code : LANGUAGES) {
             Set<String> other = leaves(YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + code + ".yml")));
             Set<String> missing = new TreeSet<>(keys); missing.removeAll(other);
+            // The pagination link is a literal command. Other bundles inherit it from English.
+            if (!code.equals("en") && !code.equals("de")) missing.remove("check.next-page");
             Set<String> extra = new TreeSet<>(other); extra.removeAll(keys);
             assertTrue(missing.isEmpty() && extra.isEmpty(), code + " missing " + missing + " extra " + extra);
         }
+    }
+
+    @Test void givenEveryLanguage_whenRenderingTheNextPage_thenTheCommandIsUnchanged() throws Exception {
+        Map<String, String> bundles = new HashMap<>();
+        for (String code : LANGUAGES) bundles.put(code, java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/lang/" + code + ".yml")));
+        var lang = Vystorm.vystorm_core.lang.Lang.create("VystormMinigames", bundles);
+        for (String code : LANGUAGES)
+            assertEquals("/games checkpage 1234", lang.plain(code, "check.next-page", "page", 1234), code);
     }
 
     private static Set<String> leaves(YamlConfiguration yaml) {

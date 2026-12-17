@@ -1,4 +1,4 @@
-package at.esoren.vystormminigames;
+package at.esoren.vystormminigames.course;
 
 import at.esoren.vystormminigames.board.Leaderboards;
 import at.esoren.vystormminigames.course.Course;
@@ -16,7 +16,8 @@ import java.util.function.Consumer;
 /**
  * The loaded courses and every change to them. A change that affects times (the course's layout version grows) ends
  * the runs on that course with {@code RULES_CHANGED} before it is saved, so no run under old rules enters the new
- * list, and starts the new leaderboard list. Server thread.
+ * list, and starts the new leaderboard list.
+ * Server thread only.
  */
 public final class CourseRegistry {
     private final CourseStore store;

@@ -2,11 +2,11 @@ package at.esoren.vystormminigames.ui;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._uiMethods.dialog.DialogInterface;
 import Vystorm.vystorm_core.compat.dialog.DialogRequest;
 import Vystorm.vystorm_core.compat.dialog.DialogResponseView;
+import at.esoren.vystormminigames.command.GamesCommandTest;
 import at.esoren.vystormminigames.course.*;
 import java.nio.file.Path;
 import java.util.List;

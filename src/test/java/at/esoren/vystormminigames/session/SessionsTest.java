@@ -235,7 +235,7 @@ class SessionsTest {
         var saved = state;
         try (var items = org.mockito.Mockito.mockStatic(org.bukkit.inventory.ItemStack.class)) {
             items.when(() -> org.bukkit.inventory.ItemStack.deserialize(saved.cursor())).thenThrow(new IllegalArgumentException());
-            assertTrue(assertThrows(IllegalArgumentException.class, () -> new BukkitPlayerPort(player).apply(saved)).getMessage().contains("cursor"));
+            assertTrue(assertThrows(IllegalArgumentException.class, () -> new BukkitPlayerPort(at.esoren.vystormminigames.platform.TeleportsTest.inline(), player).apply(saved)).getMessage().contains("cursor"));
         }
         org.mockito.Mockito.verify(inventory, org.mockito.Mockito.never()).setStorageContents(org.mockito.ArgumentMatchers.any());
     }

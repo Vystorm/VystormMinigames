@@ -7,11 +7,11 @@ import at.esoren.vystormminigames.course.Gate;
 import at.esoren.vystormminigames.course.GateShape;
 import at.esoren.vystormminigames.course.Mode;
 import at.esoren.vystormminigames.course.Rules;
+import at.esoren.vystormminigames.course.internal.CourseGeometry;
 import at.esoren.vystormminigames.run.MoveAdapter;
 import at.esoren.vystormminigames.run.RunManager;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -57,9 +57,11 @@ public final class CourseChest {
             TEXT = ChatColor.WHITE.toString(), DESC = ChatColor.GRAY.toString(), HINT = ChatColor.DARK_GRAY.toString(),
             TITLE = ChatColor.YELLOW.toString();
 
-    private final Host host;
+    final Host host;
     /** Item id a player clicked once on a delete or reset item: the second click does it. */
-    private final Map<UUID, String> armed = new java.util.concurrent.ConcurrentHashMap<>();
+    final Map<UUID, String> armed = new java.util.concurrent.ConcurrentHashMap<>();
+
+    final CourseArenaChest arenaPages = new CourseArenaChest(this);
 
     public CourseChest(Host host) { this.host = host; }
 
@@ -99,179 +101,12 @@ public final class CourseChest {
         return out;
     }
 
-    private void spleef(List<Item> out, Player viewer, Course course) {
-        at.esoren.vystormminigames.course.SpleefSettings settings = course.spleef();
-        String id = course.id();
-        for (String name : at.esoren.vystormminigames.course.SpleefSettings.names()) {
-            String key = CourseMenu.spleefKey(name), element = "spleef." + CourseMenu.kebab(name);
-            String label = host.text(viewer, key + ".name"), desc = host.text(viewer, key + ".desc");
-            Class<?> type = at.esoren.vystormminigames.course.SpleefSettings.type(name);
-            Object value = settings.value(name);
-            if (name.equals("statsMinPlayers") && settings.statsMinPlayers() > settings.maxPlayers()) desc = host.text(viewer, "stats-threshold");
-            if (type == int.class || type == double.class) {
-                double[] r = CourseMenu.spleefRange(name);
-                double v = ((Number) value).doubleValue();
-                String shown = type == int.class ? Long.toString(Math.round(v)) : String.format(Locale.ROOT, "%.1f", v);
-                String stepText = type == int.class ? Long.toString(Math.round(r[2])) : String.format(Locale.ROOT, "%.1f", r[2]);
-                out.add(new Item(element, Icon.NUMBER, TEXT + label, lore(CHOICE + shown, desc, host.text(viewer, "course.chest.hint-number", "step", stepText)),
-                        (p, click) -> {
-                            double next = step(v, r[2], r[0], r[1], click);
-                            return spleefSetting(p, id, name, type == int.class ? (Object) (int) Math.round(next) : (Object) (Math.round(next * 10) / 10.0));
-                        }));
-            } else {
-                @SuppressWarnings("unchecked") List<String> list = (List<String>) value;
-                out.add(new Item(element, Icon.TEXT, TEXT + label, lore(TEXT + String.join("; ", list).toLowerCase(Locale.ROOT), desc, host.text(viewer, "qol.edit")), (p, click) -> Outcome.close(next -> host.openEntries(next, course, name))));
-            }
-        }
-    }
-
-    private void arena(List<Item> out, Player viewer, Course course, String armedId) {
-        String id = course.id();
-        at.esoren.vystormminigames.spleef.SpleefRounds rounds = host.spleef();
-        java.util.Optional<at.esoren.vystormminigames.spleef.FloorTemplate> floor = rounds == null ? java.util.Optional.empty() : rounds.floor(id);
-        String floorLine = floor.map(f -> host.text(viewer, "spleef.menu.floor", "n", f.floorBlocks(), "layers", f.layers().size(), "y", (int) Math.floor(course.floorY())))
-                .orElse(host.text(viewer, "spleef.menu.no-floor"));
-        if (course.floorStale()) floorLine = host.text(viewer, "floor-stale", "arena", course.name());
-        out.add(new Item("arena.floor", Icon.CHECK, TEXT + host.text(viewer, "spleef.menu.save-floor"), lore(CHOICE + floorLine, host.text(viewer, "spleef.menu.save-floor-desc"), null),
-                (p, click) -> { host.saveFloor(p, course); return Outcome.REFRESH; }));
-        if (rounds != null) {
-            String state = rounds.state(id).map(s -> s.name().toLowerCase(Locale.ROOT)).orElse("waiting");
-            out.add(new Item("arena.round", Icon.NOTE, DESC + host.text(viewer, "spleef.menu.round", "state", host.text(viewer, "spleef.state." + state) + (state.equals("restoring") ? " " + rounds.restorePercent(id) + "%" : ""),
-                    "queue", rounds.queue(id).size(), "alive", rounds.alive(id).size()), List.of(), null));
-        }
-        for (int n = 1; n <= course.spawns().size(); n++) {
-            int number = n;
-            Course.Exit spawn = course.spawns().get(n - 1);
-            String element = "spawn." + n;
-            List<String> lore = new ArrayList<>();
-            lore.add(DESC + host.text(viewer, "spleef.menu.hint-spawn"));
-            if (element.equals(armedId)) lore.add(OFF + host.text(viewer, "course.chest.confirm-delete"));
-            out.add(new Item(element, Icon.GATE, TEXT + host.text(viewer, "spleef.menu.spawn-line", "n", n, "pos", GamesCommand.pos(spawn.feet())), lore, (p, click) -> {
-                if (click == Click.SHIFT_RIGHT) {
-                    if (!element.equals(armed.get(p.getUniqueId()))) { armed.put(p.getUniqueId(), element); return Outcome.REFRESH; }
-                    armed.remove(p.getUniqueId());
-                    return change(p, id, c -> {
-                        List<Course.Exit> spawns = new ArrayList<>(c.spawns());
-                        if (number <= spawns.size()) spawns.remove(number - 1);
-                        c.spawns(spawns);
-                    });
-                }
-                armed.remove(p.getUniqueId());
-                return Outcome.close(next -> host.teleportTo(next, course, spawn));
-            }));
-        }
-        out.add(new Item("spawn.add", Icon.GATE, TEXT + host.text(viewer, "spleef.menu.spawn-add"), List.of(DESC + host.text(viewer, "spleef.menu.spawn-add-desc")), (p, click) -> {
-            Location here = p.getLocation();
-            if (!course.inRegion(MoveAdapter.vec(here))) { host.say(p, "spleef.spawn.outside", "arena", course.name()); return Outcome.REFRESH; }
-            return change(p, id, c -> {
-                List<Course.Exit> spawns = new ArrayList<>(c.spawns());
-                spawns.add(new Course.Exit(MoveAdapter.vec(here), here.getYaw(), here.getPitch()));
-                c.spawns(spawns);
-            });
-        }));
-    }
-
-    private void ice(List<Item> out, Player viewer, Course course) {
-        at.esoren.vystormminigames.course.IceSettings settings = course.ice();
-        String id = course.id();
-        // the kind of round first: elimination (hearts) or highscore (points on the timer); a click switches
-        at.esoren.vystormminigames.course.IceSettings.Play play = settings.mode();
-        out.add(new Item("iceball.mode", Icon.CHOICE, TEXT + host.text(viewer, "iceball-rules.mode.name"),
-                lore(choice(viewer, "iceball-rules.mode", play), host.text(viewer, "iceball-rules.mode.desc"), host.text(viewer, "course.chest.hint-choice")),
-                (p, click) -> change(p, id, c -> c.ice(c.ice().with("mode", play == at.esoren.vystormminigames.course.IceSettings.Play.ELIMINATION
-                        ? at.esoren.vystormminigames.course.IceSettings.Play.HIGHSCORE : at.esoren.vystormminigames.course.IceSettings.Play.ELIMINATION)))));
-        for (String name : at.esoren.vystormminigames.course.IceSettings.names()) {
-            if (!settings.applies(name)) continue;
-            String key = CourseMenu.iceKey(name), element = "iceball." + CourseMenu.kebab(name);
-            Class<?> type = at.esoren.vystormminigames.course.IceSettings.type(name);
-            double[] r = at.esoren.vystormminigames.course.IceSettings.range(name);
-            double v = ((Number) settings.value(name)).doubleValue();
-            String shown = type == int.class ? Long.toString(Math.round(v)) : String.format(Locale.ROOT, "%.1f", v);
-            String stepText = type == int.class ? Long.toString(Math.round(r[2])) : String.format(Locale.ROOT, "%.1f", r[2]);
-            out.add(new Item(element, Icon.NUMBER, TEXT + host.text(viewer, key + ".name"), lore(CHOICE + shown, host.text(viewer, key + ".desc"),
-                    host.text(viewer, "course.chest.hint-number", "step", stepText)), (p, click) -> {
-                        double next = step(v, r[2], r[0], r[1], click);
-                        return change(p, id, c -> c.ice(c.ice().with(name, type == int.class ? (Object) (int) Math.round(next) : (Object) (Math.round(next * 2) / 2.0))));
-                    }));
-        }
-    }
-
-    /** The spawn or refill points: a click teleports, right click changes the team, shift-right twice removes. */
-    private void iceArena(List<Item> out, Player viewer, Course course, String armedId, boolean refill) {
-        String id = course.id(), kind = refill ? "refill" : "spawn";
-        List<Course.Spot> list = refill ? course.refills() : course.iceSpawns();
-        for (int n = 1; n <= list.size(); n++) {
-            int number = n;
-            Course.Spot spot = list.get(n - 1);
-            String element = "ice-" + kind + "." + n;
-            List<String> lore = new ArrayList<>();
-            lore.add(CHOICE + host.text(viewer, "iceball.menu.team") + ": " + spot.team());
-            lore.add(DESC + host.text(viewer, "iceball.menu.hint-spot"));
-            if (element.equals(armedId)) lore.add(OFF + host.text(viewer, "course.chest.confirm-delete"));
-            out.add(new Item(element, Icon.GATE, TEXT + host.text(viewer, "iceball.menu." + kind + "-line", "n", n, "pos", GamesCommand.pos(spot.feet())), lore, (p, click) -> {
-                if (click == Click.SHIFT_RIGHT) {
-                    if (!element.equals(armed.get(p.getUniqueId()))) { armed.put(p.getUniqueId(), element); return Outcome.REFRESH; }
-                    armed.remove(p.getUniqueId());
-                    return change(p, id, c -> CourseMenu.setSpot(c, refill, number, -1));
-                }
-                armed.remove(p.getUniqueId());
-                if (click == Click.RIGHT) return change(p, id, c -> CourseMenu.setSpot(c, refill, number, (spot.team() + 1) % (at.esoren.vystormminigames.course.IceSettings.MAX_TEAMS + 1)));
-                return Outcome.close(next -> host.teleportTo(next, course, new Course.Exit(spot.feet(), spot.yaw(), spot.pitch())));
-            }));
-        }
-        out.add(new Item("ice-" + kind + ".add", Icon.GATE, TEXT + host.text(viewer, "iceball.menu." + kind + "-add"), List.of(DESC + host.text(viewer, "iceball.menu." + kind + "-add-desc")), (p, click) -> {
-            Location here = p.getLocation();
-            if (!course.inRegion(MoveAdapter.vec(here)) || here.getWorld() == null || !here.getWorld().getName().equals(course.world())) {
-                host.say(p, "spleef.spawn.outside", "arena", course.name()); return Outcome.REFRESH;
-            }
-            return change(p, id, c -> {
-                List<Course.Spot> spots = new ArrayList<>(refill ? c.refills() : c.iceSpawns());
-                spots.add(new Course.Spot(MoveAdapter.vec(here), here.getYaw(), here.getPitch(), 0));
-                if (refill) c.refills(spots); else c.iceSpawns(spots);
-            });
-        }));
-    }
-
-    private void arenaActions(List<Item> out, Player viewer, Course course, String armedId) {
-        boolean open = course.state() == Course.State.OPEN;
-        String id = course.id();
-        out.add(new Item("action.test", Icon.TEST, TEXT + host.text(viewer, "spleef.menu.test"), List.of(DESC + host.text(viewer, "spleef.menu.test-desc")),
-                (p, click) -> Outcome.close(next -> {
-                    if (course.mode() == Mode.ICEBALL) GamesCommand.testIce(host, next, course);
-                    else GamesCommand.testRound(host, next, course);
-                })));
-        out.add(new Item(open ? "action.close" : "action.open", open ? Icon.CLOSE : Icon.OPEN, TEXT + host.text(viewer, open ? "course.close" : "course.open"), List.of(),
-                (p, click) -> {
-                    if (!open && !GamesCommand.unsafePositions(course).isEmpty()) {
-                        host.say(p, "unsafe-gates", "positions", GamesCommand.unsafePositions(course)); return Outcome.REFRESH;
-                    }
-                    String refused = open ? null : CourseMenu.openRefusal(host, course);
-                    if (refused != null) { host.say(p, refused, "arena", course.name()); return Outcome.REFRESH; }
-                    return change(p, id, c -> c.state(open ? Course.State.CLOSED : Course.State.OPEN));
-                }));
-        out.add(new Item("action.stop-round", Icon.CLOSE, TEXT + host.text(viewer, "spleef.menu.stop"), List.of(),
-                (course.mode() == Mode.ICEBALL ? host.ice() == null || !host.ice().stoppable(id) : host.spleef() == null || !host.spleef().stoppable(id)) ? null :
-                (p, click) -> Outcome.close(next -> host.confirm(next, host.text(next, "spleef.menu.stop"),
-                        host.text(next, "qol.stop", "arena", course.name()), () -> new GamesCommand(host).stopActiveRound(next, course),
-                        () -> host.openCourseMenu(next, course)))));
-        boolean confirm = "action.reset-stats".equals(armedId);
-        List<String> lore = new ArrayList<>(List.of(DESC + host.text(viewer, "spleef.menu.reset-stats-confirm", "arena", course.name())));
-        lore.add(confirm ? OFF + host.text(viewer, "course.chest.confirm") : HINT + host.text(viewer, "course.chest.hint-twice"));
-        out.add(new Item("action.reset-stats", Icon.DANGER, OFF + host.text(viewer, "spleef.menu.reset-stats"), lore, (p, click) -> {
-            if (!"action.reset-stats".equals(armed.get(p.getUniqueId()))) { armed.put(p.getUniqueId(), "action.reset-stats"); return Outcome.REFRESH; }
-            armed.remove(p.getUniqueId());
-            if (host.spleefStats() != null) host.spleefStats().reset(id);
-            if (host.iceScores() != null) host.iceScores().reset(id);
-            host.say(p, "spleef.menu.reset-stats-done", "arena", course.name());
-            return Outcome.REFRESH;
-        }));
-    }
-
-    private Outcome spleefSetting(Player p, String courseId, String name, Object value) {
-        try { host.courses().update(courseId, c -> c.spleef(c.spleef().with(name, value))); }
-        catch (IOException | IllegalArgumentException failure) { host.say(p, "save-failed"); }
-        return Outcome.REFRESH;
-    }
+    // the arena pages (spleef, ice ball): CourseArenaChest
+    void spleef(List<Item> out, Player viewer, Course course) { arenaPages.spleef(out, viewer, course); }
+    void arena(List<Item> out, Player viewer, Course course, String armedId) { arenaPages.arena(out, viewer, course, armedId); }
+    void ice(List<Item> out, Player viewer, Course course) { arenaPages.ice(out, viewer, course); }
+    void iceArena(List<Item> out, Player viewer, Course course, String armedId, boolean refill) { arenaPages.iceArena(out, viewer, course, armedId, refill); }
+    void arenaActions(List<Item> out, Player viewer, Course course, String armedId) { arenaPages.arenaActions(out, viewer, course, armedId); }
 
     /** The items of one page (0-based, clamped). */
     public static <T> List<T> page(List<T> items, int page) {
@@ -422,8 +257,8 @@ public final class CourseChest {
                 (p, click) -> Outcome.close(next -> host.startRun(next, course, RunManager.StartCause.TEST))));
         out.add(new Item(open ? "action.close" : "action.open", open ? Icon.CLOSE : Icon.OPEN, TEXT + host.text(viewer, open ? "course.close" : "course.open"), List.of(),
                 (p, click) -> {
-                    if (!open && !GamesCommand.unsafePositions(course).isEmpty()) {
-                        host.say(p, "unsafe-gates", "positions", GamesCommand.unsafePositions(course)); return Outcome.REFRESH;
+                    if (!open && !CourseGeometry.unsafePositions(course).isEmpty()) {
+                        host.say(p, "unsafe-gates", "positions", CourseGeometry.unsafePositions(course)); return Outcome.REFRESH;
                     }
                     String refused = open ? null : CourseMenu.openRefusal(course);
                     if (refused != null) { host.say(p, refused); return Outcome.REFRESH; }
@@ -465,13 +300,13 @@ public final class CourseChest {
     }
 
     /** A choice value: its own colour when the language gives one (the off/on of damage), else Core's choice colour. */
-    private String choice(Player viewer, String key, Enum<?> value) {
+    String choice(Player viewer, String key, Enum<?> value) {
         String option = value.name().toLowerCase(Locale.ROOT);
         String shown = host.legacy(viewer, key + ".values." + option);
         return shown.startsWith("§") ? shown : CHOICE + shown;
     }
 
-    private static List<String> lore(String value, String desc, String hint) {
+    static List<String> lore(String value, String desc, String hint) {
         List<String> lines = new ArrayList<>();
         lines.add(value);
         if (desc != null && !desc.isBlank()) lines.add(DESC + desc);
@@ -521,7 +356,7 @@ public final class CourseChest {
         });
     }
 
-    private Outcome change(Player p, String courseId, Consumer<Course> change) {
+    Outcome change(Player p, String courseId, Consumer<Course> change) {
         try { host.courses().update(courseId, change); }
         catch (IOException | IllegalArgumentException failure) { host.say(p, "save-failed"); }
         return Outcome.REFRESH;

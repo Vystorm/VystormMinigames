@@ -1,4 +1,4 @@
-package at.esoren.vystormminigames;
+package at.esoren.vystormminigames.storage;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,6 +14,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
  * Strict YAML check of a config or data file. Bukkit's {@code reloadConfig()}/{@code loadConfiguration()} only log a
  * syntax error and hand back an empty configuration, so a later save would overwrite the file with almost nothing.
  * Callers ask {@link #problem(File)} first and never save over a file that failed to parse.
+ * Any thread.
  */
 public final class YamlCheck {
     private static final Pattern MARK = Pattern.compile("line (\\d+), column (\\d+)");

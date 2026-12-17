@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 — 2026-12-17
+
+- Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormMinigames` or in the setup wizard (`/vadmin setup VystormMinigames`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.
+- The ice-ball battle is on from the start like the other modes (`iceball.enabled`).
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 0.6.0 — 2026-12-16
 
 - Runs on Folia: jump and run, elytra, spleef and ice-ball rounds play there. Each arena runs on the thread of its own region and each player on his own; teleports into and out of a game wait until the player has landed. Off on Folia, with one console line: the `pushing` course rule cannot switch pushing off and ice-ball team names are not coloured, because Folia has no shared scoreboard for the teams. Paper, Purpur and Spigot keep everything as before.

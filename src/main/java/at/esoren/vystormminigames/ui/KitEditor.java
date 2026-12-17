@@ -1,6 +1,6 @@
 package at.esoren.vystormminigames.ui;
 
-import Vystorm.vystorm_core.compat.InventoryCompat;
+import Vystorm.vystorm_core.compat.InventoryCompatInterface;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -13,13 +13,16 @@ import org.bukkit.inventory.Inventory;
 /** All transfers are cancelled. Only copies in the upper inventory can change. */
 public final class KitEditor implements GuiCallbacks {
     public static final int CAPACITY = 36, SAVE = 36, DISCARD = 44;
+    private final InventoryCompatInterface inventory;
     private final Player owner;
     private final BooleanSupplier current;
     private final Consumer<Inventory> save;
     private final Runnable conflict;
     private final Consumer<Runnable> nextTick;
 
-    public KitEditor(Player owner, BooleanSupplier current, Consumer<Inventory> save, Runnable conflict, Consumer<Runnable> nextTick) {
+    public KitEditor(InventoryCompatInterface inventory, Player owner,
+            BooleanSupplier current, Consumer<Inventory> save, Runnable conflict, Consumer<Runnable> nextTick) {
+        this.inventory = inventory;
         this.owner = owner;
         this.current = current;
         this.save = save;
@@ -31,10 +34,10 @@ public final class KitEditor implements GuiCallbacks {
         event.setCancelled(true);
         if (!event.getWhoClicked().equals(owner) || !owner.hasPermission(Host.ADMIN)) return;
         int slot = event.getRawSlot();
-        Inventory editor = InventoryCompat.top(event.getView());
+        Inventory editor = inventory.top(event.getView());
         if (slot == DISCARD || slot == SAVE) {
             nextTick.accept(() -> {
-                if (InventoryCompat.top(owner.getOpenInventory()) != editor) return;
+                if (inventory.top(owner.getOpenInventory()) != editor) return;
                 if (slot == SAVE && owner.hasPermission(Host.ADMIN)) {
                     if (current.getAsBoolean()) save.accept(editor);
                     else conflict.run();

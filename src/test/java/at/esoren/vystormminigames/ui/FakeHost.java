@@ -1,6 +1,6 @@
 package at.esoren.vystormminigames.ui;
 
-import at.esoren.vystormminigames.CourseRegistry;
+import at.esoren.vystormminigames.course.CourseRegistry;
 import at.esoren.vystormminigames.board.Leaderboards;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.CourseStore;
@@ -19,15 +19,15 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /** A host with real courses, runs and leaderboards in a folder; messages are recorded as "key" strings. */
-final class FakeHost implements Host {
-    final CourseRegistry courses;
-    final RunManager runs;
-    final Leaderboards boards = new Leaderboards();
-    final SetupWand wand = new SetupWand();
-    final List<String> said = new ArrayList<>();
+public final class FakeHost implements Host {
+    public final CourseRegistry courses;
+    public final RunManager runs;
+    public final Leaderboards boards = new Leaderboards();
+    public final SetupWand wand = new SetupWand();
+    public final List<String> said = new ArrayList<>();
     final List<String> opened = new ArrayList<>();
 
-    FakeHost(Path dir) {
+    public FakeHost(Path dir) {
         Sessions sessions = new Sessions(new SnapshotStore(dir));
         runs = new RunManager(System::nanoTime, sessions, boards, id -> new NullPort());
         courses = new CourseRegistry(new CourseStore(dir, line -> {}), runs, boards);

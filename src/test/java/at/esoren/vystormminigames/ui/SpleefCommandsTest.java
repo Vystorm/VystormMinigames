@@ -2,13 +2,15 @@ package at.esoren.vystormminigames.ui;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStageTesting;
 import Vystorm.vystorm_core.commands.CommandRegistration;
 import Vystorm.vystorm_core.commands.CommandTesting;
 import Vystorm.vystorm_core.lang.Lang;
 import Vystorm.vystorm_core.panel.PanelTesting;
 import at.esoren.vystormminigames.Feature;
+import at.esoren.vystormminigames.command.ArenaCommands;
+import at.esoren.vystormminigames.command.GamesCommand;
+import at.esoren.vystormminigames.command.GamesCommandTest;
 import at.esoren.vystormminigames.course.Course;
 import at.esoren.vystormminigames.course.Gate;
 import at.esoren.vystormminigames.course.GateShape;
@@ -34,8 +36,6 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
@@ -46,6 +46,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /** Spleef commands, the arena menu and the texts they use. */
+/** Exercises games commands with a fake host. Any thread. */
 class SpleefCommandsTest {
     static final List<String> LANGUAGES = CourseMenuTest.LANGUAGES;
     @TempDir Path dir;
@@ -95,12 +96,12 @@ class SpleefCommandsTest {
         java.util.function.Supplier<CourseChest.Item> stop = () -> chest.items(p, arena).stream()
                 .filter(row -> row.id().equals("action.stop-round")).findFirst().orElseThrow();
         assertNull(stop.get().handler());
-        command.join(p, "pit");
+        command.arenas().join(p, "pit");
         var queue = menu.actions(p);
         assertEquals(List.of("leave-queue"), queue.stream().map(PlayerMenu.Action::key).toList());
         menu.action(p, queue.getLast());
         assertTrue(host.spleef.queue("pit").isEmpty());
-        command.testRound(p, arena);
+        command.arenas().testRound(p, arena);
         assertEquals("leave-round", menu.actions(p).getFirst().key());
         stop.get().handler().click(p, CourseChest.Click.LEFT).next().accept(p);
         assertTrue(host.spleef.stoppable("pit"));
@@ -111,15 +112,15 @@ class SpleefCommandsTest {
 
     @Test void join_leave_andTheQueue() {
         Player p = player(new Vec(0, 65, 0));
-        command.join(p, "pit");
+        command.arenas().join(p, "pit");
         assertEquals(List.of(p.getUniqueId()), host.spleef.queue("pit"));
         assertEquals(List.of(), host.said, "the queue line comes from the round engine");
-        command.join(p, "pit");
+        command.arenas().join(p, "pit");
         assertEquals(List.of("spleef.join.already-queued"), host.said);
         host.said.clear();
         command.leave(p);
         assertTrue(host.spleef.queue("pit").isEmpty());
-        command.join(p, "nope");
+        command.arenas().join(p, "nope");
         assertEquals(List.of("unknown-course"), host.said);
         host.said.clear();
         command.play(p, "pit");
@@ -134,11 +135,11 @@ class SpleefCommandsTest {
         run.state(Course.State.OPEN);
         host.courses.add(run);
         Player queued = player(Vec.ZERO), runner = player(Vec.ZERO);
-        command.join(queued, "pit");
+        command.arenas().join(queued, "pit");
         assertEquals(RunManager.StartResult.IN_ARENA, host.runs.start(queued.getUniqueId(), run, RunManager.StartCause.COMMAND));
         assertEquals(RunManager.StartResult.ARMED, host.runs.start(runner.getUniqueId(), run, RunManager.StartCause.COMMAND));
         host.said.clear();
-        command.join(runner, "pit");
+        command.arenas().join(runner, "pit");
         assertEquals(List.of("spleef.join.in-run"), host.said);
         assertFalse(host.spleef.busy(runner.getUniqueId()));
     }
@@ -147,11 +148,11 @@ class SpleefCommandsTest {
         Player p = player(Vec.ZERO);
         Course run = new Course("run", "Run", Mode.PARKOUR, "world", Vec.ZERO, Vec.ZERO, 0);
         host.courses.add(run);
-        command.join(p, "run");
+        command.arenas().join(p, "run");
         assertEquals(List.of("spleef.not-an-arena"), host.said);
         host.said.clear();
         host.spleef.floor("pit", null);
-        command.join(p, "pit");
+        command.arenas().join(p, "pit");
         assertEquals(List.of("spleef.join.no-floor"), host.said);
         host.said.clear();
         host.courses.update("pit", c -> c.state(Course.State.DRAFT));
@@ -165,41 +166,41 @@ class SpleefCommandsTest {
 
     @Test void vote_answersByResult() {
         Player p = player(Vec.ZERO), q = player(Vec.ZERO), r = player(Vec.ZERO);
-        command.vote(p);
+        command.arenas().vote(p);
         assertEquals(List.of("spleef.vote.not-queued"), host.said);
         host.courses.get("pit").ifPresent(c -> c.spleef(c.spleef().with("minPlayers", 4)));
-        command.join(p, "pit");
-        command.join(q, "pit");
-        command.join(r, "pit");
+        command.arenas().join(p, "pit");
+        command.arenas().join(q, "pit");
+        command.arenas().join(r, "pit");
         host.said.clear();
-        command.vote(p);
+        command.arenas().vote(p);
         assertEquals(List.of("spleef.vote.voted"), host.said);
         host.said.clear();
-        command.vote(q);
+        command.arenas().vote(q);
         assertEquals(List.of("spleef.countdown-started"), host.said);
     }
 
     @Test void spawnAdd_removeAndClear_onTheEditedArena() throws Exception {
         Player admin = player(new Vec(1.5, 65, 1.5));
         host.wand.edit(admin.getUniqueId(), "pit");
-        command.spawnAdd(admin);
+        command.arenas().spawnAdd(admin);
         assertEquals(List.of("spleef.spawn.added"), host.said);
         assertEquals(new Vec(1.5, 65, 1.5), host.courses.get("pit").orElseThrow().spawns().get(0).feet());
         Player outside = player(new Vec(50, 65, 50));
         host.wand.edit(outside.getUniqueId(), "pit");
         host.said.clear();
-        command.spawnAdd(outside);
+        command.arenas().spawnAdd(outside);
         assertEquals(List.of("spleef.spawn.outside"), host.said);
         host.said.clear();
-        command.spawnRemove(admin, 2);
+        command.arenas().spawnRemove(admin, 2);
         assertEquals(List.of("spleef.spawn.no-such"), host.said);
         host.said.clear();
-        command.spawnRemove(admin, 1);
+        command.arenas().spawnRemove(admin, 1);
         assertEquals(List.of(), host.courses.get("pit").orElseThrow().spawns());
-        command.spawnAdd(admin);
-        command.spawnClear(admin);
+        command.arenas().spawnAdd(admin);
+        command.arenas().spawnClear(admin);
         assertEquals(List.of(), host.courses.get("pit").orElseThrow().spawns());
-        command.spleefFloor(admin);
+        command.arenas().spleefFloor(admin);
         assertEquals(List.of("pit"), host.floorsSaved);
     }
 
@@ -291,7 +292,7 @@ class SpleefCommandsTest {
                 while (m.find()) if (!config.contains(m.group(1))) keys.add(m.group(1));
             }
         }
-        for (SpleefRounds.JoinResult r : SpleefRounds.JoinResult.values()) keys.add(GamesCommand.joinKey(r));
+        for (SpleefRounds.JoinResult r : SpleefRounds.JoinResult.values()) keys.add(ArenaCommands.joinKey(r));
         for (SpleefRounds.VoteResult r : SpleefRounds.VoteResult.values()) keys.add("spleef.vote." + r.name().toLowerCase().replace('_', '-'));
         for (SpleefRounds.Why w : SpleefRounds.Why.values()) keys.add("spleef.why." + w.name().toLowerCase().replace('_', '-'));
         for (SpleefRounds.State s : SpleefRounds.State.values()) keys.add("spleef.state." + s.name().toLowerCase());

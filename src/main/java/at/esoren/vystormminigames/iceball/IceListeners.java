@@ -116,7 +116,7 @@ public final class IceListeners {
         Location to = event.getTo();
         if (to == null || !rounds.busy(id)) return;
         // an own teleport (or a round start handed to the player's thread) is still on the way: the old place does not count
-        if (at.esoren.vystormminigames.Teleports.landing(id)) return;
+        if (at.esoren.vystormminigames.platform.Teleports.landing(id)) return;
         Optional<Course> course = rounds.courseOf(id);
         if (course.isEmpty()) return;
         Course arena = course.get();
