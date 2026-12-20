@@ -315,6 +315,7 @@ final class FullMode implements Host {
     @Override public void nextGate(Player player) { runners.nextGate(player); }
     @Override public boolean pushingApplies(Player viewer) { return runners.pushingApplies(viewer); }
     @Override public void quietHud(Player player, boolean enabled) { server.quietHud(player, enabled); }
+    @Override public boolean quietHud(Player player) { return server.quiet(player); }
     @Override public void previewFloor(Player admin, Course arena) { arenas.floors().previewFloor(admin, arena); }
     @Override public void saveFloor(Player admin, Course arena) { arenas.floors().saveFloor(admin, arena); }
     @Override public void registerSign(Player admin, Course arena) { arenas.registerSign(admin, arena); }

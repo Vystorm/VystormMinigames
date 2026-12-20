@@ -163,6 +163,17 @@ class PlayerMenuTest {
         assertTrue(host.runs.run(id).isEmpty());
     }
 
+    @Test void theScreenShowsModeIconsAndTheQuietHudToggle_withoutTheClickHintOnEveryRow() {
+        var doc = Vystorm.vystorm_core.panel.PanelTesting.render(menu.spec("Minigames"), player, null);
+        String text = doc.toString();
+        assertTrue(text.contains("minecraft:slime_ball"), text);
+        assertTrue(text.contains("minecraft:elytra"), text);
+        assertTrue(text.contains("menu.players"), text);
+        assertFalse(text.contains("\"menu.play\""), "rows are clicked anyway; the hint stays in the chest only");
+        assertNotNull(Vystorm.vystorm_core.panel.PanelTesting.find(doc, "hud"));
+        assertEquals("minecraft:minecart", PlayerMenu.iconId(Mode.MINECART));
+    }
+
     @Test void theCourseMenusTestRun_alsoWaitsOneTick() {
         when(player.isOnline()).thenReturn(true);
         new CourseMenu(host).testRunAfterScreen(player, "sky");

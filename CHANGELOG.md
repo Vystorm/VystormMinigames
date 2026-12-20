@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-12-20
+
+- The game menu (`/games`) is simpler: every course shows the icon of its mode (jump and run, elytra, spleef, ice ball, minecart), the course id appears under the name only where it differs from it, and the "Click to play" line on every row is gone from the screen (the chest menu keeps it).
+- New "Quiet HUD" switch at the bottom of the Play tab, the same as `/games hud quiet|normal`.
+- Shorter tab names in `/games`: "Rankings" and "Manage". "Create course" is the highlighted button of the Manage tab.
+- Course and arena menus: shorter texts ("No gates yet." next to the "Add gate here" button, "No spawn points yet.", "Save floor", "Reset stats", and "Strength" for ring boosts with "Blocks per tick" as its tooltip).
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 0.6.1 — 2026-12-17
 
 - Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormMinigames` or in the setup wizard (`/vadmin setup VystormMinigames`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.

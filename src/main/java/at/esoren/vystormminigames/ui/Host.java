@@ -79,6 +79,8 @@ public interface Host {
     default void nextGate(Player player) {}
     default void checkPage(Player player, int page) {}
     default void quietHud(Player player, boolean enabled) {}
+    /** Whether the player chose the quiet HUD ({@code /games hud quiet}). */
+    default boolean quietHud(Player player) { return false; }
     boolean giveWand(Player player);
 
     /**

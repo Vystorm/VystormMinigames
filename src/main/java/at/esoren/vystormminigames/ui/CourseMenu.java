@@ -257,7 +257,7 @@ public final class CourseMenu {
                 section.child(Ui.row().children(
                         boost.onChange((a, v) -> setBoost(a, course.id(), i, at.esoren.vystormminigames.course.Boost.Kind.valueOf(v.toUpperCase(Locale.ROOT)), null)),
                         Ui.number("gate." + i + ".strength", ctx.text("course.strength")).range(at.esoren.vystormminigames.course.Boost.MIN, at.esoren.vystormminigames.course.Boost.MAX, 0.05)
-                                .decimals(2).value(strength).onChange((a, v) -> setBoost(a, course.id(), i, null, v))));
+                                .decimals(2).value(strength).tooltip(ctx.text("course.strength-desc")).onChange((a, v) -> setBoost(a, course.id(), i, null, v))));
             }
             section.child(Ui.row().children(
                     Ui.text(ctx.text("course.gate-line", "n", i, "kind", kind)).grow(1),

@@ -192,6 +192,7 @@ public final class GameMenus {
                 case ELYTRA -> Material.ELYTRA;
                 case SPLEEF -> Material.DIAMOND_SHOVEL;
                 case ICEBALL -> Material.SNOWBALL;
+                case MINECART -> Material.MINECART;
                 default -> Material.SLIME_BALL;
             };
             inventory.setItem(slot, menuItem(icon, entry.name(), entry.lore()));

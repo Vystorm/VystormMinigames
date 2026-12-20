@@ -165,6 +165,17 @@ public final class PlayerMenu {
         host.nextTick(player, () -> { if (player.isOnline()) select(player, view, courseId); });
     }
 
+    /** The item a course shows in the list, by its mode (the chest uses the same materials). */
+    static String iconId(at.esoren.vystormminigames.course.Mode mode) {
+        return switch (mode) {
+            case ELYTRA -> "minecraft:elytra";
+            case SPLEEF -> "minecraft:diamond_shovel";
+            case ICEBALL -> "minecraft:snowball";
+            case MINECART -> "minecraft:minecart";
+            default -> "minecraft:slime_ball";
+        };
+    }
+
     List<Course> open() { return host.courses().all().stream().filter(c -> c.state() == Course.State.OPEN && host.on(Feature.of(c.mode()))).toList(); }
 
     public Panel render(PanelContext ctx) {
@@ -174,9 +185,10 @@ public final class PlayerMenu {
         Ui.Tabs tabs = Ui.tabs("navigation");
         Ui.ListView list = Ui.list("courses").empty(ctx.text("menu.empty"));
         for (Entry entry : entries(viewer, view)) {
-            var row = Ui.listItem(entry.courseId(), entry.name());
-            if (!entry.lore().isEmpty()) row.subtitle(entry.lore().getFirst());
-            if (entry.lore().size() >= 3) row.right(entry.lore().get(1)).tooltip(entry.lore().get(2));
+            var row = Ui.listItem(entry.courseId(), entry.name()).icon(Ui.item(iconId(entry.mode()), null));
+            // the id under the name only where it differs; "click to play" is what a row does anyway (chest only)
+            if (!entry.lore().isEmpty() && !entry.lore().getFirst().equalsIgnoreCase(entry.name())) row.subtitle(entry.lore().getFirst());
+            if (entry.lore().size() >= 3) row.right(entry.lore().get(1));
             list.item(row);
         }
         list.onSelect((a, id) -> {
@@ -195,11 +207,18 @@ public final class PlayerMenu {
                 return Result.ok();
             }));
         }
-        if (view == View.MANAGE) content.child(Ui.button("create").label(ctx.text("qol.create")).onClick(a -> {
+        if (view == View.MANAGE) content.child(Ui.button("create").label(ctx.text("qol.create")).primary().onClick(a -> {
             a.closeAndThen(p -> host.nextTick(p, () -> host.createForm(p)));
             return Result.ok();
         }));
         content.child(list);
+        // a rare personal setting last: the quiet HUD of /games hud quiet|normal
+        if (view == View.PLAY && viewer != null) content.child(Ui.toggle("hud", ctx.text("hud-quiet")).value(host.quietHud(viewer))
+                .description(ctx.text("qol.hud-desc")).onChange((a, quiet) -> {
+                    host.quietHud(a.player(), quiet);
+                    a.refresh();
+                    return Result.ok();
+                }));
         for (View tab : View.values()) {
             if (!accessible(viewer, tab)) continue;
             String label = ctx.text("qol." + tab.id());
