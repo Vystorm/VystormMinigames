@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * not available in this version whatever the config says.
  */
 class SwitchesTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el");
 
     @AfterEach void reset() { Feature.Switches.apply(null); }
 

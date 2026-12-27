@@ -1,0 +1,947 @@
+feature-off: "<red>Deze functie staat uit op deze server."
+not-available-yet: "niet beschikbaar in deze versie"
+switches:
+  parkour: "Spring-en-rennen-parcours met checkpoints en tijden"
+  leaderboards: "Beste tijden per parcours, toplijsten en placeholders"
+  menu-tile: "Minigames-tegel in het hoofdmenu"
+  finish-commands: "Consolecommando's die een parcours uitvoert als een speler finisht"
+  hide-players: "Parcours mogen andere spelers voor lopers verbergen"
+  elytra: "Dekschildparcours met ringen, boostringen en een lanceerpunt"
+  spleef: "Spleef-arena's met wachtrij, rondes, een vloer die terugkomt en winsten"
+  minecart: "Mijnkarparcours (niet beschikbaar in deze versie)"
+  spleef-spectators: "Uitgeschakelde spelers kijken de rest van de ronde als toeschouwer"
+  join-signs: "Borden die de wachtrij van een arena tonen en er met een klik in laten"
+  iceball: "IJsbal-arena's: harten als levens, bijvulpunten, teams en een rondetimer"
+switch-names:
+  parkour: "Springen en rennen"
+  leaderboards: "Ranglijsten"
+  menu-tile: "Tegel in hoofdmenu"
+  finish-commands: "Finishcommando's"
+  hide-players: "Andere spelers verbergen"
+  elytra: "Dekschildparcours"
+  spleef: "Spleef"
+  minecart: "Mijnkarparcours"
+  spleef-spectators: "Spleef-toeschouwers"
+  join-signs: "Deelnamebordjes"
+  iceball: "IJsbalgevecht"
+unknown-course: "<red>Er is geen parcours “{course}”."
+save-failed: "<red>Opslaan mislukt; zie het serverlogboek."
+console-menu: "<gray>Het menu is voor spelers. Probeer /games top COURSE."
+leave:
+  none: "<gray>Je zit niet in een run."
+top:
+  header: "<gold>Beste tijden op {course}:"
+  empty: "<gray>Nog geen tijden."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>Een parcours-id heeft 1 tot 32 tekens: a-z, 0-9, _ en -."
+  mode-unavailable: "<red>Deze spelmodus is niet beschikbaar in deze versie."
+  exists: "<red>Het parcours {course} bestaat al."
+  done: "<green>Parcours {course} als concept gemaakt. Markeer het gebied met de staf (/games wand, dan /games region) en voeg poorten toe (/games gate add start)."
+edit:
+  done: "<green>Je bewerkt {course}. Poort-, gebieds- en vloercommando's gelden nu voor dit parcours."
+  none: "<red>Kies eerst een parcours: /games edit COURSE"
+wand:
+  name: "Parcoursstaf"
+  given: "<green>Linksklik: eerste hoek. Rechtsklik: tweede hoek. Daarna /games region."
+  corner: "<gray>Hoek {n}: {pos}"
+gate:
+  added: "<green>{kind} toegevoegd als poort {n}."
+  no-such: "<red>Er is geen poort {n}."
+  removed: "<yellow>Poort {n} verwijderd."
+  too-close: "<red>Te dicht bij poort {n} ({distance} m). Sta minstens {min} m verderop."
+  start-exists: "<red>Het parcours heeft al een start."
+  need-start: "<red>Voeg eerst de start toe: /games gate add start"
+  finish-exists: "<red>De finish is de laatste poort. Verwijder die eerst om meer poorten toe te voegen."
+region:
+  need-corners: "<red>Markeer eerst beide hoeken met de staf (/games wand)."
+  done: "<green>Gebied van {course}: {min} tot {max}."
+floor:
+  done: "<green>Spelers onder Y {y} worden teruggezet naar hun laatste checkpoint."
+state:
+  cannot-open: "<red>{course} heeft een gebied, een start en een finish nodig voordat het kan openen."
+  no-glider: "<red>{course} geeft spelers niets om mee te glijden. Zet de regel “Parcours-dekschild” aan in /games edit of leg een dekschild in de kit, en open het dan."
+  open: "<green>{course} is open."
+  closed: "<yellow>{course} is gesloten."
+delete:
+  done: "<yellow>{course} is verwijderd. Het bestand blijft bewaard in courses/deleted."
+kind:
+  start: "Start"
+  checkpoint: "Checkpoint"
+  finish: "Finish"
+state-name:
+  draft: "concept"
+  open: "open"
+  closed: "gesloten"
+rule:
+  pearls: "<red>Enderparels en chorusfruit zijn niet toegestaan op dit parcours."
+  command: "<red>Dit commando is niet toegestaan tijdens een run. /games leave beëindigt de run."
+elytra:
+  item-refused: "<red>Dit parcours staat dat voorwerp tijdens de run niet toe."
+boost:
+  none: "Geen"
+  facing: "Langs de ring"
+  look: "Langs het zicht"
+  restore: "Minimumsnelheid herstellen"
+ring:
+  boost-set: "<green>Ring {n}: boost {kind}, {strength} blokken per tick."
+  not-elytra: "<red>Dit werkt alleen op dekschildparcours."
+  not-a-ring: "<red>Poort {n} is geen ring."
+launch:
+  done: "<green>Lanceerpunt van {course}: {pos}, kijkend waar jij kijkt. Spelers beginnen hier te glijden."
+  past-start: "<red>Sta minstens {min} m voor de startring (aan de kant waar spelers vandaan komen)."
+  no-start: "<red>Voeg eerst de startring toe: /games gate add start"
+exit:
+  done: "<green>Uitgangspunt van {course}: {pos}. Spelers staan hier na een run, anders zouden ze direct voor de start worden teruggezet."
+  cleared: "<green>{course} heeft geen eigen uitgangspunt meer; spelers staan na een run bij de startspawn."
+  at-start: "<red>Sta minstens {min} m van de startpoort; een uitgangspunt daar zou de volgende run meteen starten."
+  other-world: "<red>Sta in de wereld van {course}."
+check:
+  next-page: "/games checkpage {page}"
+  started: "<gray>{course} wordt gecontroleerd met het vliegmodel (zonder raketten)..."
+  busy: "<yellow>Er loopt al een parcourscontrole. Probeer het zo opnieuw."
+  ok: "<green>{course}: elke ring is bereikbaar volgens het model. Vlieg het zelf om zeker te zijn."
+  failed: "<red>De controle van {course} is mislukt; zie het serverlogboek."
+  header: "<yellow>{course}: {n} waarschuwingen van het vliegmodel (een model, geen speler):"
+  unreachable: "<red>· Ring {n} is vanaf de vorige ring niet te bereiken zonder raket."
+  edge: "<yellow>· Ring {n} wordt alleen aan de rand bereikt ({value} blokken van het midden)."
+  slow: "<yellow>· Na ring {n} zijn spelers traag: {value} m/s (onder 15)."
+  climbs-forever: "<yellow>· Tot ring {n}: herstelringen volgen elkaar op; zo'n keten tilt spelers omhoog zonder te vliegen."
+protect:
+  denied: "<red>Dit is een minigame-parcours. Alleen admins die het bewerken kunnen hier blokken veranderen."
+kit-save: "Kit opslaan"
+kit-discard: "Wijzigingen negeren"
+kit-conflict: "De kit is veranderd. Open de editor opnieuw om hem te bekijken."
+waiting-place: "{arena} · Wachtrij #{n} · {left} spelen"
+counted: "Gerangschikt"
+practice: "Oefenen"
+off-floor-warning: "Terug op de vloer · {s}s"
+boundary-warning: "Terug naar {course} · {s}s"
+limit-warning: "{time} · Limiet {limit} · nog {s}s"
+rearm-hint: "Loop meer dan twee blokken van de start, een seconde lang."
+interaction-hint: "Parcoursregels schakelen deze interactie uit."
+checkpoint-missed: "Terug naar checkpoint {n}."
+kit-too-large: "De arenakit past niet in de beschikbare inventarisvakken."
+floor-progress: "{arena} scannen · {n}%"
+preset-invalid: "Kies een bestaand parcours van dezelfde modus als de voorinstelling."
+rematch-on: "Je gaat in de wachtrij voor nog een ronde."
+rematch-off: "Revanche geannuleerd."
+course-staged: "Wijzigingen klaargezet voor {course}. Actieve lopers: {n}. Publiceren met /games publish {course}."
+publish-pending: "Geen wijzigingen klaar om te publiceren voor {course}. Actieve lopers: {n}."
+course-published: "{course} gepubliceerd."
+gate-location: "Poort {n} · {pos}"
+hud-quiet: "Rustige HUD"
+hud-normal: "Normale HUD"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Val"
+reset-ground: "Grond"
+reset-water: "Water"
+reset-trap: "Val"
+reset-wall: "Muur"
+reset-manual: "Reset"
+floor-stale: "De vloer van {arena} is veranderd. Bekijk hem en voer /games spleef floor uit."
+region-preview: "Hoeken {a} / {b} · {size} blokken"
+vote-hint: "Stem met /games start."
+invalid-materials: "Ongeldige vloermaterialen: {names}"
+import-unavailable: "Geschiedenis vereist een lege arena en een leesbaar archief."
+unsafe-gates: "Onveilige poort- of spawnposities: {positions}"
+run-restarted: "{course} herstart."
+stats-threshold: "Deze ranglijstdrempel overschrijdt de arenacapaciteit. Elke ronde wordt oefening."
+recovery-pending: "Je opgeslagen staat wacht op herstel. Staf kan het opnieuw proberen met /games reload."
+practice-finish: "Oefenen · {course} · {time}"
+wand-full: "Maak één inventarisvak vrij voor de staf."
+start:
+  world-unavailable: "Parcourswereld tijdelijk niet beschikbaar."
+  started: "<green>Run op {course} gestart. Go!"
+  armed: "<yellow>{course}: steek de start over om de timer te starten."
+  in-run: "<red>Je zit al in een run. /games leave beëindigt hem."
+  course-closed: "<red>{course} is gesloten."
+  draft-not-admin: "<red>{course} wordt nog gebouwd."
+  vetoed: "<red>De run kon hier niet starten."
+  no-start-gate: "<red>{course} heeft eerst een start en een finish nodig."
+  save-failed: "<red>Je spullen konden niet worden opgeslagen, dus de run is niet gestart. Er is niets veranderd."
+  in-vehicle: "<red>Stap eerst uit het voertuig en start dan de run."
+  dead: "<red>Respawn eerst en start dan de run."
+  no-glider: "<red>{course} geeft je niets om mee te glijden, dus het kan niet starten. Een admin moet “Parcours-dekschild” aanzetten of een dekschild in de kit leggen."
+  in-arena: "<red>Je wacht op of speelt op een spleef-arena. Doe eerst /games leave."
+run:
+  started: "<green>Go! De timer loopt."
+  checkpoint: "<aqua>Checkpoint {n} <gray>{time}"
+  finish: "<gold>{course} gefinisht in {time} <gray>({resets} resets) <gold>Plaats {rank}"
+  finish-unranked: "<gold>{course} gefinisht in {time} <gray>({resets} resets)"
+  new-best: "<green>Nieuw persoonlijk record!"
+  aborted: "<yellow>Run beëindigd: {reason}. Je spullen zijn terug."
+  timer: "<white>{time} <gray>· {course} · resets {resets}"
+  split-ahead: "<white>{time} <gray>· checkpoint {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· checkpoint {n} <red>{split}"
+  armed-bar: "<yellow>{course}: steek de start over"
+  ring-missed: "<red>Ring {n} gemist: de volgende ringen tellen niet tot je hem passeert. Vlieg terug of /games reset."
+reason:
+  course-closed: "{course} is gesloten"
+  left: "je bent weggegaan"
+  quit: "je bent uitgelogd"
+  region: "je hebt het parcours verlaten"
+  time-limit: "de tijd is op"
+  foreign-teleport: "je bent weggeteleporteerd"
+  world-change: "je veranderde van wereld"
+  gamemode: "je spelmodus veranderde"
+  disable: "de minigames stopten"
+  rules-changed: "de parcoursregels veranderden"
+  death: "je bent gestorven"
+  course-removed: "het parcours is verwijderd of het bestand heeft een fout"
+reload:
+  done: "<green>Parcoursbestanden en ranglijsten opnieuw gelezen: {courses} parcours. Beëindigde runs: {aborted}."
+  changed: "<yellow>Poorten of tijdsregels zijn veranderd (nieuwe ranglijst): {list}"
+  broken: "<red>{n} parcoursbestanden hebben fouten en zijn niet geladen. De console noemt ze."
+menu:
+  title: "Minigames"
+  desc: "Spring-en-rennen-parcours, tijden en ranglijsten"
+  courses: "Parcours"
+  empty: "Nog geen open parcours."
+  best: "Je beste: {time}"
+  no-best: "Nog geen tijd"
+  players: "{n} spelen"
+  play: "Klik om te spelen"
+  gone: "Dit parcours is niet meer open."
+  chat-header: "<gold>Open parcours (/games play COURSE):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} spelen"
+course:
+  remove-time: "Een tijd verwijderen:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Deze tijd verwijderen?"
+  remove-time-confirm: "De tijd van {player} op {course} wordt van de ranglijst verwijderd."
+  remove-time-done: "<green>De tijd van {player} op {course} is verwijderd."
+  remove-time-gone: "<red>Die tijd staat niet meer op de ranglijst."
+  menu-title: "Parcours"
+  unknown: "Dit parcours bestaat niet meer."
+  title: "Parcours {course}"
+  subtitle: "{state} · {gates} poorten · indeling {version}"
+  rules: "Regels"
+  gates: "Poorten"
+  no-gates: "Nog geen poorten."
+  gate-line: "{n}. {kind}"
+  gate-tp: "Teleporteren"
+  gate-move: "Hierheen verplaatsen"
+  gate-delete: "Verwijderen"
+  actions: "Acties"
+  test: "Proefrun"
+  open: "Openen"
+  close: "Sluiten"
+  cannot-open: "Het parcours heeft eerst een gebied, een start en een finish nodig."
+  no-glider: "Spelers zouden niets hebben om mee te glijden: zet “Parcours-dekschild” aan of leg eerst een dekschild in de kit."
+  reset-board: "Ranglijst resetten"
+  reset-confirm-title: "De ranglijst resetten?"
+  reset-confirm: "Alle tijden van {course} worden verwijderd."
+  reset-done: "De ranglijst van {course} is gereset."
+  kit-count: "Voorwerpen in de kit: {n}"
+  effects-count: "Effecten ingesteld: {n}"
+  kit-title: "Kit van {course}"
+  kit-saved: "<green>Kit opgeslagen: {n} voorwerpen."
+  layout-changed: "<yellow>Deze wijziging beïnvloedt tijden: er begint een nieuwe ranglijst (indeling {version}). De oude blijft bewaard."
+  elytra: "Elytra"
+  boost: "Boost"
+  strength: "Sterkte"
+  strength-desc: "Blokken per tick"
+  check: "Parcours controleren"
+  check-desc: "Vliegt het parcours met een vliegmodel en waarschuwt voor ringen die moeilijk of onmogelijk te bereiken zijn"
+  chest:
+    "on": "AAN"
+    "off": "UIT"
+    hint-toggle: "Klik: omschakelen"
+    hint-choice: "Linksklik: volgende · rechtsklik: vorige"
+    hint-number: "Linksklik: +{step} · rechtsklik: −{step} · met shift: tien stappen"
+    hint-text: "Wijzig het in het schermmenu (met het resourcepack) of in het parcoursbestand"
+    hint-kit: "Klik: de kit bewerken"
+    hint-effects: "Klik: je huidige effecten overnemen"
+    hint-gate: "Linksklik: teleporteren · rechtsklik: hierheen verplaatsen · shift + rechtsklik: verwijderen"
+    hint-boost: "Links-/rechtsklik: soort · shift + links-/rechtsklik: sterkte ±0,05"
+    hint-twice: "Klik twee keer om te bevestigen"
+    confirm: "Klik nogmaals om te bevestigen"
+    confirm-delete: "Shift + rechtsklik nogmaals om te verwijderen"
+    previous: "Vorige pagina"
+    next: "Volgende pagina"
+    page: "Pagina {page} van {pages}"
+  spleef: "Spleef"
+  iceball: "IJsbalgevecht"
+  arena: "Arena"
+rules:
+  elytra:
+    name: "Dekschild toegestaan"
+    desc: "Spelers mogen glijden met een dekschild"
+  fireworks:
+    name: "Vuurwerkboost toegestaan"
+    desc: "Spelers mogen boosten met raketten"
+  effects:
+    name: "Effecten"
+    desc: "Gewist en geblokkeerd tijdens de run, of een vaste set van het parcours"
+    values:
+      cleared: "Gewist"
+      fixed: "Vaste set"
+  pearls:
+    name: "Enderparels toegestaan"
+    desc: "Enderparels en chorusfruit mogen spelers teleporteren"
+  riptide:
+    name: "Riptide toegestaan"
+    desc: "Riptide-drietanden uit de kit behouden hun betovering"
+  damage:
+    name: "Schade"
+    desc: "Schade tijdens de run; dodelijke schade zet de speler terug naar het checkpoint"
+    values:
+      "off": "<red>UIT"
+      fall_only: "Alleen valschade"
+      "on": "<green>AAN"
+  pvp:
+    name: "PvP"
+    desc: "Spelers op het parcours mogen elkaar slaan"
+  pushing:
+    name: "Duwen"
+    desc: "Uit: lopers worden niet geduwd en duwen niemand (vereist het hoofdscorebord en geen ander team)"
+    not-active: "Niet actief voor deze speler: een andere plugin beheert scorebordteams."
+  interact-redstone:
+    name: "Knoppen en hendels"
+    desc: "Spelers mogen knoppen en hendels gebruiken; drukplaten werken altijd"
+  hide-players:
+    name: "Andere spelers verbergen"
+    desc: "Lopers zien geen andere spelers"
+  any-order:
+    name: "Checkpoints in willekeurige volgorde"
+    desc: "Checkpoints tellen in elke volgorde; de finish heeft ze allemaal nodig"
+  reset-penalty-millis:
+    name: "Straf per reset (ms)"
+    desc: "Milliseconden die per reset bij de tijd komen"
+  time-limit-seconds:
+    name: "Tijdslimiet (s)"
+    desc: "De run eindigt als de tijd om is; 0 = geen limiet"
+  start-by-walking:
+    name: "Starten door te lopen"
+    desc: "Door de start lopen begint een run; uit = alleen via menu of commando"
+  restart-on-start:
+    name: "Herstarten bij de start"
+    desc: "Opnieuw over de start gaan tijdens een run start hem opnieuw"
+  allowed-commands:
+    name: "Toegestane commando's"
+    desc: "Commando's die spelers tijdens een run mogen gebruiken, gescheiden door ;"
+  finish-mode:
+    name: "Finishcommando's worden uitgevoerd"
+    desc: "Bij de eerste finish, bij elk nieuw persoonlijk record of bij elke finish"
+    values:
+      first: "Eerste finish"
+      best: "Persoonlijk record"
+      every: "Elke finish"
+  finish-cooldown-seconds:
+    name: "Afkoeltijd finishcommando (s)"
+    desc: "Seconden tussen twee uitvoeringen van de finishcommando's (elke finish)"
+  finish-commands:
+    name: "Finishcommando's"
+    desc: "Consolecommando's bij de finish, {player} is de speler; gescheiden door ;"
+  kit:
+    name: "Kit"
+    desc: "Voorwerpen die spelers voor de run krijgen; klik om te bewerken"
+  fixed-effects:
+    name: "Vaste effecten"
+    desc: "Klik om je huidige effecten als vaste set van het parcours te gebruiken"
+elytra-rules:
+  boost-cap:
+    name: "Snelheidslimiet (blokken per tick)"
+    desc: "Geen ringboost maakt spelers sneller dan dit; 1 = 20 m/s, standaard 3,0"
+  start-speed:
+    name: "Startsnelheid (blokken per tick)"
+    desc: "Snelheid bij het lanceerpunt en na een reset, in de kijkrichting; standaard 1,5 (30 m/s)"
+  course-elytra:
+    name: "Parcours-dekschild"
+    desc: "Spelers krijgen voor de run een onbreekbaar dekschild (aan het eind afgenomen)"
+  fireworks:
+    name: "Vuurwerk"
+    desc: "Raketboosts: verboden, toegestaan, of alleen de parcoursraketten die bij de start worden gegeven"
+    values:
+      forbidden: "Verboden"
+      allowed: "Toegestaan"
+      course: "Alleen parcoursraketten"
+  rockets:
+    name: "Parcoursraketten"
+    desc: "Hoeveel parcoursraketten spelers bij de start krijgen"
+  rocket-power:
+    name: "Vliegkracht van raketten"
+    desc: "Vliegduur van de parcoursraketten, 1 tot 3"
+  ground:
+    name: "De grond aanraken"
+    desc: "Reset naar de laatste ring, of toegestaan (weer opstijgen door te springen)"
+    values:
+      reset: "Reset"
+      allowed: "Toegestaan"
+  water:
+    name: "Water en lava"
+    desc: "Water of lava aanraken: reset naar de laatste ring, of toegestaan"
+    values:
+      reset: "Reset"
+      allowed: "Toegestaan"
+  traps:
+    name: "Spinnenwebben en poedersneeuw"
+    desc: "Spinnenwebben, poedersneeuw en bessenstruiken: vallen die spelers moeten ontwijken, of een reset"
+    values:
+      trap: "Vallen"
+      reset: "Reset"
+  wall-penalty-millis:
+    name: "Straf voor een muurraak (ms)"
+    desc: "Een muurraak doet geen schade en reset naar de laatste ring; deze tijd komt erbij"
+  movement-items:
+    name: "Windladingen, strijdknotsen, speren"
+    desc: "Voorwerpen die hun gebruiker duwen: windladingen, knotsstoten en speeruitvallen"
+  foreign-pushes:
+    name: "Duwen door anderen"
+    desc: "Terugslag van anderen en duwen van andere plugins (de parcoursboosts werken altijd)"
+commands:
+  games:
+    description: "Minigames: spring-en-rennen-parcours en hun beste tijden (/games, /minigames, /vminigames)"
+    aliases: []
+    sub:
+      play:
+        name: play
+        aliases: []
+        description: "Een run op een parcours starten"
+        args:
+          course: COURSE
+      leave:
+        name: leave
+        aliases: []
+        description: "Je run beëindigen; je spullen komen terug"
+      reset:
+        name: reset
+        aliases: []
+        description: "Terug naar je laatste checkpoint"
+      top:
+        name: top
+        aliases: []
+        description: "Beste tijden van een parcours"
+        args:
+          course: COURSE
+      create:
+        name: create
+        aliases: []
+        description: "Een parcours maken (admin)"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: edit
+        aliases: []
+        description: "Een parcours bewerken: menu, poorten, gebied (admin)"
+        args:
+          course: COURSE
+      wand:
+        name: wand
+        aliases: []
+        description: "De staf pakken om de gebiedshoeken te markeren (admin)"
+      gate:
+        name: gate
+        aliases: []
+        description: "Poorten van het parcours dat je bewerkt toevoegen of verwijderen (admin)"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Een poort toevoegen waar je staat, in je kijkrichting"
+            args:
+              kind: KIND
+              shape: SHAPE
+              a: SIZE
+              b: HEIGHT
+          remove:
+            name: remove
+            aliases: []
+            description: "Een poort verwijderen via zijn nummer"
+            args:
+              n: NUMBER
+      region:
+        name: region
+        aliases: []
+        description: "Het gebied instellen met de twee stafhoeken (admin)"
+      floor:
+        name: floor
+        aliases: []
+        description: "De hoogte instellen waaronder spelers worden gereset (admin)"
+        args:
+          y: Y
+      open:
+        name: open
+        aliases: []
+        description: "Een parcours voor spelers openen (admin)"
+        args:
+          course: COURSE
+      close:
+        name: close
+        aliases: []
+        description: "Een parcours sluiten (admin)"
+        args:
+          course: COURSE
+      delete:
+        name: delete
+        aliases: []
+        description: "Een parcours verwijderen (admin)"
+        args:
+          course: COURSE
+          confirmation: "confirm"
+      reload:
+        name: reload
+        aliases: []
+        description: "De parcoursbestanden en ranglijsten opnieuw lezen (admin)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Instellingen van een ring op het dekschildparcours dat je bewerkt (admin)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "De boost van een ring instellen: soort en sterkte in blokken per tick"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Instellen waar spelers staan na een run op het parcours dat je bewerkt (admin; clear = de startspawn)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Het lanceerpunt en de richting van het dekschildparcours instellen waar je bent (admin)"
+      test:
+        name: test
+        aliases: []
+        description: "Proefrun, ook op een concept (admin)"
+        args:
+          course: COURSE
+      join:
+        name: "join"
+        aliases: []
+        description: "De wachtrij van een spleef-arena betreden"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "Stemmen om de ronde te starten van de arena waarop je wacht"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "De spleef-arena instellen die je bewerkt (admin)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Het gebied doorzoeken op de vloer en die opslaan"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Spawnpunten van de arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Een spawnpunt toevoegen waar je staat"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Een spawnpunt verwijderen via zijn nummer"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Elk spawnpunt verwijderen"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Van het bord waar je naar kijkt een deelnamebord maken (nogmaals: niet meer)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "De ronde van een arena nu beëindigen; iedereen krijgt zijn spullen terug"
+            args:
+              arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "De ijsbal-arena instellen die je bewerkt (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Spawnpunten van de arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Een spawnpunt toevoegen waar je staat (team: 0 = alle)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Een punt verwijderen via zijn nummer"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Elk punt verwijderen"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Bijvulpunten van de arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Een bijvulpunt toevoegen waar je staat (team: 0 = alle)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Een punt verwijderen via zijn nummer"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Elk punt verwijderen"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Soort ronde van de arena die je bewerkt: elimination of highscore"
+            args:
+              mode: "MODE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "De ronde van een arena nu beëindigen; iedereen krijgt zijn spullen terug"
+            args:
+              arena: "ARENA"
+    values:
+      elimination: "eliminatie"
+      highscore: "highscore"
+      confirm: "bevestigen"
+      parkour: parkour
+      elytra: elytra
+      spleef: spleef
+      iceball: iceball
+      minecart: mijnkar
+      start: start
+      checkpoint: checkpoint
+      finish: finish
+      plate: plaat
+      wall: muur
+      ring: ring
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>Je wacht op {arena}: {n} in de wachtrij, een ronde begint vanaf {min}. /games start stemt voor een eerdere start, /games leave verlaat de wachtrij."
+  unqueued: "<gray>Je hebt de wachtrij van {arena} verlaten."
+  left: "<gray>Je hebt de ronde op {arena} verlaten; je spullen zijn terug."
+  countdown-started: "<yellow>De ronde op {arena} begint over {s} seconden."
+  countdown-bar: "<yellow>{arena}: de ronde begint over {s} s"
+  countdown-cancelled: "<gray>Het aftellen op {arena} is gestopt: te weinig spelers wachten."
+  round-started: "<green>Go! {n} spelers op {arena}. Breek de vloer onder de anderen; de laatste die overblijft wint."
+  test-started: "<green>Proefronde op {arena}: breek blokken, val om te eindigen. Niets telt."
+  you-out: "<red>Je bent af ({reason})."
+  out: "<gray>{name} is af. Nog {left} over."
+  why:
+    fall: "je viel"
+    region: "je verliet de arena"
+    off-floor: "je stond te lang naast de vloer"
+    death: "je bent gestorven"
+    left: "je ging weg"
+    quit: "verliet de server"
+  winner: "<gold>{name} wint op {arena}!"
+  draw: "<gold>Gelijkspel op {arena}: {name}."
+  void: "<gray>De ronde op {arena} eindigde zonder winnaar."
+  test-ended: "<gray>De proefronde op {arena} is voorbij."
+  bar: "<white>Nog {left} <gray>· <yellow>de vloer verdwijnt over {s} s"
+  bar-decay: "<white>Nog {left} <gray>· <red>de vloer verdwijnt!"
+  join:
+    queued: "<green>Je wacht op {arena}."
+    already-queued: "<gray>Je wacht al op {arena} of speelt erop."
+    in-other-arena: "<red>Je wacht op of speelt op een andere arena. Doe eerst /games leave."
+    in-run: "<red>Je zit in een run. /games leave beëindigt hem eerst."
+    feature-off: "<red>Deze functie staat uit op deze server."
+    not-an-arena: "<red>{arena} is geen spleef-arena."
+    closed: "<red>{arena} is gesloten."
+    draft-not-admin: "<red>{arena} is nog niet open."
+    no-floor: "<red>{arena} heeft nog geen opgeslagen vloer."
+    full: "<red>De wachtrij van {arena} is vol."
+    dead: "<red>Niet als je dood bent."
+    in-vehicle: "<red>Stap eerst uit het voertuig."
+    busy: "<red>Er loopt een ronde of er wachten spelers op {arena}; een proefronde vereist een lege arena."
+  vote:
+    voted: "<green>Je stem telt. Nog {n} nodig om nu te starten."
+    starting: "<green>De ronde begint."
+    not-queued: "<red>Je wacht niet op een arena. /games join ARENA"
+    not-waiting: "<gray>Er loopt al een ronde; je wacht op de volgende."
+  not-an-arena: "<red>{course} is geen spleef-arena."
+  cannot-open: "<red>{arena} heeft eerst een gebied nodig (stafhoeken, /games region)."
+  no-floor: "<red>{arena} heeft geen opgeslagen vloer: bouw hem en doe dan /games spleef floor."
+  stopped: "<gray>De ronde op {arena} is beëindigd; iedereen kreeg zijn spullen terug."
+  floor:
+    busy: "<red>Er loopt een ronde op {arena}; sla de vloer tussen rondes op."
+    no-region: "<red>{arena} heeft eerst een gebied nodig (stafhoeken, /games region)."
+    none: "<red>Geen vloerblokken ({materials}) in het gebied van {arena}."
+    region-too-big: "<red>Het gebied is te groot om te doorzoeken (meer dan {n} blokken); maak het kleiner."
+    too-big: "<red>De vloer is te groot (meer dan {n} blokken in zijn lagen)."
+    palette: "<red>De vloerlagen bevatten meer dan {n} verschillende blokken; gebruik minder soorten."
+    saved: "<green>Vloer van {arena} opgeslagen: {n} vloerblokken in {layers} lagen. Spelers zijn af onder Y {y} (/games floor wijzigt dit)."
+  top:
+    header: "<gold>Meeste winsten op {arena}:"
+    empty: "<gray>Nog geen winsten."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} winsten <gray>({rounds} rondes)"
+  spawn:
+    added: "<green>Spawnpunt {n} op {pos}."
+    removed: "<gray>Spawnpunt {n} verwijderd."
+    cleared: "<gray>Spawnpunten van {arena} verwijderd; spelers worden over de vloer verdeeld."
+    no-such: "<red>Er is geen spawnpunt {n}."
+    outside: "<red>Sta binnen het gebied van {arena}."
+  sign:
+    title: "[Spleef]"
+    queue: "{n}/{min} wachten"
+    running: "{n} spelen"
+    join: "Klik om mee te doen"
+    closed: "Gesloten"
+    look: "<red>Kijk naar een bord (tot 6 blokken ver)."
+    added: "<green>Het bord op {pos} brengt je naar {arena}."
+    removed: "<gray>Het bord op {pos} brengt je niet meer naar {arena}."
+  menu:
+    floor: "Vloer: {n} blokken in {layers} lagen, af onder Y {y}"
+    no-floor: "Nog geen vloer opgeslagen"
+    save-floor: "Vloer opslaan"
+    save-floor-desc: "Doorzoekt het gebied op vloerblokken en slaat de vloer op zoals hij nu is"
+    round: "Nu: {state} · {queue} wachten · {alive} spelen"
+    no-spawns: "Geen spawnpunten: spelers worden over de bovenste laag verdeeld"
+    spawn-line: "Spawn {n}: {pos}"
+    spawn-add: "Hier een spawn toevoegen"
+    spawn-add-desc: "Waar je staat, kijkend waar je kijkt"
+    hint-spawn: "Linksklik: teleporteren · twee keer shift + rechtsklik: verwijderen"
+    test: "Proefronde"
+    test-desc: "Speel de arena alleen; niets telt"
+    stop: "De ronde beëindigen"
+    reset-stats: "Statistieken resetten"
+    reset-stats-confirm: "Elke winst en ronde op {arena} verwijderen?"
+    reset-stats-done: "Statistieken van {arena} gereset."
+    wins: "Jouw winsten: {n}"
+    queue: "{n}/{min} wachten"
+    running: "Ronde: nog {n}, {queue} wachten"
+    join: "Klik om de wachtrij in te gaan"
+    title: "Arena {arena}"
+    subtitle: "{state} · {spawns} spawnpunten"
+  state:
+    waiting: "wachten"
+    countdown: "aftellen"
+    running: "ronde bezig"
+    ended: "ronde voorbij"
+    restoring: "vloer wordt hersteld"
+  created: "<green>Arena {course} als concept gemaakt. Bouw de vloer, markeer het gebied eromheen met de staf (/games wand, dan /games region) en sla de vloer op (/games spleef floor)."
+  lose-height: "<green>Spelers onder Y {y} zijn af."
+spleef-rules:
+  min-players:
+    name: "Spelers om te starten"
+    desc: "Spelers in de wachtrij die het aftellen starten"
+  max-players:
+    name: "Spelers per ronde"
+    desc: "Meer spelers wachten op de volgende ronde"
+  countdown-seconds:
+    name: "Aftellen"
+    desc: "Seconden voordat een ronde begint"
+  decay-seconds:
+    name: "Vloer verdwijnt na"
+    desc: "Seconden na de start waarna de vloer vanaf de rand laag voor laag begint te verdwijnen (0 = meteen)"
+  ring-seconds:
+    name: "Ringtijd"
+    desc: "Seconden per ring van de verdwijnende vloer (blokken van een ring gaan in willekeurige volgorde)"
+  floor-materials:
+    name: "Vloerblokken"
+    desc: "Bloktypes waarvan de vloer is gemaakt, gescheiden door ; (vallende blokken zoals zand zijn niet toegestaan). Sla de vloer na een wijziging opnieuw op"
+  snowballs:
+    name: "Sneeuwballen"
+    desc: "Sneeuwballen in de kit; een treffer breekt een vloerblok"
+  stats-min-players:
+    name: "Statistieken vanaf"
+    desc: "Spelers die een ronde nodig heeft om voor winsten en rondes te tellen"
+  off-floor-seconds:
+    name: "Tijd naast de vloer"
+    desc: "Seconden die een speler op een blok mag staan dat geen vloer is (de rand) voordat hij af is"
+
+qol:
+  denied: "Je hebt toestemming nodig om te spelen."
+  delete: "Het verwijderen van {course} beëindigt het lopende spel en verwijdert het parcours en elke opgeslagen arenavloer. Bevestig met /games delete {course} confirm."
+  request-delete: "Vraag eerst het verwijderen aan met /games delete {course}."
+  idle: "Er is geen ronde om te stoppen."
+  stop: "De ronde in {arena} voor iedereen beëindigen?"
+  reset: "Reset naar checkpoint"
+  leave-run: "Run verlaten"
+  vote: "Stemmen om te starten"
+  leave-queue: "Wachtrij verlaten"
+  stop-watching: "Stoppen met kijken"
+  leave-round: "Ronde verlaten"
+  play: "Spelen"
+  boards: "Ranglijsten"
+  manage: "Beheren"
+  hub: "Hub"
+  back-hub: "Terug naar hub"
+  create: "Parcours maken"
+  gate: "Poort hier toevoegen"
+  radius: "Ringstraal"
+  width: "Muurbreedte"
+  height: "Muurhoogte"
+  add: "Toevoegen"
+  remove: "Verwijderen"
+  back: "Terug"
+  next: "Volgende"
+  entry: "Item"
+  edit: "Items bewerken"
+  hud-desc: "Minder actiebalkberichten terwijl je speelt"
+iceball:
+  created: "<green>IJsbal-arena {course} gemaakt. Markeer de hoeken met de staf en gebruik /games region, voeg dan spawn- en bijvulpunten toe in het menu."
+  not-an-arena: "<red>{course} is geen ijsbal-arena."
+  no-spawns: "<red>{arena} heeft minstens één spawnpunt nodig."
+  spawn:
+    added: "<green>Spawnpunt {n} op {pos} (team {team}; 0 = iedereen)."
+  refill:
+    added: "<green>Bijvulpunt {n} op {pos} (team {team}; 0 = iedereen)."
+    removed: "<gray>Bijvulpunt {n} verwijderd."
+    cleared: "<gray>Elk bijvulpunt van {arena} verwijderd."
+  join:
+    joined: "<green>Je zit in {arena}."
+    already-joined: "<gray>Je zit al in {arena}."
+    in-other-arena: "<red>Je zit in een andere arena. Doe eerst /games leave."
+    in-run: "<red>Je zit in een run. /games leave beëindigt hem eerst."
+    feature-off: "<red>Deze functie staat uit op deze server."
+    not-an-arena: "<red>{arena} is geen ijsbal-arena."
+    closed: "<red>{arena} is gesloten."
+    draft-not-admin: "<red>{arena} is nog niet open."
+    no-spawns: "<red>{arena} heeft nog geen spawnpunten."
+    full: "<red>{arena} is vol."
+    running: "<gray>Er loopt een ronde in {arena}; hij eindigt uiterlijk over {s} s."
+    dead: "<red>Niet als je dood bent."
+    in-vehicle: "<red>Stap eerst uit het voertuig."
+    busy: "<red>{arena} kan je nu niet opnemen (er wachten spelers, of je status kon niet worden opgeslagen)."
+  state:
+    waiting: "wachten"
+    countdown: "aftellen"
+    running: "bezig"
+    ended: "afgelopen"
+  team:
+    1: "Rood"
+    2: "Blauw"
+    3: "Groen"
+    4: "Geel"
+    5: "Aqua"
+    6: "Roze"
+    7: "Oranje"
+    8: "Wit"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Go!"
+    team: "Je zit in team {team}"
+    free-for-all: "<gray>Ieder voor zich"
+    test: "<gray>Proefronde: niets telt"
+    out: "<red>Af"
+    wins: "<gold>{name} wint"
+    team-wins: "Team {team} wint"
+    draw: "<gold>Gelijkspel"
+    void: "<gray>Geen winnaar"
+    test-over: "<gray>Proefronde voorbij"
+    time-up: "<gray>De tijd is op"
+    score: "<gray>Jouw score: <white>{score}"
+    score-best: "<gray>Jouw score: <white>{score} <gray>· jouw beste: {best}"
+    score-new-best: "<gold>Score {score} · nieuw persoonlijk record!"
+  why:
+    hearts: "<gray>Geraakt door {name}"
+    region: "<gray>Je verliet de arena"
+    death: "<gray>Je bent gestorven"
+    left: "<gray>Je ging weg"
+    quit: "<gray>Verliet de server"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} treffers <gray>· <aqua>{time} <gray>· {left} erin"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(team {left}) · <white>{hits} treffers <gray>· <aqua>{time}"
+  bar-watching: "<gray>Kijken · {left} erin · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} spelers · de ronde begint als er genoeg zijn"
+  bar-countdown: "<aqua>{arena} <gray>· de ronde begint over {s} s"
+  bar-score: "<white>Score {score} <gray>· plaats {place}/{of} · top {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>jij {score} <gray>· {time}"
+  bar-score-watching: "<gray>Kijken · jouw score {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Beste scores in {arena}"
+    week-header: "<gold>Deze week"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Nog geen scores."
+  mode:
+    set: "<green>{arena} speelt nu {mode}-rondes (vanaf de volgende ronde)."
+    unknown: "<red>Onbekende soort ronde {mode}: elimination of highscore."
+  menu:
+    title: "IJsbal-arena {arena}"
+    subtitle: "{state} · {spawns} spawnpunten · {refills} bijvulpunten"
+    round: "Ronde: {state} · {joined} wachten · {alive} erin"
+    running: "{n} erin · nog {s} s"
+    no-spawns: "Nog geen spawnpunten."
+    no-refills: "Nog geen bijvulpunten. Spelers hebben dan alleen de ijsballen van de start."
+    spawn-line: "Spawn {n} · {pos}"
+    refill-line: "Bijvulpunt {n} · {pos}"
+    team: "Team"
+    team-desc: "0 = voor iedereen; 1 tot 8 = alleen dit team in teamrondes"
+    spawn-add: "Spawnpunt hier"
+    spawn-add-desc: "Spelers starten hier; stel bij teams het teamnummer van het punt in"
+    refill-add: "Bijvulpunt hier"
+    refill-add-desc: "Spelers die hier stappen krijgen ijsballen; het toont sneeuwvlokken zolang het vol is"
+    hint-spot: "Klik: teleporteren · rechtsklik: volgend team · twee keer shift + rechts: verwijderen"
+iceball-rules:
+  mode:
+    name: "Soort ronde"
+    desc: "Eliminatie: harten zijn levens, de laatste die overblijft wint. Highscore: niemand is af, elke treffer scoort, de beste score aan het eind van de timer wint"
+    values:
+      elimination: "Eliminatie"
+      highscore: "Highscore"
+  hit-points:
+    name: "Punten per treffer"
+    desc: "Highscore: wat één treffer op een tegenstander oplevert"
+  auto-refill-seconds:
+    name: "Automatisch bijvullen (s)"
+    desc: "Elke zoveel seconden één ijsbal, tot het startaantal; 0 = uit"
+  hearts:
+    name: "Harten"
+    desc: "Levens van elke speler; niets geneest ze tijdens een ronde"
+  hit-hearts:
+    name: "Harten per treffer"
+    desc: "Wat één treffer van een tegenstander kost (halve harten mogelijk)"
+  projectiles:
+    name: "IJsballen bij de start"
+    desc: "IJsballen (sneeuwballen vóór 26.4) waarmee elke speler begint"
+  refill-amount:
+    name: "IJsballen per bijvulling"
+    desc: "Wat een bijvulpunt geeft"
+  refill-seconds:
+    name: "Bijvultijd (s)"
+    desc: "Hoe lang een geleegd bijvulpunt nodig heeft om weer vol te raken"
+  round-seconds:
+    name: "Rondetijd (s)"
+    desc: "Aan het eind winnen de meeste overgebleven harten, dan de meeste treffers"
+  countdown-seconds:
+    name: "Aftellen (s)"
+    desc: "Aftellen voordat de ronde begint"
+  min-players:
+    name: "Spelers om te starten"
+    desc: "Spelers in de arena die het aftellen starten"
+  max-players:
+    name: "Spelers per ronde"
+    desc: "Meer spelers kunnen pas meedoen als de ronde voorbij is"
+  teams:
+    name: "Teams"
+    desc: "0 = ieder voor zich; 2 tot 8 teams, aan het begin gelijk verdeeld"
+  stats-min-players:
+    name: "Spelers voor een gerangschikte ronde"
+    desc: "Minder spelers: de ronde is oefening en telt geen winsten"

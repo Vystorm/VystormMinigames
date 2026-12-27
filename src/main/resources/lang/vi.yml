@@ -1,0 +1,947 @@
+feature-off: "<red>Tính năng này đã tắt trên máy chủ này."
+not-available-yet: "không có ở phiên bản này"
+switches:
+  parkour: "Đường chạy nhảy và chạy với điểm kiểm tra và thời gian"
+  leaderboards: "Thời gian tốt nhất mỗi đường chạy, bảng xếp hạng và placeholder"
+  menu-tile: "Ô Minigames trong menu chính"
+  finish-commands: "Lệnh console mà đường chạy thực hiện khi người chơi về đích"
+  hide-players: "Đường chạy có thể ẩn người chơi khác khỏi người chạy"
+  elytra: "Đường chạy cánh cứng với vòng, vòng tăng tốc và điểm phóng"
+  spleef: "Đấu trường spleef có hàng chờ, vòng đấu, sàn tự phục hồi và chiến thắng"
+  minecart: "Đường chạy xe mỏ (không có ở phiên bản này)"
+  spleef-spectators: "Người bị loại xem phần còn lại của vòng đấu dưới dạng khán giả"
+  join-signs: "Biển báo hiện hàng chờ của đấu trường và cho tham gia bằng một cú nhấp"
+  iceball: "Đấu trường bóng băng: trái tim là mạng, điểm nạp lại, đội và đồng hồ vòng đấu"
+switch-names:
+  parkour: "Chạy nhảy"
+  leaderboards: "Bảng xếp hạng"
+  menu-tile: "Ô menu chính"
+  finish-commands: "Lệnh về đích"
+  hide-players: "Ẩn người chơi khác"
+  elytra: "Đường chạy cánh cứng"
+  spleef: "Spleef"
+  minecart: "Đường chạy xe mỏ"
+  spleef-spectators: "Khán giả spleef"
+  join-signs: "Biển tham gia"
+  iceball: "Trận bóng băng"
+unknown-course: "<red>Không có đường chạy “{course}”."
+save-failed: "<red>Lưu thất bại; xem nhật ký máy chủ."
+console-menu: "<gray>Menu dành cho người chơi. Thử /games top COURSE."
+leave:
+  none: "<gray>Bạn không ở trong lượt chạy."
+top:
+  header: "<gold>Thời gian tốt nhất trên {course}:"
+  empty: "<gray>Chưa có thời gian."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>ID đường chạy gồm 1 đến 32 ký tự: a-z, 0-9, _ và -."
+  mode-unavailable: "<red>Chế độ chơi này không có ở phiên bản này."
+  exists: "<red>Đường chạy {course} đã tồn tại."
+  done: "<green>Đã tạo đường chạy {course} dưới dạng bản nháp. Đánh dấu vùng bằng gậy (/games wand, rồi /games region) và thêm cổng (/games gate add start)."
+edit:
+  done: "<green>Bạn đang sửa {course}. Lệnh cổng, vùng và sàn giờ áp dụng cho nó."
+  none: "<red>Hãy chọn đường chạy trước: /games edit COURSE"
+wand:
+  name: "Gậy đường chạy"
+  given: "<green>Nhấp trái: góc thứ nhất. Nhấp phải: góc thứ hai. Rồi /games region."
+  corner: "<gray>Góc {n}: {pos}"
+gate:
+  added: "<green>Đã thêm {kind} làm cổng {n}."
+  no-such: "<red>Không có cổng {n}."
+  removed: "<yellow>Đã xóa cổng {n}."
+  too-close: "<red>Quá gần cổng {n} ({distance} m). Hãy đứng cách ít nhất {min} m."
+  start-exists: "<red>Đường chạy đã có điểm xuất phát."
+  need-start: "<red>Hãy thêm điểm xuất phát trước: /games gate add start"
+  finish-exists: "<red>Đích là cổng cuối cùng. Hãy xóa nó trước để thêm cổng."
+region:
+  need-corners: "<red>Hãy đánh dấu cả hai góc bằng gậy trước (/games wand)."
+  done: "<green>Vùng của {course}: {min} đến {max}."
+floor:
+  done: "<green>Người chơi dưới Y {y} được đưa về điểm kiểm tra cuối cùng."
+state:
+  cannot-open: "<red>{course} cần một vùng, một điểm xuất phát và một đích trước khi mở được."
+  no-glider: "<red>{course} không cho người chơi thứ gì để lượn. Bật quy tắc “Cánh cứng đường chạy” trong /games edit hoặc để cánh cứng vào kit, rồi mở."
+  open: "<green>{course} đã mở."
+  closed: "<yellow>{course} đã đóng."
+delete:
+  done: "<yellow>{course} đã bị xóa. Tệp được giữ trong courses/deleted."
+kind:
+  start: "Xuất phát"
+  checkpoint: "Điểm kiểm tra"
+  finish: "Đích"
+state-name:
+  draft: "bản nháp"
+  open: "mở"
+  closed: "đóng"
+rule:
+  pearls: "<red>Ngọc ender và quả chorus không được phép trên đường chạy này."
+  command: "<red>Lệnh này không được phép khi đang chạy. /games leave kết thúc lượt chạy."
+elytra:
+  item-refused: "<red>Đường chạy này không cho dùng vật phẩm đó khi đang chạy."
+boost:
+  none: "Không"
+  facing: "Theo vòng"
+  look: "Theo hướng nhìn"
+  restore: "Khôi phục tốc độ tối thiểu"
+ring:
+  boost-set: "<green>Vòng {n}: tăng tốc {kind}, {strength} khối mỗi tick."
+  not-elytra: "<red>Chỉ dùng được trên đường chạy cánh cứng."
+  not-a-ring: "<red>Cổng {n} không phải vòng."
+launch:
+  done: "<green>Điểm phóng của {course}: {pos}, hướng theo cách bạn nhìn. Người chơi bắt đầu lượn ở đây."
+  past-start: "<red>Hãy đứng cách vòng xuất phát ít nhất {min} m (phía người chơi đi tới)."
+  no-start: "<red>Hãy thêm vòng xuất phát trước: /games gate add start"
+exit:
+  done: "<green>Điểm ra của {course}: {pos}. Người chơi đứng ở đây sau lượt chạy, nếu không họ bị đưa về ngay trước điểm xuất phát."
+  cleared: "<green>{course} không còn điểm ra riêng; người chơi đứng ở điểm sinh xuất phát sau lượt chạy."
+  at-start: "<red>Hãy đứng cách cổng xuất phát ít nhất {min} m; điểm ra ở đó sẽ bắt đầu lượt chạy kế tiếp ngay."
+  other-world: "<red>Hãy đứng trong thế giới của {course}."
+check:
+  next-page: "/games checkpage {page}"
+  started: "<gray>Đang kiểm tra {course} bằng mô hình bay (không dùng roket)..."
+  busy: "<yellow>Một lượt kiểm tra đường chạy đang chạy. Hãy thử lại sau giây lát."
+  ok: "<green>{course}: mô hình đến được mọi vòng. Hãy tự bay để chắc chắn."
+  failed: "<red>Kiểm tra {course} thất bại; xem nhật ký máy chủ."
+  header: "<yellow>{course}: {n} cảnh báo từ mô hình bay (một mô hình, không phải người chơi):"
+  unreachable: "<red>· Không thể đến vòng {n} từ vòng trước nếu không có roket."
+  edge: "<yellow>· Chỉ đến được vòng {n} ở mép ({value} khối từ tâm)."
+  slow: "<yellow>· Sau vòng {n} người chơi chậm: {value} m/s (dưới 15)."
+  climbs-forever: "<yellow>· Đến vòng {n}: các vòng khôi phục nối liền nhau; chuỗi như vậy nâng người chơi mà không cần bay."
+protect:
+  denied: "<red>Đây là đường chạy minigame. Chỉ admin đang sửa mới đổi được khối ở đây."
+kit-save: "Lưu kit"
+kit-discard: "Bỏ thay đổi"
+kit-conflict: "Kit đã thay đổi. Hãy mở lại trình sửa để xem."
+waiting-place: "{arena} · Hàng chờ #{n} · {left} đang chơi"
+counted: "Xếp hạng"
+practice: "Luyện tập"
+off-floor-warning: "Quay lại sàn · {s}g"
+boundary-warning: "Quay lại {course} · {s}g"
+limit-warning: "{time} · Giới hạn {limit} · còn {s}g"
+rearm-hint: "Đi hơn hai khối khỏi điểm xuất phát trong một giây."
+interaction-hint: "Quy tắc đường chạy tắt tương tác này."
+checkpoint-missed: "Quay lại điểm kiểm tra {n}."
+kit-too-large: "Kit đấu trường vượt quá số ô túi đồ có sẵn."
+floor-progress: "Đang quét {arena} · {n}%"
+preset-invalid: "Chọn một đường chạy có sẵn cùng chế độ với mẫu."
+rematch-on: "Bạn sẽ xếp hàng cho vòng nữa."
+rematch-off: "Đã hủy trận tái đấu."
+course-staged: "Đã chuẩn bị thay đổi cho {course}. Người chạy đang hoạt động: {n}. Đăng bằng /games publish {course}."
+publish-pending: "Không có thay đổi nào sẵn sàng đăng cho {course}. Người chạy đang hoạt động: {n}."
+course-published: "Đã đăng {course}."
+gate-location: "Cổng {n} · {pos}"
+hud-quiet: "HUD yên tĩnh"
+hud-normal: "HUD thường"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Rơi"
+reset-ground: "Mặt đất"
+reset-water: "Nước"
+reset-trap: "Bẫy"
+reset-wall: "Tường"
+reset-manual: "Đặt lại"
+floor-stale: "Sàn của {arena} đã thay đổi. Hãy xem lại và chạy /games spleef floor."
+region-preview: "Góc {a} / {b} · {size} khối"
+vote-hint: "Bỏ phiếu bằng /games start."
+invalid-materials: "Vật liệu sàn không hợp lệ: {names}"
+import-unavailable: "Lịch sử cần một đấu trường trống và một kho lưu trữ đọc được."
+unsafe-gates: "Vị trí cổng hoặc điểm sinh không an toàn: {positions}"
+run-restarted: "Đã chạy lại {course}."
+stats-threshold: "Ngưỡng xếp hạng này vượt sức chứa đấu trường. Mọi vòng sẽ là luyện tập."
+recovery-pending: "Trạng thái đã lưu của bạn đang chờ khôi phục. Nhân viên có thể thử lại bằng /games reload."
+practice-finish: "Luyện tập · {course} · {time}"
+wand-full: "Hãy trống một ô túi đồ cho cây gậy."
+start:
+  world-unavailable: "Thế giới đường chạy tạm thời không khả dụng."
+  started: "<green>Đã bắt đầu lượt chạy trên {course}. Chạy!"
+  armed: "<yellow>{course}: băng qua điểm xuất phát để bắt đầu bấm giờ."
+  in-run: "<red>Bạn đã ở trong một lượt chạy. /games leave kết thúc nó."
+  course-closed: "<red>{course} đã đóng."
+  draft-not-admin: "<red>{course} vẫn đang được xây."
+  vetoed: "<red>Không thể bắt đầu lượt chạy ở đây."
+  no-start-gate: "<red>{course} cần có điểm xuất phát và đích trước."
+  save-failed: "<red>Đồ của bạn không lưu được nên lượt chạy không bắt đầu. Không có gì thay đổi."
+  in-vehicle: "<red>Hãy xuống phương tiện trước, rồi bắt đầu lượt chạy."
+  dead: "<red>Hãy hồi sinh trước, rồi bắt đầu lượt chạy."
+  no-glider: "<red>{course} không cho bạn thứ gì để lượn nên không thể bắt đầu. Admin phải bật “Cánh cứng đường chạy” hoặc để cánh cứng vào kit."
+  in-arena: "<red>Bạn đang chờ hoặc chơi ở một đấu trường spleef. /games leave trước."
+run:
+  started: "<green>Chạy! Đồng hồ đang chạy."
+  checkpoint: "<aqua>Điểm kiểm tra {n} <gray>{time}"
+  finish: "<gold>Đã hoàn thành {course} trong {time} <gray>({resets} lần đặt lại) <gold>Hạng {rank}"
+  finish-unranked: "<gold>Đã hoàn thành {course} trong {time} <gray>({resets} lần đặt lại)"
+  new-best: "<green>Kỷ lục cá nhân mới!"
+  aborted: "<yellow>Lượt chạy kết thúc: {reason}. Đồ của bạn đã trở lại."
+  timer: "<white>{time} <gray>· {course} · đặt lại {resets}"
+  split-ahead: "<white>{time} <gray>· điểm kiểm tra {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· điểm kiểm tra {n} <red>{split}"
+  armed-bar: "<yellow>{course}: băng qua điểm xuất phát"
+  ring-missed: "<red>Bỏ lỡ vòng {n}: các vòng sau không được tính cho đến khi bạn qua nó. Bay lại hoặc /games reset."
+reason:
+  course-closed: "{course} đã bị đóng"
+  left: "bạn đã rời đi"
+  quit: "bạn đã đăng xuất"
+  region: "bạn đã rời đường chạy"
+  time-limit: "hết giờ"
+  foreign-teleport: "bạn bị dịch chuyển đi"
+  world-change: "bạn đã đổi thế giới"
+  gamemode: "chế độ chơi của bạn đã đổi"
+  disable: "các minigame đã dừng"
+  rules-changed: "quy tắc đường chạy đã đổi"
+  death: "bạn đã chết"
+  course-removed: "đường chạy bị xóa hoặc tệp của nó có lỗi"
+reload:
+  done: "<green>Đã đọc lại tệp đường chạy và bảng xếp hạng: {courses} đường chạy. Lượt chạy kết thúc: {aborted}."
+  changed: "<yellow>Cổng hoặc quy tắc thời gian đã đổi (bảng xếp hạng mới): {list}"
+  broken: "<red>{n} tệp đường chạy có lỗi và không được tải. Console nêu tên chúng."
+menu:
+  title: "Minigames"
+  desc: "Đường chạy nhảy và chạy, thời gian và bảng xếp hạng"
+  courses: "Đường chạy"
+  empty: "Chưa có đường chạy nào mở."
+  best: "Tốt nhất của bạn: {time}"
+  no-best: "Chưa có thời gian"
+  players: "{n} đang chơi"
+  play: "Nhấp để chơi"
+  gone: "Đường chạy này không còn mở nữa."
+  chat-header: "<gold>Đường chạy đang mở (/games play COURSE):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} đang chơi"
+course:
+  remove-time: "Xóa một thời gian:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Xóa thời gian này?"
+  remove-time-confirm: "Thời gian của {player} trên {course} bị xóa khỏi bảng xếp hạng."
+  remove-time-done: "<green>Đã xóa thời gian của {player} trên {course}."
+  remove-time-gone: "<red>Thời gian đó không còn trên bảng xếp hạng."
+  menu-title: "Đường chạy"
+  unknown: "Đường chạy này không còn tồn tại."
+  title: "Đường chạy {course}"
+  subtitle: "{state} · {gates} cổng · bố cục {version}"
+  rules: "Quy tắc"
+  gates: "Cổng"
+  no-gates: "Chưa có cổng."
+  gate-line: "{n}. {kind}"
+  gate-tp: "Dịch chuyển"
+  gate-move: "Chuyển đến đây"
+  gate-delete: "Xóa"
+  actions: "Hành động"
+  test: "Chạy thử"
+  open: "Mở"
+  close: "Đóng"
+  cannot-open: "Đường chạy cần một vùng, một điểm xuất phát và một đích trước."
+  no-glider: "Người chơi sẽ không có gì để lượn: hãy bật “Cánh cứng đường chạy” hoặc để cánh cứng vào kit trước."
+  reset-board: "Đặt lại bảng xếp hạng"
+  reset-confirm-title: "Đặt lại bảng xếp hạng?"
+  reset-confirm: "Mọi thời gian của {course} bị xóa."
+  reset-done: "Bảng xếp hạng của {course} đã được đặt lại."
+  kit-count: "Vật phẩm trong kit: {n}"
+  effects-count: "Hiệu ứng đã đặt: {n}"
+  kit-title: "Kit của {course}"
+  kit-saved: "<green>Đã lưu kit: {n} vật phẩm."
+  layout-changed: "<yellow>Thay đổi này ảnh hưởng đến thời gian: một bảng xếp hạng mới bắt đầu (bố cục {version}). Bảng cũ được giữ."
+  elytra: "Cánh cứng"
+  boost: "Tăng tốc"
+  strength: "Sức mạnh"
+  strength-desc: "Khối mỗi tick"
+  check: "Kiểm tra đường chạy"
+  check-desc: "Bay đường chạy bằng mô hình bay và cảnh báo về các vòng khó hoặc không thể đến"
+  chest:
+    "on": "BẬT"
+    "off": "TẮT"
+    hint-toggle: "Nhấp: chuyển đổi"
+    hint-choice: "Nhấp trái: tiếp · nhấp phải: trước"
+    hint-number: "Nhấp trái: +{step} · nhấp phải: −{step} · với shift: mười bước"
+    hint-text: "Đổi trong menu màn hình (với gói tài nguyên) hoặc trong tệp đường chạy"
+    hint-kit: "Nhấp: sửa kit"
+    hint-effects: "Nhấp: lấy hiệu ứng hiện tại của bạn"
+    hint-gate: "Nhấp trái: dịch chuyển · nhấp phải: chuyển đến đây · shift + nhấp phải: xóa"
+    hint-boost: "Nhấp trái/phải: loại · shift + nhấp trái/phải: sức mạnh ±0,05"
+    hint-twice: "Nhấp hai lần để xác nhận"
+    confirm: "Nhấp lại để xác nhận"
+    confirm-delete: "Shift + nhấp phải lần nữa để xóa"
+    previous: "Trang trước"
+    next: "Trang sau"
+    page: "Trang {page} trên {pages}"
+  spleef: "Spleef"
+  iceball: "Trận bóng băng"
+  arena: "Đấu trường"
+rules:
+  elytra:
+    name: "Cho phép cánh cứng"
+    desc: "Người chơi có thể lượn bằng cánh cứng"
+  fireworks:
+    name: "Cho phép tăng tốc bằng pháo hoa"
+    desc: "Người chơi có thể tăng tốc bằng roket"
+  effects:
+    name: "Hiệu ứng"
+    desc: "Bị xóa và chặn khi đang chạy, hoặc một bộ cố định của đường chạy"
+    values:
+      cleared: "Bị xóa"
+      fixed: "Bộ cố định"
+  pearls:
+    name: "Cho phép ngọc ender"
+    desc: "Ngọc ender và quả chorus có thể dịch chuyển người chơi"
+  riptide:
+    name: "Cho phép xé sóng"
+    desc: "Đinh ba xé sóng từ kit giữ phù phép của chúng"
+  damage:
+    name: "Sát thương"
+    desc: "Sát thương khi đang chạy; sát thương chí mạng đưa người chơi về điểm kiểm tra"
+    values:
+      "off": "<red>TẮT"
+      fall_only: "Chỉ sát thương rơi"
+      "on": "<green>BẬT"
+  pvp:
+    name: "PvP"
+    desc: "Người chơi trên đường chạy có thể đánh nhau"
+  pushing:
+    name: "Đẩy"
+    desc: "Tắt: người chạy không bị đẩy và không đẩy ai (cần scoreboard chính và không có đội khác)"
+    not-active: "Không hoạt động với người chơi này: plugin khác quản lý đội scoreboard."
+  interact-redstone:
+    name: "Nút và cần gạt"
+    desc: "Người chơi có thể dùng nút và cần gạt; bàn đạp luôn hoạt động"
+  hide-players:
+    name: "Ẩn người chơi khác"
+    desc: "Người chạy không thấy người chơi khác"
+  any-order:
+    name: "Điểm kiểm tra theo thứ tự bất kỳ"
+    desc: "Điểm kiểm tra tính theo thứ tự bất kỳ; đích cần tất cả"
+  reset-penalty-millis:
+    name: "Phạt mỗi lần đặt lại (ms)"
+    desc: "Mili giây cộng vào thời gian cho mỗi lần đặt lại"
+  time-limit-seconds:
+    name: "Giới hạn thời gian (giây)"
+    desc: "Lượt chạy kết thúc khi hết giờ; 0 = không giới hạn"
+  start-by-walking:
+    name: "Bắt đầu bằng cách đi"
+    desc: "Đi qua điểm xuất phát bắt đầu lượt chạy; tắt = chỉ bằng menu hoặc lệnh"
+  restart-on-start:
+    name: "Chạy lại tại điểm xuất phát"
+    desc: "Băng qua điểm xuất phát lần nữa khi đang chạy sẽ bắt đầu lại"
+  allowed-commands:
+    name: "Lệnh được phép"
+    desc: "Lệnh người chơi được dùng khi đang chạy, cách nhau bằng ;"
+  finish-mode:
+    name: "Lệnh về đích được chạy"
+    desc: "Ở lần về đích đầu tiên, ở mỗi kỷ lục cá nhân mới, hoặc ở mỗi lần về đích"
+    values:
+      first: "Lần về đích đầu tiên"
+      best: "Kỷ lục cá nhân"
+      every: "Mỗi lần về đích"
+  finish-cooldown-seconds:
+    name: "Thời gian chờ lệnh về đích (giây)"
+    desc: "Số giây giữa hai lần chạy lệnh về đích (mỗi lần về đích)"
+  finish-commands:
+    name: "Lệnh về đích"
+    desc: "Lệnh console khi về đích, {player} là người chơi; cách nhau bằng ;"
+  kit:
+    name: "Kit"
+    desc: "Vật phẩm người chơi nhận cho lượt chạy; nhấp để sửa"
+  fixed-effects:
+    name: "Hiệu ứng cố định"
+    desc: "Nhấp để dùng hiệu ứng hiện tại của bạn làm bộ cố định của đường chạy"
+elytra-rules:
+  boost-cap:
+    name: "Giới hạn tốc độ (khối mỗi tick)"
+    desc: "Không vòng tăng tốc nào làm người chơi nhanh hơn mức này; 1 = 20 m/s, mặc định 3,0"
+  start-speed:
+    name: "Tốc độ xuất phát (khối mỗi tick)"
+    desc: "Tốc độ ở điểm phóng và sau khi đặt lại, theo hướng nhìn; mặc định 1,5 (30 m/s)"
+  course-elytra:
+    name: "Cánh cứng đường chạy"
+    desc: "Người chơi nhận cánh cứng không hỏng cho lượt chạy (thu lại khi kết thúc)"
+  fireworks:
+    name: "Pháo hoa"
+    desc: "Tăng tốc bằng roket: cấm, cho phép, hoặc chỉ roket đường chạy phát lúc xuất phát"
+    values:
+      forbidden: "Cấm"
+      allowed: "Cho phép"
+      course: "Chỉ roket đường chạy"
+  rockets:
+    name: "Roket đường chạy"
+    desc: "Số roket đường chạy người chơi nhận lúc xuất phát"
+  rocket-power:
+    name: "Sức bay của roket"
+    desc: "Thời gian bay của roket đường chạy, 1 đến 3"
+  ground:
+    name: "Chạm đất"
+    desc: "Đặt lại về vòng cuối, hoặc cho phép (cất cánh lại bằng cách nhảy)"
+    values:
+      reset: "Đặt lại"
+      allowed: "Cho phép"
+  water:
+    name: "Nước và dung nham"
+    desc: "Chạm nước hoặc dung nham: đặt lại về vòng cuối, hoặc cho phép"
+    values:
+      reset: "Đặt lại"
+      allowed: "Cho phép"
+  traps:
+    name: "Mạng nhện và bột tuyết"
+    desc: "Mạng nhện, bột tuyết và bụi quả mọng: bẫy người chơi phải tránh, hoặc đặt lại"
+    values:
+      trap: "Bẫy"
+      reset: "Đặt lại"
+  wall-penalty-millis:
+    name: "Phạt khi va tường (ms)"
+    desc: "Va tường không gây sát thương và đặt lại về vòng cuối; thời gian này được cộng thêm"
+  movement-items:
+    name: "Quả cầu gió, chuỳ, giáo"
+    desc: "Vật phẩm đẩy người dùng: quả cầu gió, cú nổ chuỳ và cú lao giáo"
+  foreign-pushes:
+    name: "Bị người khác đẩy"
+    desc: "Bị đẩy lùi bởi người khác và đẩy từ plugin khác (tăng tốc đường chạy luôn hoạt động)"
+commands:
+  games:
+    description: "Minigames: đường chạy nhảy và chạy cùng thời gian tốt nhất (/games, /minigames, /vminigames)"
+    aliases: []
+    sub:
+      play:
+        name: play
+        aliases: []
+        description: "Bắt đầu một lượt chạy trên đường chạy"
+        args:
+          course: COURSE
+      leave:
+        name: leave
+        aliases: []
+        description: "Kết thúc lượt chạy; đồ của bạn trở lại"
+      reset:
+        name: reset
+        aliases: []
+        description: "Về điểm kiểm tra cuối cùng của bạn"
+      top:
+        name: top
+        aliases: []
+        description: "Thời gian tốt nhất của một đường chạy"
+        args:
+          course: COURSE
+      create:
+        name: create
+        aliases: []
+        description: "Tạo một đường chạy (admin)"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: edit
+        aliases: []
+        description: "Sửa một đường chạy: menu, cổng, vùng (admin)"
+        args:
+          course: COURSE
+      wand:
+        name: wand
+        aliases: []
+        description: "Lấy gậy để đánh dấu các góc của vùng (admin)"
+      gate:
+        name: gate
+        aliases: []
+        description: "Thêm hoặc xóa cổng của đường chạy bạn đang sửa (admin)"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Thêm một cổng nơi bạn đứng, hướng theo cách bạn nhìn"
+            args:
+              kind: KIND
+              shape: SHAPE
+              a: SIZE
+              b: HEIGHT
+          remove:
+            name: remove
+            aliases: []
+            description: "Xóa một cổng theo số của nó"
+            args:
+              n: NUMBER
+      region:
+        name: region
+        aliases: []
+        description: "Đặt vùng từ hai góc của gậy (admin)"
+      floor:
+        name: floor
+        aliases: []
+        description: "Đặt độ cao mà dưới đó người chơi bị đặt lại (admin)"
+        args:
+          y: Y
+      open:
+        name: open
+        aliases: []
+        description: "Mở một đường chạy cho người chơi (admin)"
+        args:
+          course: COURSE
+      close:
+        name: close
+        aliases: []
+        description: "Đóng một đường chạy (admin)"
+        args:
+          course: COURSE
+      delete:
+        name: delete
+        aliases: []
+        description: "Xóa một đường chạy (admin)"
+        args:
+          course: COURSE
+          confirmation: "confirm"
+      reload:
+        name: reload
+        aliases: []
+        description: "Đọc lại tệp đường chạy và bảng xếp hạng (admin)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Thiết lập của một vòng trên đường chạy cánh cứng bạn đang sửa (admin)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Đặt tăng tốc của một vòng: loại và sức mạnh theo khối mỗi tick"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Đặt nơi người chơi đứng sau lượt chạy trên đường chạy bạn đang sửa (admin; clear = điểm sinh xuất phát)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Đặt điểm phóng và hướng của đường chạy cánh cứng nơi bạn đang đứng (admin)"
+      test:
+        name: test
+        aliases: []
+        description: "Chạy thử, cả trên bản nháp (admin)"
+        args:
+          course: COURSE
+      join:
+        name: "join"
+        aliases: []
+        description: "Vào hàng chờ của một đấu trường spleef"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "Bỏ phiếu bắt đầu vòng của đấu trường bạn đang chờ"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Thiết lập đấu trường spleef bạn đang sửa (admin)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Tìm sàn trong vùng và lưu lại"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Điểm sinh của đấu trường"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Thêm một điểm sinh nơi bạn đứng"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Xóa một điểm sinh theo số của nó"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Xóa mọi điểm sinh"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Biến biển báo bạn nhìn thành biển tham gia (lần nữa: không còn)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Kết thúc vòng của một đấu trường ngay; mọi người nhận lại đồ"
+            args:
+              arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Thiết lập đấu trường bóng băng bạn đang sửa (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Điểm sinh của đấu trường"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Thêm một điểm sinh nơi bạn đứng (đội: 0 = tất cả)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Xóa một điểm theo số của nó"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Xóa mọi điểm"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Điểm nạp lại của đấu trường"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Thêm một điểm nạp lại nơi bạn đứng (đội: 0 = tất cả)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Xóa một điểm theo số của nó"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Xóa mọi điểm"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Loại vòng của đấu trường bạn đang sửa: elimination hoặc highscore"
+            args:
+              mode: "MODE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Kết thúc vòng của một đấu trường ngay; mọi người nhận lại đồ"
+            args:
+              arena: "ARENA"
+    values:
+      elimination: "loại_dần"
+      highscore: "điểm_cao"
+      confirm: "xác_nhận"
+      parkour: parkour
+      elytra: elytra
+      spleef: spleef
+      iceball: bóng_băng
+      minecart: xe_mỏ
+      start: xuất_phát
+      checkpoint: điểm_kiểm_tra
+      finish: đích
+      plate: bàn_đạp
+      wall: tường
+      ring: vòng
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>Bạn đang chờ {arena}: {n} trong hàng chờ, vòng bắt đầu từ {min}. /games start bỏ phiếu bắt đầu sớm, /games leave rời hàng chờ."
+  unqueued: "<gray>Bạn đã rời hàng chờ của {arena}."
+  left: "<gray>Bạn đã rời vòng trên {arena}; đồ của bạn đã trở lại."
+  countdown-started: "<yellow>Vòng trên {arena} bắt đầu sau {s} giây."
+  countdown-bar: "<yellow>{arena}: vòng bắt đầu sau {s} giây"
+  countdown-cancelled: "<gray>Đếm ngược trên {arena} dừng: quá ít người chơi đang chờ."
+  round-started: "<green>Chạy! {n} người chơi trên {arena}. Phá sàn dưới chân người khác; người đứng cuối cùng thắng."
+  test-started: "<green>Vòng thử trên {arena}: phá khối, rơi để kết thúc. Không tính gì cả."
+  you-out: "<red>Bạn bị loại ({reason})."
+  out: "<gray>{name} bị loại. Còn {left}."
+  why:
+    fall: "bạn đã rơi"
+    region: "bạn đã rời đấu trường"
+    off-floor: "bạn đứng ngoài sàn quá lâu"
+    death: "bạn đã chết"
+    left: "bạn đã rời đi"
+    quit: "đã rời máy chủ"
+  winner: "<gold>{name} thắng trên {arena}!"
+  draw: "<gold>Hòa trên {arena}: {name}."
+  void: "<gray>Vòng trên {arena} kết thúc không có người thắng."
+  test-ended: "<gray>Vòng thử trên {arena} đã xong."
+  bar: "<white>Còn {left} <gray>· <yellow>sàn biến mất sau {s} giây"
+  bar-decay: "<white>Còn {left} <gray>· <red>sàn đang biến mất!"
+  join:
+    queued: "<green>Bạn đang chờ {arena}."
+    already-queued: "<gray>Bạn đã chờ {arena} hoặc đang chơi ở đó."
+    in-other-arena: "<red>Bạn đang chờ hoặc chơi ở đấu trường khác. /games leave trước."
+    in-run: "<red>Bạn đang trong một lượt chạy. /games leave kết thúc nó trước."
+    feature-off: "<red>Tính năng này đã tắt trên máy chủ này."
+    not-an-arena: "<red>{arena} không phải đấu trường spleef."
+    closed: "<red>{arena} đã đóng."
+    draft-not-admin: "<red>{arena} chưa mở."
+    no-floor: "<red>{arena} chưa có sàn đã lưu."
+    full: "<red>Hàng chờ của {arena} đã đầy."
+    dead: "<red>Không được khi bạn đang chết."
+    in-vehicle: "<red>Hãy xuống phương tiện trước."
+    busy: "<red>Một vòng đang chạy hoặc có người chờ trên {arena}; vòng thử cần đấu trường trống."
+  vote:
+    voted: "<green>Phiếu của bạn được tính. Cần thêm {n} để bắt đầu ngay."
+    starting: "<green>Vòng bắt đầu."
+    not-queued: "<red>Bạn không chờ đấu trường nào. /games join ARENA"
+    not-waiting: "<gray>Một vòng đã chạy; bạn chờ vòng tiếp theo."
+  not-an-arena: "<red>{course} không phải đấu trường spleef."
+  cannot-open: "<red>{arena} cần một vùng trước (các góc của gậy, /games region)."
+  no-floor: "<red>{arena} chưa có sàn đã lưu: hãy xây nó, rồi /games spleef floor."
+  stopped: "<gray>Vòng trên {arena} đã kết thúc; mọi người đã nhận lại đồ."
+  floor:
+    busy: "<red>Một vòng đang chạy trên {arena}; hãy lưu sàn giữa các vòng."
+    no-region: "<red>{arena} cần một vùng trước (các góc của gậy, /games region)."
+    none: "<red>Không có khối sàn ({materials}) trong vùng của {arena}."
+    region-too-big: "<red>Vùng quá lớn để tìm (hơn {n} khối); hãy thu nhỏ."
+    too-big: "<red>Sàn quá lớn (hơn {n} khối trong các lớp của nó)."
+    palette: "<red>Các lớp sàn chứa hơn {n} khối khác nhau; hãy dùng ít loại hơn."
+    saved: "<green>Đã lưu sàn của {arena}: {n} khối sàn trong {layers} lớp. Người chơi bị loại dưới Y {y} (/games floor thay đổi điều này)."
+  top:
+    header: "<gold>Nhiều chiến thắng nhất trên {arena}:"
+    empty: "<gray>Chưa có chiến thắng."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} chiến thắng <gray>({rounds} vòng)"
+  spawn:
+    added: "<green>Điểm sinh {n} tại {pos}."
+    removed: "<gray>Đã xóa điểm sinh {n}."
+    cleared: "<gray>Đã xóa điểm sinh của {arena}; người chơi được rải trên sàn."
+    no-such: "<red>Không có điểm sinh {n}."
+    outside: "<red>Hãy đứng trong vùng của {arena}."
+  sign:
+    title: "[Spleef]"
+    queue: "{n}/{min} đang chờ"
+    running: "{n} đang chơi"
+    join: "Nhấp để tham gia"
+    closed: "Đã đóng"
+    look: "<red>Hãy nhìn vào một biển báo (cách tối đa 6 khối)."
+    added: "<green>Biển báo tại {pos} tham gia {arena}."
+    removed: "<gray>Biển báo tại {pos} không còn tham gia {arena}."
+  menu:
+    floor: "Sàn: {n} khối trong {layers} lớp, bị loại dưới Y {y}"
+    no-floor: "Chưa lưu sàn"
+    save-floor: "Lưu sàn"
+    save-floor-desc: "Tìm khối sàn trong vùng và lưu sàn như hiện tại"
+    round: "Hiện tại: {state} · {queue} đang chờ · {alive} đang chơi"
+    no-spawns: "Không có điểm sinh: người chơi được rải trên lớp trên cùng"
+    spawn-line: "Điểm sinh {n}: {pos}"
+    spawn-add: "Thêm điểm sinh ở đây"
+    spawn-add-desc: "Nơi bạn đứng, hướng theo cách bạn nhìn"
+    hint-spawn: "Nhấp trái: dịch chuyển · shift nhấp phải hai lần: xóa"
+    test: "Vòng thử"
+    test-desc: "Chơi đấu trường một mình; không tính gì cả"
+    stop: "Kết thúc vòng"
+    reset-stats: "Đặt lại thống kê"
+    reset-stats-confirm: "Xóa mọi chiến thắng và vòng trên {arena}?"
+    reset-stats-done: "Thống kê của {arena} đã được đặt lại."
+    wins: "Chiến thắng của bạn: {n}"
+    queue: "{n}/{min} đang chờ"
+    running: "Vòng: còn {n}, {queue} đang chờ"
+    join: "Nhấp để vào hàng chờ"
+    title: "Đấu trường {arena}"
+    subtitle: "{state} · {spawns} điểm sinh"
+  state:
+    waiting: "đang chờ"
+    countdown: "đếm ngược"
+    running: "vòng đang chạy"
+    ended: "vòng kết thúc"
+    restoring: "đang khôi phục sàn"
+  created: "<green>Đã tạo đấu trường {course} dưới dạng bản nháp. Hãy xây sàn, đánh dấu vùng quanh nó bằng gậy (/games wand, rồi /games region) và lưu sàn (/games spleef floor)."
+  lose-height: "<green>Người chơi dưới Y {y} bị loại."
+spleef-rules:
+  min-players:
+    name: "Người chơi để bắt đầu"
+    desc: "Người chơi trong hàng chờ để bắt đầu đếm ngược"
+  max-players:
+    name: "Người chơi mỗi vòng"
+    desc: "Người nhiều hơn chờ vòng sau"
+  countdown-seconds:
+    name: "Đếm ngược"
+    desc: "Số giây trước khi vòng bắt đầu"
+  decay-seconds:
+    name: "Sàn biến mất sau"
+    desc: "Số giây sau khi bắt đầu thì sàn bắt đầu biến mất từ mép, từng lớp một (0 = ngay lập tức)"
+  ring-seconds:
+    name: "Thời gian mỗi vòng sàn"
+    desc: "Số giây cho mỗi vòng của sàn biến mất (khối của một vòng biến mất theo thứ tự ngẫu nhiên)"
+  floor-materials:
+    name: "Khối sàn"
+    desc: "Loại khối tạo nên sàn, cách nhau bằng ; (khối đang rơi như cát không được phép). Hãy lưu sàn lại sau khi đổi"
+  snowballs:
+    name: "Cầu tuyết"
+    desc: "Cầu tuyết trong kit; một cú trúng phá một khối sàn"
+  stats-min-players:
+    name: "Thống kê từ"
+    desc: "Số người chơi một vòng cần để được tính chiến thắng và vòng"
+  off-floor-seconds:
+    name: "Thời gian ngoài sàn"
+    desc: "Số giây người chơi được đứng trên khối không phải sàn (rìa) trước khi bị loại"
+
+qol:
+  denied: "Bạn cần quyền để chơi."
+  delete: "Xóa {course} sẽ kết thúc ván đang chơi và xóa đường chạy cùng mọi sàn đấu trường đã lưu. Xác nhận bằng /games delete {course} confirm."
+  request-delete: "Hãy yêu cầu xóa trước bằng /games delete {course}."
+  idle: "Không có vòng nào để dừng."
+  stop: "Kết thúc vòng trong {arena} cho mọi người?"
+  reset: "Đặt lại về điểm kiểm tra"
+  leave-run: "Rời lượt chạy"
+  vote: "Bỏ phiếu bắt đầu"
+  leave-queue: "Rời hàng chờ"
+  stop-watching: "Ngừng xem"
+  leave-round: "Rời vòng"
+  play: "Chơi"
+  boards: "Xếp hạng"
+  manage: "Quản lý"
+  hub: "Hub"
+  back-hub: "Về hub"
+  create: "Tạo đường chạy"
+  gate: "Thêm cổng ở đây"
+  radius: "Bán kính vòng"
+  width: "Chiều rộng tường"
+  height: "Chiều cao tường"
+  add: "Thêm"
+  remove: "Xóa"
+  back: "Quay lại"
+  next: "Tiếp"
+  entry: "Mục"
+  edit: "Sửa các mục"
+  hud-desc: "Ít tin nhắn thanh hành động hơn khi bạn chơi"
+iceball:
+  created: "<green>Đã tạo đấu trường bóng băng {course}. Đánh dấu các góc bằng gậy và dùng /games region, rồi thêm điểm sinh và điểm nạp lại trong menu của nó."
+  not-an-arena: "<red>{course} không phải đấu trường bóng băng."
+  no-spawns: "<red>{arena} cần ít nhất một điểm sinh."
+  spawn:
+    added: "<green>Điểm sinh {n} tại {pos} (đội {team}; 0 = mọi người)."
+  refill:
+    added: "<green>Điểm nạp lại {n} tại {pos} (đội {team}; 0 = mọi người)."
+    removed: "<gray>Đã xóa điểm nạp lại {n}."
+    cleared: "<gray>Đã xóa mọi điểm nạp lại của {arena}."
+  join:
+    joined: "<green>Bạn đang ở trong {arena}."
+    already-joined: "<gray>Bạn đã ở trong {arena}."
+    in-other-arena: "<red>Bạn đang ở đấu trường khác. /games leave trước."
+    in-run: "<red>Bạn đang trong một lượt chạy. /games leave kết thúc nó trước."
+    feature-off: "<red>Tính năng này đã tắt trên máy chủ này."
+    not-an-arena: "<red>{arena} không phải đấu trường bóng băng."
+    closed: "<red>{arena} đã đóng."
+    draft-not-admin: "<red>{arena} chưa mở."
+    no-spawns: "<red>{arena} chưa có điểm sinh."
+    full: "<red>{arena} đã đầy."
+    running: "<gray>Một vòng đang chạy trong {arena}; nó kết thúc muộn nhất sau {s} giây."
+    dead: "<red>Không được khi bạn đang chết."
+    in-vehicle: "<red>Hãy xuống phương tiện trước."
+    busy: "<red>{arena} không thể nhận bạn lúc này (có người chờ ở đó, hoặc trạng thái của bạn không lưu được)."
+  state:
+    waiting: "đang chờ"
+    countdown: "đếm ngược"
+    running: "đang chạy"
+    ended: "đã kết thúc"
+  team:
+    1: "Đỏ"
+    2: "Xanh dương"
+    3: "Xanh lục"
+    4: "Vàng"
+    5: "Xanh lơ"
+    6: "Hồng"
+    7: "Cam"
+    8: "Trắng"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Chạy!"
+    team: "Bạn ở đội {team}"
+    free-for-all: "<gray>Ai lo phận nấy"
+    test: "<gray>Vòng thử: không tính gì cả"
+    out: "<red>Bị loại"
+    wins: "<gold>{name} thắng"
+    team-wins: "Đội {team} thắng"
+    draw: "<gold>Hòa"
+    void: "<gray>Không có người thắng"
+    test-over: "<gray>Vòng thử kết thúc"
+    time-up: "<gray>Hết giờ"
+    score: "<gray>Điểm của bạn: <white>{score}"
+    score-best: "<gray>Điểm của bạn: <white>{score} <gray>· tốt nhất của bạn: {best}"
+    score-new-best: "<gold>Điểm {score} · kỷ lục cá nhân mới!"
+  why:
+    hearts: "<gray>Bị {name} bắn trúng"
+    region: "<gray>Bạn đã rời đấu trường"
+    death: "<gray>Bạn đã chết"
+    left: "<gray>Bạn đã rời đi"
+    quit: "<gray>Đã rời máy chủ"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} lần trúng <gray>· <aqua>{time} <gray>· còn {left}"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(đội {left}) · <white>{hits} lần trúng <gray>· <aqua>{time}"
+  bar-watching: "<gray>Đang xem · còn {left} · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} người chơi · vòng bắt đầu khi đủ người"
+  bar-countdown: "<aqua>{arena} <gray>· vòng bắt đầu sau {s} giây"
+  bar-score: "<white>Điểm {score} <gray>· hạng {place}/{of} · dẫn đầu {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>bạn {score} <gray>· {time}"
+  bar-score-watching: "<gray>Đang xem · điểm của bạn {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Điểm cao nhất trong {arena}"
+    week-header: "<gold>Tuần này"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Chưa có điểm."
+  mode:
+    set: "<green>{arena} giờ chơi vòng {mode} (từ vòng tiếp theo)."
+    unknown: "<red>Loại vòng {mode} không rõ: elimination hoặc highscore."
+  menu:
+    title: "Đấu trường bóng băng {arena}"
+    subtitle: "{state} · {spawns} điểm sinh · {refills} điểm nạp lại"
+    round: "Vòng: {state} · {joined} đang chờ · {alive} trong trận"
+    running: "{n} trong trận · còn {s} giây"
+    no-spawns: "Chưa có điểm sinh."
+    no-refills: "Chưa có điểm nạp lại. Khi đó người chơi chỉ có bóng băng lúc đầu."
+    spawn-line: "Điểm sinh {n} · {pos}"
+    refill-line: "Nạp lại {n} · {pos}"
+    team: "Đội"
+    team-desc: "0 = cho mọi người; 1 đến 8 = chỉ đội này trong vòng đồng đội"
+    spawn-add: "Điểm sinh ở đây"
+    spawn-add-desc: "Người chơi bắt đầu ở đây; với đội, đặt số đội của điểm"
+    refill-add: "Điểm nạp lại ở đây"
+    refill-add-desc: "Người chơi bước vào đây nhận bóng băng; hiện bông tuyết khi còn đầy"
+    hint-spot: "Nhấp: dịch chuyển · nhấp phải: đội tiếp theo · shift phải hai lần: xóa"
+iceball-rules:
+  mode:
+    name: "Loại vòng"
+    desc: "Loại dần: trái tim là mạng, người cuối cùng còn lại thắng. Điểm cao: không ai bị loại, mỗi lần trúng được điểm, điểm cao nhất khi hết giờ thắng"
+    values:
+      elimination: "Loại dần"
+      highscore: "Điểm cao"
+  hit-points:
+    name: "Điểm mỗi lần trúng"
+    desc: "Điểm cao: một lần trúng đối thủ được bao nhiêu điểm"
+  auto-refill-seconds:
+    name: "Nạp lại tự động (giây)"
+    desc: "Một bóng băng mỗi chừng này giây, đến số lượng ban đầu; 0 = tắt"
+  hearts:
+    name: "Trái tim"
+    desc: "Mạng của mỗi người chơi; không gì hồi phục chúng trong vòng"
+  hit-hearts:
+    name: "Trái tim mỗi lần trúng"
+    desc: "Một lần trúng của đối thủ tốn bao nhiêu (có thể nửa trái tim)"
+  projectiles:
+    name: "Bóng băng lúc đầu"
+    desc: "Bóng băng (cầu tuyết trước 26.4) mà mỗi người chơi có lúc bắt đầu"
+  refill-amount:
+    name: "Bóng băng mỗi lần nạp"
+    desc: "Điểm nạp lại cho bao nhiêu"
+  refill-seconds:
+    name: "Thời gian nạp lại (giây)"
+    desc: "Điểm nạp lại đã cạn cần bao lâu để đầy lại"
+  round-seconds:
+    name: "Thời gian vòng (giây)"
+    desc: "Khi kết thúc, người còn nhiều trái tim nhất thắng, rồi đến người trúng nhiều nhất"
+  countdown-seconds:
+    name: "Đếm ngược (giây)"
+    desc: "Đếm ngược trước khi vòng bắt đầu"
+  min-players:
+    name: "Người chơi để bắt đầu"
+    desc: "Người chơi trong đấu trường để bắt đầu đếm ngược"
+  max-players:
+    name: "Người chơi mỗi vòng"
+    desc: "Không thể tham gia thêm cho đến khi vòng kết thúc"
+  teams:
+    name: "Đội"
+    desc: "0 = ai lo phận nấy; 2 đến 8 đội, chia đều lúc đầu"
+  stats-min-players:
+    name: "Người chơi cho vòng xếp hạng"
+    desc: "Ít người hơn: vòng là luyện tập và không tính chiến thắng"

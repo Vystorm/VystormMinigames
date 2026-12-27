@@ -1,0 +1,947 @@
+feature-off: "<red>この機能はこのサーバーで無効です。"
+not-available-yet: "このバージョンでは利用不可"
+switches:
+  parkour: "チェックポイントとタイム付きのジャンプ＆ランコース"
+  leaderboards: "コースごとのベストタイム、トップリスト、プレースホルダー"
+  menu-tile: "メインメニューのミニゲームタイル"
+  finish-commands: "プレイヤーがゴールしたときにコースが実行するコンソールコマンド"
+  hide-players: "コースは他のプレイヤーをランナーから隠せます"
+  elytra: "リング、加速リング、発射地点のあるエリトラコース"
+  spleef: "待機列、ラウンド、復活する床、勝利数のあるスプリーフアリーナ"
+  minecart: "トロッココース（このバージョンでは利用不可）"
+  spleef-spectators: "脱落者は残りのラウンドを観戦します"
+  join-signs: "アリーナの待機列を表示し、クリックで参加できる看板"
+  iceball: "アイスボールアリーナ：ハートがライフ、補充地点、チーム、ラウンドタイマー"
+switch-names:
+  parkour: "ジャンプ＆ラン"
+  leaderboards: "ランキング"
+  menu-tile: "メインメニューのタイル"
+  finish-commands: "ゴールコマンド"
+  hide-players: "他プレイヤーの非表示"
+  elytra: "エリトラコース"
+  spleef: "スプリーフ"
+  minecart: "トロッココース"
+  spleef-spectators: "スプリーフの観戦者"
+  join-signs: "参加看板"
+  iceball: "アイスボール戦"
+unknown-course: "<red>コース「{course}」はありません。"
+save-failed: "<red>保存に失敗しました。サーバーログを確認してください。"
+console-menu: "<gray>メニューはプレイヤー用です。/games top COURSE を試してください。"
+leave:
+  none: "<gray>走行中ではありません。"
+top:
+  header: "<gold>{course}のベストタイム："
+  empty: "<gray>まだタイムがありません。"
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>コースIDは1〜32文字（a-z、0-9、_、-）です。"
+  mode-unavailable: "<red>このゲームモードはこのバージョンでは使えません。"
+  exists: "<red>コース{course}は既に存在します。"
+  done: "<green>コース{course}を下書きとして作成しました。杖で範囲を指定（/games wand、次に /games region）し、ゲートを追加（/games gate add start）。"
+edit:
+  done: "<green>{course}を編集中です。ゲート、範囲、床のコマンドが適用されます。"
+  none: "<red>先にコースを選んでください：/games edit COURSE"
+wand:
+  name: "コース杖"
+  given: "<green>左クリック：1つ目の角。右クリック：2つ目の角。次に /games region。"
+  corner: "<gray>角{n}：{pos}"
+gate:
+  added: "<green>{kind}をゲート{n}として追加しました。"
+  no-such: "<red>ゲート{n}はありません。"
+  removed: "<yellow>ゲート{n}を削除しました。"
+  too-close: "<red>ゲート{n}に近すぎます（{distance} m）。{min} m以上離れてください。"
+  start-exists: "<red>このコースには既にスタートがあります。"
+  need-start: "<red>先にスタートを追加：/games gate add start"
+  finish-exists: "<red>ゴールは最後のゲートです。先に削除してから追加してください。"
+region:
+  need-corners: "<red>先に杖で両方の角を指定してください（/games wand）。"
+  done: "<green>{course}の範囲：{min}〜{max}。"
+floor:
+  done: "<green>Y {y}より下のプレイヤーは最後のチェックポイントに戻ります。"
+state:
+  cannot-open: "<red>{course}を開くには範囲、スタート、ゴールが必要です。"
+  no-glider: "<red>{course}には滑空する手段がありません。/games edit で「コースのエリトラ」をオンにするかキットにエリトラを入れてから開いてください。"
+  open: "<green>{course}を開きました。"
+  closed: "<yellow>{course}を閉じました。"
+delete:
+  done: "<yellow>{course}を削除しました。ファイルは courses/deleted に残ります。"
+kind:
+  start: "スタート"
+  checkpoint: "チェックポイント"
+  finish: "ゴール"
+state-name:
+  draft: "下書き"
+  open: "公開中"
+  closed: "閉鎖"
+rule:
+  pearls: "<red>このコースではエンダーパールとコーラスフルーツは使えません。"
+  command: "<red>走行中はこのコマンドを使えません。/games leave で走行を終了。"
+elytra:
+  item-refused: "<red>このコースでは走行中そのアイテムを使えません。"
+boost:
+  none: "なし"
+  facing: "リングの向き"
+  look: "視線の向き"
+  restore: "最低速度を回復"
+ring:
+  boost-set: "<green>リング{n}：加速{kind}、毎tick {strength}ブロック。"
+  not-elytra: "<red>エリトラコースでのみ使えます。"
+  not-a-ring: "<red>ゲート{n}はリングではありません。"
+launch:
+  done: "<green>{course}の発射地点：{pos}、視線の向き。ここから滑空を開始します。"
+  past-start: "<red>スタートリングの{min} m以上手前（プレイヤーが来る側）に立ってください。"
+  no-start: "<red>先にスタートリングを追加：/games gate add start"
+exit:
+  done: "<green>{course}の出口：{pos}。走行後ここに立ちます（なければスタート直前に戻されます）。"
+  cleared: "<green>{course}に専用の出口はなくなりました。走行後はスタート地点に立ちます。"
+  at-start: "<red>スタートゲートから{min} m以上離れてください。そこに出口があると次の走行がすぐ始まります。"
+  other-world: "<red>{course}のワールドに立ってください。"
+check:
+  next-page: "/games checkpage {page}"
+  started: "<gray>{course}を飛行モデルで確認中（ロケットなし）..."
+  busy: "<yellow>コース確認が既に実行中です。しばらくしてからもう一度。"
+  ok: "<green>{course}：モデルはすべてのリングに到達できます。確実にするため自分でも飛んでください。"
+  failed: "<red>{course}の確認に失敗しました。サーバーログを確認してください。"
+  header: "<yellow>{course}：飛行モデルから{n}件の警告（モデルでありプレイヤーではありません）："
+  unreachable: "<red>· リング{n}は前のリングからロケットなしでは到達できません。"
+  edge: "<yellow>· リング{n}は端（中心から{value}ブロック）でのみ到達できます。"
+  slow: "<yellow>· リング{n}の後は遅くなります：{value} m/s（15未満）。"
+  climbs-forever: "<yellow>· リング{n}まで：回復リングが連続。この連鎖は飛ばずに持ち上げます。"
+protect:
+  denied: "<red>ミニゲームのコースです。編集中の管理者のみブロックを変更できます。"
+kit-save: "キットを保存"
+kit-discard: "編集を破棄"
+kit-conflict: "キットが変更されました。エディタを開き直して確認してください。"
+waiting-place: "{arena} · 待機#{n} · {left}人プレイ中"
+counted: "ランク戦"
+practice: "練習"
+off-floor-warning: "床に戻って · {s}秒"
+boundary-warning: "{course}に戻って · {s}秒"
+limit-warning: "{time} · 上限{limit} · 残り{s}秒"
+rearm-hint: "スタートから2ブロック超離れて1秒歩いてください。"
+interaction-hint: "コースのルールでこの操作は無効です。"
+checkpoint-missed: "チェックポイント{n}に戻ってください。"
+kit-too-large: "アリーナのキットが使えるインベントリ枠を超えています。"
+floor-progress: "{arena}をスキャン中 · {n}%"
+preset-invalid: "プリセットと同じモードの既存のコースを選んでください。"
+rematch-on: "もう1ラウンド待機します。"
+rematch-off: "再戦を取り消しました。"
+course-staged: "{course}の編集を準備しました。走行中：{n}人。/games publish {course} で公開。"
+publish-pending: "{course}に公開できる編集はありません。走行中：{n}人。"
+course-published: "{course}を公開しました。"
+gate-location: "ゲート{n} · {pos}"
+hud-quiet: "静かなHUD"
+hud-normal: "通常のHUD"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "落下"
+reset-ground: "地面"
+reset-water: "水"
+reset-trap: "罠"
+reset-wall: "壁"
+reset-manual: "リセット"
+floor-stale: "{arena}の床が変わりました。確認して /games spleef floor を実行。"
+region-preview: "角 {a} / {b} · {size}ブロック"
+vote-hint: "/games start で投票。"
+invalid-materials: "床の素材が不正です：{names}"
+import-unavailable: "履歴には空のアリーナと読めるアーカイブが必要です。"
+unsafe-gates: "ゲートまたはスポーン位置が危険です：{positions}"
+run-restarted: "{course}を再開しました。"
+stats-threshold: "このランキングのしきい値がアリーナの定員を超えています。全ラウンドが練習になります。"
+recovery-pending: "保存状態が復旧待ちです。スタッフは /games reload で再試行できます。"
+practice-finish: "練習 · {course} · {time}"
+wand-full: "杖用にインベントリを1枠空けてください。"
+start:
+  world-unavailable: "コースのワールドが一時的に使えません。"
+  started: "<green>{course}の走行を開始。スタート！"
+  armed: "<yellow>{course}：スタートを越えるとタイマーが始まります。"
+  in-run: "<red>既に走行中です。/games leave で終了。"
+  course-closed: "<red>{course}は閉鎖中です。"
+  draft-not-admin: "<red>{course}は建設中です。"
+  vetoed: "<red>ここでは走行を開始できません。"
+  no-start-gate: "<red>{course}にはスタートとゴールが必要です。"
+  save-failed: "<red>持ち物を保存できなかったため走行を開始しませんでした。何も変わっていません。"
+  in-vehicle: "<red>先に乗り物から降りてから走行を開始してください。"
+  dead: "<red>先にリスポーンしてから走行を開始してください。"
+  no-glider: "<red>{course}には滑空する手段がなく開始できません。管理者が「コースのエリトラ」をオンにするかキットにエリトラを入れてください。"
+  in-arena: "<red>スプリーフアリーナで待機中またはプレイ中です。先に /games leave。"
+run:
+  started: "<green>スタート！タイマー開始。"
+  checkpoint: "<aqua>チェックポイント{n} <gray>{time}"
+  finish: "<gold>{course}を{time}でゴール <gray>（リセット{resets}回） <gold>{rank}位"
+  finish-unranked: "<gold>{course}を{time}でゴール <gray>（リセット{resets}回）"
+  new-best: "<green>自己ベスト更新！"
+  aborted: "<yellow>走行終了：{reason}。持ち物が戻りました。"
+  timer: "<white>{time} <gray>· {course} · リセット{resets}"
+  split-ahead: "<white>{time} <gray>· チェックポイント{n} <green>{split}"
+  split-behind: "<white>{time} <gray>· チェックポイント{n} <red>{split}"
+  armed-bar: "<yellow>{course}：スタートを越えてください"
+  ring-missed: "<red>リング{n}を逃しました：通過するまで次のリングは無効です。戻るか /games reset。"
+reason:
+  course-closed: "{course}が閉鎖された"
+  left: "退出した"
+  quit: "ログアウトした"
+  region: "コースから出た"
+  time-limit: "時間切れ"
+  foreign-teleport: "テレポートされた"
+  world-change: "ワールドを移動した"
+  gamemode: "ゲームモードが変わった"
+  disable: "ミニゲームが停止した"
+  rules-changed: "コースのルールが変わった"
+  death: "死亡した"
+  course-removed: "コースが削除されたかファイルにエラーがある"
+reload:
+  done: "<green>コースファイルとランキングを再読み込み：{courses}コース。終了した走行：{aborted}。"
+  changed: "<yellow>ゲートまたはタイムのルールが変更（新しいランキング）：{list}"
+  broken: "<red>{n}個のコースファイルにエラーがあり読み込まれませんでした。コンソールに表示されます。"
+menu:
+  title: "ミニゲーム"
+  desc: "ジャンプ＆ランのコース、タイム、ランキング"
+  courses: "コース"
+  empty: "公開中のコースはまだありません。"
+  best: "自己ベスト：{time}"
+  no-best: "タイムなし"
+  players: "{n}人プレイ中"
+  play: "クリックでプレイ"
+  gone: "このコースはもう公開されていません。"
+  chat-header: "<gold>公開中のコース（/games play COURSE）："
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n}人プレイ中"
+course:
+  remove-time: "タイムを削除："
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "このタイムを削除しますか？"
+  remove-time-confirm: "{course}の{player}のタイムをランキングから削除します。"
+  remove-time-done: "<green>{course}の{player}のタイムを削除しました。"
+  remove-time-gone: "<red>そのタイムはもうランキングにありません。"
+  menu-title: "コース"
+  unknown: "このコースはもう存在しません。"
+  title: "コース{course}"
+  subtitle: "{state} · ゲート{gates} · レイアウト{version}"
+  rules: "ルール"
+  gates: "ゲート"
+  no-gates: "ゲートはまだありません。"
+  gate-line: "{n}. {kind}"
+  gate-tp: "テレポート"
+  gate-move: "ここに移動"
+  gate-delete: "削除"
+  actions: "操作"
+  test: "テスト走行"
+  open: "開く"
+  close: "閉じる"
+  cannot-open: "コースには先に範囲、スタート、ゴールが必要です。"
+  no-glider: "滑空する手段がありません：「コースのエリトラ」をオンにするか先にキットにエリトラを入れてください。"
+  reset-board: "ランキングをリセット"
+  reset-confirm-title: "ランキングをリセットしますか？"
+  reset-confirm: "{course}の全タイムを削除します。"
+  reset-done: "{course}のランキングをリセットしました。"
+  kit-count: "キットのアイテム：{n}"
+  effects-count: "設定済みエフェクト：{n}"
+  kit-title: "{course}のキット"
+  kit-saved: "<green>キットを保存：{n}個。"
+  layout-changed: "<yellow>この変更はタイムに影響します：新しいランキングが始まります（レイアウト{version}）。旧ランキングは保持。"
+  elytra: "エリトラ"
+  boost: "加速"
+  strength: "強さ"
+  strength-desc: "ブロック/tick"
+  check: "コースを確認"
+  check-desc: "飛行モデルでコースを飛び、到達困難または不可能なリングを警告します"
+  chest:
+    "on": "オン"
+    "off": "オフ"
+    hint-toggle: "クリック：切り替え"
+    hint-choice: "左クリック：次へ · 右クリック：前へ"
+    hint-number: "左クリック：+{step} · 右クリック：−{step} · Shiftで10倍"
+    hint-text: "画面メニュー（リソースパック使用時）またはコースファイルで変更"
+    hint-kit: "クリック：キットを編集"
+    hint-effects: "クリック：現在のエフェクトを取得"
+    hint-gate: "左クリック：テレポート · 右クリック：ここに移動 · Shift+右クリック：削除"
+    hint-boost: "左/右クリック：種類 · Shift+左/右クリック：強さ±0.05"
+    hint-twice: "もう一度クリックで確定"
+    confirm: "確定するにはもう一度クリック"
+    confirm-delete: "削除するにはもう一度Shift+右クリック"
+    previous: "前のページ"
+    next: "次のページ"
+    page: "{page}/{pages}ページ"
+  spleef: "スプリーフ"
+  iceball: "アイスボール戦"
+  arena: "アリーナ"
+rules:
+  elytra:
+    name: "エリトラを許可"
+    desc: "エリトラで滑空できます"
+  fireworks:
+    name: "ロケット加速を許可"
+    desc: "ロケットで加速できます"
+  effects:
+    name: "エフェクト"
+    desc: "走行中は解除・禁止、またはコース固定のセット"
+    values:
+      cleared: "解除"
+      fixed: "固定セット"
+  pearls:
+    name: "エンダーパールを許可"
+    desc: "エンダーパールとコーラスフルーツでテレポートできます"
+  riptide:
+    name: "激流を許可"
+    desc: "キットの激流トライデントはエンチャントを保持します"
+  damage:
+    name: "ダメージ"
+    desc: "走行中のダメージ。致死ダメージでチェックポイントに戻ります"
+    values:
+      "off": "<red>オフ"
+      fall_only: "落下ダメージのみ"
+      "on": "<green>オン"
+  pvp:
+    name: "PvP"
+    desc: "コース上のプレイヤー同士で攻撃できます"
+  pushing:
+    name: "押し合い"
+    desc: "オフ：ランナーは押されず誰も押さない（メインスコアボードで他のチームが無いこと）"
+    not-active: "このプレイヤーでは無効：他のプラグインがスコアボードチームを管理しています。"
+  interact-redstone:
+    name: "ボタンとレバー"
+    desc: "ボタンとレバーを使えます。感圧板は常に動作"
+  hide-players:
+    name: "他プレイヤーを隠す"
+    desc: "ランナーに他のプレイヤーが見えません"
+  any-order:
+    name: "チェックポイントは順不同"
+    desc: "チェックポイントは順不同で数え、ゴールには全部必要"
+  reset-penalty-millis:
+    name: "リセットのペナルティ（ms）"
+    desc: "リセットごとにタイムに加算するミリ秒"
+  time-limit-seconds:
+    name: "制限時間（秒）"
+    desc: "時間切れで走行終了。0＝無制限"
+  start-by-walking:
+    name: "歩いて開始"
+    desc: "スタートを歩いて通ると走行開始。オフ＝メニューかコマンドのみ"
+  restart-on-start:
+    name: "スタートで再開始"
+    desc: "走行中にスタートをもう一度越えるとやり直し"
+  allowed-commands:
+    name: "許可するコマンド"
+    desc: "走行中に使えるコマンド（;区切り）"
+  finish-mode:
+    name: "ゴールコマンドの実行"
+    desc: "初回ゴール、自己ベスト更新ごと、またはゴールごと"
+    values:
+      first: "初回ゴール"
+      best: "自己ベスト"
+      every: "ゴールごと"
+  finish-cooldown-seconds:
+    name: "ゴールコマンドのクールダウン（秒）"
+    desc: "ゴールコマンドの実行間隔（ゴールごと）"
+  finish-commands:
+    name: "ゴールコマンド"
+    desc: "ゴール時のコンソールコマンド。{player}はプレイヤー。;区切り"
+  kit:
+    name: "キット"
+    desc: "走行用に渡すアイテム。クリックで編集"
+  fixed-effects:
+    name: "固定エフェクト"
+    desc: "クリックで現在のエフェクトをコース固定セットにします"
+elytra-rules:
+  boost-cap:
+    name: "速度上限（ブロック/tick）"
+    desc: "リング加速でもこれ以上速くなりません。1＝20 m/s、既定3.0"
+  start-speed:
+    name: "開始速度（ブロック/tick）"
+    desc: "発射地点とリセット後の向き方向の速度。既定1.5（30 m/s）"
+  course-elytra:
+    name: "コースのエリトラ"
+    desc: "走行用に壊れないエリトラを渡します（終了時に回収）"
+  fireworks:
+    name: "ロケット花火"
+    desc: "ロケット加速：禁止、許可、または開始時に渡すコースロケットのみ"
+    values:
+      forbidden: "禁止"
+      allowed: "許可"
+      course: "コースロケットのみ"
+  rockets:
+    name: "コースロケット"
+    desc: "開始時に渡すコースロケットの数"
+  rocket-power:
+    name: "ロケットの飛行力"
+    desc: "コースロケットの飛行時間、1〜3"
+  ground:
+    name: "地面に触れる"
+    desc: "最後のリングにリセット、または許可（ジャンプで再び飛び立つ）"
+    values:
+      reset: "リセット"
+      allowed: "許可"
+  water:
+    name: "水と溶岩"
+    desc: "水や溶岩に触れる：最後のリングにリセット、または許可"
+    values:
+      reset: "リセット"
+      allowed: "許可"
+  traps:
+    name: "クモの巣と粉雪"
+    desc: "クモの巣・粉雪・スイートベリーの茂み：避けるべき罠、またはリセット"
+    values:
+      trap: "罠"
+      reset: "リセット"
+  wall-penalty-millis:
+    name: "壁に当たるペナルティ（ms）"
+    desc: "壁に当たってもダメージなしで最後のリングにリセット。この時間を加算"
+  movement-items:
+    name: "ウインドチャージ、メイス、槍"
+    desc: "使用者を押すアイテム：ウインドチャージ、メイスの衝撃、槍の突進"
+  foreign-pushes:
+    name: "他者からの押し出し"
+    desc: "他者からのノックバックや他プラグインの押し出し（コース加速は常に有効）"
+commands:
+  games:
+    description: "ミニゲーム：ジャンプ＆ランのコースとベストタイム（/games、/minigames、/vminigames）"
+    aliases: []
+    sub:
+      play:
+        name: play
+        aliases: []
+        description: "コースで走行を開始"
+        args:
+          course: COURSE
+      leave:
+        name: leave
+        aliases: []
+        description: "走行を終了。持ち物が戻ります"
+      reset:
+        name: reset
+        aliases: []
+        description: "最後のチェックポイントに戻る"
+      top:
+        name: top
+        aliases: []
+        description: "コースのベストタイム"
+        args:
+          course: COURSE
+      create:
+        name: create
+        aliases: []
+        description: "コースを作成（管理者）"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: edit
+        aliases: []
+        description: "コースを編集：メニュー、ゲート、範囲（管理者）"
+        args:
+          course: COURSE
+      wand:
+        name: wand
+        aliases: []
+        description: "範囲の角を指定する杖を取得（管理者）"
+      gate:
+        name: gate
+        aliases: []
+        description: "編集中コースのゲートを追加・削除（管理者）"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "立っている場所、視線の向きにゲートを追加"
+            args:
+              kind: KIND
+              shape: SHAPE
+              a: SIZE
+              b: HEIGHT
+          remove:
+            name: remove
+            aliases: []
+            description: "番号でゲートを削除"
+            args:
+              n: NUMBER
+      region:
+        name: region
+        aliases: []
+        description: "杖の2つの角から範囲を設定（管理者）"
+      floor:
+        name: floor
+        aliases: []
+        description: "これより下でプレイヤーをリセットする高さを設定（管理者）"
+        args:
+          y: Y
+      open:
+        name: open
+        aliases: []
+        description: "コースをプレイヤーに公開（管理者）"
+        args:
+          course: COURSE
+      close:
+        name: close
+        aliases: []
+        description: "コースを閉じる（管理者）"
+        args:
+          course: COURSE
+      delete:
+        name: delete
+        aliases: []
+        description: "コースを削除（管理者）"
+        args:
+          course: COURSE
+          confirmation: "confirm"
+      reload:
+        name: reload
+        aliases: []
+        description: "コースファイルとランキングを再読み込み（管理者）"
+      ring:
+        name: ring
+        aliases: []
+        description: "編集中のエリトラコースのリング設定（管理者）"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "リングの加速を設定：種類と強さ（ブロック/tick）"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "編集中コースで走行後に立つ場所を設定（管理者。clear＝スタート地点）"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "現在地にエリトラコースの発射地点と向きを設定（管理者）"
+      test:
+        name: test
+        aliases: []
+        description: "下書きでもテスト走行（管理者）"
+        args:
+          course: COURSE
+      join:
+        name: "join"
+        aliases: []
+        description: "スプリーフアリーナの待機列に参加"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "待機中アリーナのラウンド開始に投票"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "編集中のスプリーフアリーナを設定（管理者）"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "範囲内で床を探して保存"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "アリーナのスポーン地点"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "立っている場所にスポーン地点を追加"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "番号でスポーン地点を削除"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "スポーン地点をすべて削除"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "見ている看板を参加看板にする（もう一度：解除）"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "アリーナのラウンドを今終了。全員の持ち物が戻ります"
+            args:
+              arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "編集中のアイスボールアリーナを設定（管理者）"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "アリーナのスポーン地点"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "立っている場所にスポーン地点を追加（チーム：0＝全員）"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "番号で地点を削除"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "地点をすべて削除"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "アリーナの補充地点"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "立っている場所に補充地点を追加（チーム：0＝全員）"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "番号で地点を削除"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "地点をすべて削除"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "編集中アリーナのラウンド種類：elimination か highscore"
+            args:
+              mode: "MODE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "アリーナのラウンドを今終了。全員の持ち物が戻ります"
+            args:
+              arena: "ARENA"
+    values:
+      elimination: "脱落"
+      highscore: "ハイスコア"
+      confirm: "確認"
+      parkour: パルクール
+      elytra: エリトラ
+      spleef: スプリーフ
+      iceball: アイスボール
+      minecart: トロッコ
+      start: スタート
+      checkpoint: チェックポイント
+      finish: ゴール
+      plate: 感圧板
+      wall: 壁
+      ring: リング
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>{arena}で待機中：待機列{n}人、{min}人からラウンド開始。/games start で早期開始に投票、/games leave で待機列から退出。"
+  unqueued: "<gray>{arena}の待機列から退出しました。"
+  left: "<gray>{arena}のラウンドから退出しました。持ち物が戻りました。"
+  countdown-started: "<yellow>{arena}のラウンドは{s}秒後に開始。"
+  countdown-bar: "<yellow>{arena}：ラウンド開始まで{s}秒"
+  countdown-cancelled: "<gray>{arena}のカウントダウンが停止：待機人数が足りません。"
+  round-started: "<green>スタート！{arena}に{n}人。他の人の足元の床を壊そう。最後に残った人の勝ち。"
+  test-started: "<green>{arena}のテストラウンド：ブロックを壊し、落ちると終了。記録なし。"
+  you-out: "<red>脱落（{reason}）。"
+  out: "<gray>{name}が脱落。残り{left}人。"
+  why:
+    fall: "落下した"
+    region: "アリーナから出た"
+    off-floor: "床の外に長く立ちすぎた"
+    death: "死亡した"
+    left: "退出した"
+    quit: "サーバーを退出"
+  winner: "<gold>{arena}の勝者：{name}！"
+  draw: "<gold>{arena}は引き分け：{name}。"
+  void: "<gray>{arena}のラウンドは勝者なしで終了。"
+  test-ended: "<gray>{arena}のテストラウンドが終了。"
+  bar: "<white>残り{left}人 <gray>· <yellow>{s}秒後に床が消滅"
+  bar-decay: "<white>残り{left}人 <gray>· <red>床が消滅中！"
+  join:
+    queued: "<green>{arena}で待機中。"
+    already-queued: "<gray>既に{arena}で待機中またはプレイ中です。"
+    in-other-arena: "<red>別のアリーナで待機中またはプレイ中です。先に /games leave。"
+    in-run: "<red>走行中です。先に /games leave で終了。"
+    feature-off: "<red>この機能はこのサーバーで無効です。"
+    not-an-arena: "<red>{arena}はスプリーフアリーナではありません。"
+    closed: "<red>{arena}は閉鎖中です。"
+    draft-not-admin: "<red>{arena}はまだ公開されていません。"
+    no-floor: "<red>{arena}にはまだ保存された床がありません。"
+    full: "<red>{arena}の待機列は満員です。"
+    dead: "<red>死亡中はできません。"
+    in-vehicle: "<red>先に乗り物から降りてください。"
+    busy: "<red>{arena}ではラウンド進行中か待機者がいます。テストラウンドは空のアリーナが必要です。"
+  vote:
+    voted: "<green>投票を受け付けました。今すぐ開始するにはあと{n}人。"
+    starting: "<green>ラウンド開始。"
+    not-queued: "<red>アリーナで待機していません。/games join ARENA"
+    not-waiting: "<gray>ラウンド進行中です。次のラウンドを待ちます。"
+  not-an-arena: "<red>{course}はスプリーフアリーナではありません。"
+  cannot-open: "<red>{arena}には先に範囲が必要です（杖の角、/games region）。"
+  no-floor: "<red>{arena}には保存された床がありません。床を作って /games spleef floor。"
+  stopped: "<gray>{arena}のラウンドを終了しました。全員の持ち物が戻りました。"
+  floor:
+    busy: "<red>{arena}でラウンド進行中。床の保存はラウンドの合間に。"
+    no-region: "<red>{arena}には先に範囲が必要です（杖の角、/games region）。"
+    none: "<red>{arena}の範囲に床ブロック（{materials}）がありません。"
+    region-too-big: "<red>範囲が広すぎて検索できません（{n}ブロック超）。小さくしてください。"
+    too-big: "<red>床が大きすぎます（層内で{n}ブロック超）。"
+    palette: "<red>床の層に{n}種類を超えるブロックがあります。種類を減らしてください。"
+    saved: "<green>{arena}の床を保存：{layers}層に床ブロック{n}個。Y {y}より下は脱落（/games floor で変更）。"
+  top:
+    header: "<gold>{arena}の最多勝利："
+    empty: "<gray>まだ勝利がありません。"
+    line: "<gray>{rank}. <white>{name} <yellow>{wins}勝 <gray>（{rounds}ラウンド）"
+  spawn:
+    added: "<green>スポーン地点{n}：{pos}。"
+    removed: "<gray>スポーン地点{n}を削除しました。"
+    cleared: "<gray>{arena}のスポーン地点を削除。プレイヤーは床に分散されます。"
+    no-such: "<red>スポーン地点{n}はありません。"
+    outside: "<red>{arena}の範囲内に立ってください。"
+  sign:
+    title: "[スプリーフ]"
+    queue: "待機{n}/{min}"
+    running: "{n}人プレイ中"
+    join: "クリックで参加"
+    closed: "閉鎖"
+    look: "<red>看板を見てください（6ブロック以内）。"
+    added: "<green>{pos}の看板は{arena}に参加します。"
+    removed: "<gray>{pos}の看板は{arena}に参加しなくなりました。"
+  menu:
+    floor: "床：{layers}層に{n}ブロック、Y {y}より下で脱落"
+    no-floor: "床は未保存"
+    save-floor: "床を保存"
+    save-floor-desc: "範囲内の床ブロックを探して現在の床を保存します"
+    round: "現在：{state} · 待機{queue}人 · プレイ{alive}人"
+    no-spawns: "スポーン地点なし：最上層に分散されます"
+    spawn-line: "スポーン{n}：{pos}"
+    spawn-add: "ここにスポーンを追加"
+    spawn-add-desc: "立っている場所、視線の向き"
+    hint-spawn: "左クリック：テレポート · Shift+右クリック2回：削除"
+    test: "テストラウンド"
+    test-desc: "アリーナを1人で試す。記録なし"
+    stop: "ラウンドを終了"
+    reset-stats: "統計をリセット"
+    reset-stats-confirm: "{arena}の全勝利とラウンドを削除しますか？"
+    reset-stats-done: "{arena}の統計をリセットしました。"
+    wins: "あなたの勝利：{n}"
+    queue: "待機{n}/{min}"
+    running: "ラウンド：残り{n}人、待機{queue}人"
+    join: "クリックで待機列に参加"
+    title: "アリーナ{arena}"
+    subtitle: "{state} · スポーン地点{spawns}"
+  state:
+    waiting: "待機中"
+    countdown: "カウントダウン"
+    running: "ラウンド中"
+    ended: "ラウンド終了"
+    restoring: "床を復元中"
+  created: "<green>アリーナ{course}を下書きとして作成。床を作り、杖で周囲の範囲を指定（/games wand、次に /games region）し、床を保存（/games spleef floor）。"
+  lose-height: "<green>Y {y}より下のプレイヤーは脱落。"
+spleef-rules:
+  min-players:
+    name: "開始人数"
+    desc: "カウントダウンを始める待機人数"
+  max-players:
+    name: "1ラウンドの人数"
+    desc: "それ以上は次のラウンドを待ちます"
+  countdown-seconds:
+    name: "カウントダウン"
+    desc: "ラウンド開始までの秒数"
+  decay-seconds:
+    name: "床が消えるまで"
+    desc: "開始後、床が端から層ごとに消え始めるまでの秒数（0＝即時）"
+  ring-seconds:
+    name: "リング時間"
+    desc: "消える床のリング1つあたりの秒数（リング内のブロックはランダム順）"
+  floor-materials:
+    name: "床ブロック"
+    desc: "床の材料のブロック種類（;区切り。砂など落下するブロックは不可）。変更後は床を再保存"
+  snowballs:
+    name: "雪玉"
+    desc: "キット内の雪玉。当たると床ブロックが壊れます"
+  stats-min-players:
+    name: "統計の開始人数"
+    desc: "勝利とラウンドに数えるために必要な人数"
+  off-floor-seconds:
+    name: "床の外にいられる時間"
+    desc: "床でないブロック（縁）に立っていられる秒数。超えると脱落"
+
+qol:
+  denied: "プレイするには権限が必要です。"
+  delete: "{course}を削除すると進行中のプレイが終了し、コースと保存済みのアリーナ床が削除されます。/games delete {course} confirm で確定。"
+  request-delete: "先に /games delete {course} で削除を要求してください。"
+  idle: "止めるラウンドがありません。"
+  stop: "{arena}のラウンドを全員分終了しますか？"
+  reset: "チェックポイントにリセット"
+  leave-run: "走行を退出"
+  vote: "開始に投票"
+  leave-queue: "待機列を退出"
+  stop-watching: "観戦をやめる"
+  leave-round: "ラウンドを退出"
+  play: "プレイ"
+  boards: "ランキング"
+  manage: "管理"
+  hub: "ハブ"
+  back-hub: "ハブに戻る"
+  create: "コースを作成"
+  gate: "ここにゲートを追加"
+  radius: "リングの半径"
+  width: "壁の幅"
+  height: "壁の高さ"
+  add: "追加"
+  remove: "削除"
+  back: "戻る"
+  next: "次へ"
+  entry: "項目"
+  edit: "項目を編集"
+  hud-desc: "プレイ中のアクションバー表示を減らす"
+iceball:
+  created: "<green>アイスボールアリーナ{course}を作成。杖で角を指定して /games region を使い、そのメニューでスポーンと補充地点を追加。"
+  not-an-arena: "<red>{course}はアイスボールアリーナではありません。"
+  no-spawns: "<red>{arena}にはスポーン地点が最低1つ必要です。"
+  spawn:
+    added: "<green>スポーン地点{n}：{pos}（チーム{team}、0＝全員）。"
+  refill:
+    added: "<green>補充地点{n}：{pos}（チーム{team}、0＝全員）。"
+    removed: "<gray>補充地点{n}を削除しました。"
+    cleared: "<gray>{arena}の補充地点をすべて削除しました。"
+  join:
+    joined: "<green>{arena}に参加しました。"
+    already-joined: "<gray>既に{arena}にいます。"
+    in-other-arena: "<red>別のアリーナにいます。先に /games leave。"
+    in-run: "<red>走行中です。先に /games leave で終了。"
+    feature-off: "<red>この機能はこのサーバーで無効です。"
+    not-an-arena: "<red>{arena}はアイスボールアリーナではありません。"
+    closed: "<red>{arena}は閉鎖中です。"
+    draft-not-admin: "<red>{arena}はまだ公開されていません。"
+    no-spawns: "<red>{arena}にはまだスポーン地点がありません。"
+    full: "<red>{arena}は満員です。"
+    running: "<gray>{arena}でラウンド進行中。遅くとも{s}秒後に終了。"
+    dead: "<red>死亡中はできません。"
+    in-vehicle: "<red>先に乗り物から降りてください。"
+    busy: "<red>{arena}は今あなたを受け入れられません（待機者がいるか状態を保存できません）。"
+  state:
+    waiting: "待機中"
+    countdown: "カウントダウン"
+    running: "進行中"
+    ended: "終了"
+  team:
+    1: "赤"
+    2: "青"
+    3: "緑"
+    4: "黄"
+    5: "水色"
+    6: "ピンク"
+    7: "オレンジ"
+    8: "白"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>スタート！"
+    team: "あなたは{team}チーム"
+    free-for-all: "<gray>全員が敵"
+    test: "<gray>テストラウンド：記録なし"
+    out: "<red>脱落"
+    wins: "<gold>{name}の勝ち"
+    team-wins: "{team}チームの勝ち"
+    draw: "<gold>引き分け"
+    void: "<gray>勝者なし"
+    test-over: "<gray>テストラウンド終了"
+    time-up: "<gray>時間切れ"
+    score: "<gray>スコア：<white>{score}"
+    score-best: "<gray>スコア：<white>{score} <gray>· 自己ベスト：{best}"
+    score-new-best: "<gold>スコア{score} · 自己ベスト更新！"
+  why:
+    hearts: "<gray>{name}に当てられた"
+    region: "<gray>アリーナから出た"
+    death: "<gray>死亡した"
+    left: "<gray>退出した"
+    quit: "<gray>サーバーを退出"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits}ヒット <gray>· <aqua>{time} <gray>· 残り{left}人"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>（チーム{left}人） · <white>{hits}ヒット <gray>· <aqua>{time}"
+  bar-watching: "<gray>観戦中 · 残り{left}人 · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min}人 · 人数が揃うとラウンド開始"
+  bar-countdown: "<aqua>{arena} <gray>· ラウンド開始まで{s}秒"
+  bar-score: "<white>スコア{score} <gray>· {place}/{of}位 · 首位 {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>あなた {score} <gray>· {time}"
+  bar-score-watching: "<gray>観戦中 · スコア{score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>{arena}のハイスコア"
+    week-header: "<gold>今週"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>まだスコアがありません。"
+  mode:
+    set: "<green>{arena}は次のラウンドから{mode}ラウンドになります。"
+    unknown: "<red>不明なラウンド種類{mode}：elimination か highscore。"
+  menu:
+    title: "アイスボールアリーナ{arena}"
+    subtitle: "{state} · スポーン地点{spawns} · 補充地点{refills}"
+    round: "ラウンド：{state} · 待機{joined}人 · 参加{alive}人"
+    running: "参加{n}人 · 残り{s}秒"
+    no-spawns: "スポーン地点がまだありません。"
+    no-refills: "補充地点がまだありません。開始時のアイスボールのみです。"
+    spawn-line: "スポーン{n} · {pos}"
+    refill-line: "補充{n} · {pos}"
+    team: "チーム"
+    team-desc: "0＝全員。1〜8＝チーム戦でそのチームのみ"
+    spawn-add: "ここにスポーン地点"
+    spawn-add-desc: "ここから開始。チーム戦では地点のチーム番号を設定"
+    refill-add: "ここに補充地点"
+    refill-add-desc: "ここに立つとアイスボールを補充。満タン中は雪の結晶を表示"
+    hint-spot: "クリック：テレポート · 右クリック：次のチーム · Shift+右2回：削除"
+iceball-rules:
+  mode:
+    name: "ラウンドの種類"
+    desc: "脱落：ハートがライフで最後に残った人の勝ち。ハイスコア：脱落なし、ヒットごとに得点、タイマー終了時の最高点が勝ち"
+    values:
+      elimination: "脱落"
+      highscore: "ハイスコア"
+  hit-points:
+    name: "ヒットごとの得点"
+    desc: "ハイスコア：相手に1回当てた得点"
+  auto-refill-seconds:
+    name: "自動補充（秒）"
+    desc: "この秒数ごとにアイスボール1個、開始数まで。0＝オフ"
+  hearts:
+    name: "ハート"
+    desc: "全員のライフ。ラウンド中は回復しません"
+  hit-hearts:
+    name: "ヒットごとのハート"
+    desc: "相手の1ヒットのコスト（半ハートも可）"
+  projectiles:
+    name: "開始時のアイスボール"
+    desc: "全員が開始時に持つアイスボール（26.4以前は雪玉）"
+  refill-amount:
+    name: "補充ごとのアイスボール"
+    desc: "補充地点が渡す数"
+  refill-seconds:
+    name: "補充時間（秒）"
+    desc: "空の補充地点が再び満タンになるまでの時間"
+  round-seconds:
+    name: "ラウンド時間（秒）"
+    desc: "終了時に残りハートが多い人、次にヒット数が多い人の勝ち"
+  countdown-seconds:
+    name: "カウントダウン（秒）"
+    desc: "ラウンド開始前のカウントダウン"
+  min-players:
+    name: "開始人数"
+    desc: "カウントダウンを始めるアリーナ内の人数"
+  max-players:
+    name: "1ラウンドの人数"
+    desc: "ラウンド終了まで追加で参加できません"
+  teams:
+    name: "チーム"
+    desc: "0＝全員が敵。2〜8チーム、開始時に均等に分配"
+  stats-min-players:
+    name: "ランク戦の人数"
+    desc: "人数が少ないとラウンドは練習になり勝利に数えません"

@@ -1,0 +1,947 @@
+feature-off: "<red>Bu özellik bu sunucuda kapalı."
+not-available-yet: "bu sürümde kullanılamıyor"
+switches:
+  parkour: "Kontrol noktaları ve sürelerle zıpla ve koş parkurları"
+  leaderboards: "Parkur başına en iyi süreler, üst listeler ve yer tutucular"
+  menu-tile: "Ana menüde Minigames karosu"
+  finish-commands: "Bir oyuncu bitirince parkurun çalıştırdığı konsol komutları"
+  hide-players: "Parkurlar diğer oyuncuları koşuculardan gizleyebilir"
+  elytra: "Halkalar, hız halkaları ve fırlatma noktası olan elitra parkurları"
+  spleef: "Sıra, tur, geri gelen zemin ve galibiyetli spleef arenaları"
+  minecart: "Vagon parkurları (bu sürümde kullanılamıyor)"
+  spleef-spectators: "Elenen oyuncular turun kalanını izleyici olarak izler"
+  join-signs: "Bir arenanın sırasını gösteren ve tıklayınca katılan tabelalar"
+  iceball: "Buz topu arenaları: can olarak kalpler, doldurma noktaları, takımlar ve tur sayacı"
+switch-names:
+  parkour: "Zıpla ve koş"
+  leaderboards: "Skor tabloları"
+  menu-tile: "Ana menü karosu"
+  finish-commands: "Bitiş komutları"
+  hide-players: "Diğer oyuncuları gizleme"
+  elytra: "Elitra parkurları"
+  spleef: "Spleef"
+  minecart: "Vagon parkurları"
+  spleef-spectators: "Spleef izleyicileri"
+  join-signs: "Katılma tabelaları"
+  iceball: "Buz topu savaşı"
+unknown-course: "<red>“{course}” adında bir parkur yok."
+save-failed: "<red>Kaydetme başarısız; sunucu günlüğüne bak."
+console-menu: "<gray>Menü oyuncular içindir. /games top COURSE dene."
+leave:
+  none: "<gray>Bir koşuda değilsin."
+top:
+  header: "<gold>{course} en iyi süreler:"
+  empty: "<gray>Henüz süre yok."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>Bir parkur kimliği 1 ile 32 karakter olur: a-z, 0-9, _ ve -."
+  mode-unavailable: "<red>Bu oyun modu bu sürümde kullanılamıyor."
+  exists: "<red>{course} parkuru zaten var."
+  done: "<green>{course} parkuru taslak olarak oluşturuldu. Bölgeyi değnekle işaretle (/games wand, sonra /games region) ve kapı ekle (/games gate add start)."
+edit:
+  done: "<green>{course} parkurunu düzenliyorsun. Kapı, bölge ve zemin komutları artık ona uygulanır."
+  none: "<red>Önce bir parkur seç: /games edit COURSE"
+wand:
+  name: "Parkur değneği"
+  given: "<green>Sol tık: ilk köşe. Sağ tık: ikinci köşe. Sonra /games region."
+  corner: "<gray>Köşe {n}: {pos}"
+gate:
+  added: "<green>{kind}, {n}. kapı olarak eklendi."
+  no-such: "<red>{n}. kapı yok."
+  removed: "<yellow>{n}. kapı kaldırıldı."
+  too-close: "<red>{n}. kapıya çok yakın ({distance} m). En az {min} m uzakta dur."
+  start-exists: "<red>Parkurun zaten bir başlangıcı var."
+  need-start: "<red>Önce başlangıcı ekle: /games gate add start"
+  finish-exists: "<red>Bitiş son kapıdır. Daha fazla kapı eklemek için önce onu kaldır."
+region:
+  need-corners: "<red>Önce iki köşeyi de değnekle işaretle (/games wand)."
+  done: "<green>{course} bölgesi: {min} ile {max}."
+floor:
+  done: "<green>Y {y} altındaki oyuncular son kontrol noktasına geri konur."
+state:
+  cannot-open: "<red>{course} açılmadan önce bir bölgeye, bir başlangıca ve bir bitişe ihtiyaç duyar."
+  no-glider: "<red>{course} oyunculara süzülecek bir şey vermiyor. /games edit içinde “Parkur elitrası” kuralını aç ya da kite elitra koy, sonra aç."
+  open: "<green>{course} açık."
+  closed: "<yellow>{course} kapalı."
+delete:
+  done: "<yellow>{course} silindi. Dosya courses/deleted içinde saklanır."
+kind:
+  start: "Başlangıç"
+  checkpoint: "Kontrol noktası"
+  finish: "Bitiş"
+state-name:
+  draft: "taslak"
+  open: "açık"
+  closed: "kapalı"
+rule:
+  pearls: "<red>Bu parkurda Ender incileri ve nakarat meyveleri yasak."
+  command: "<red>Bu komut koşu sırasında yasak. /games leave koşuyu bitirir."
+elytra:
+  item-refused: "<red>Bu parkur koşu sırasında o eşyaya izin vermez."
+boost:
+  none: "Yok"
+  facing: "Halka boyunca"
+  look: "Bakış boyunca"
+  restore: "En düşük hızı geri getir"
+ring:
+  boost-set: "<green>Halka {n}: hız {kind}, tick başına {strength} blok."
+  not-elytra: "<red>Bu yalnızca elitra parkurlarında çalışır."
+  not-a-ring: "<red>{n}. kapı bir halka değil."
+launch:
+  done: "<green>{course} fırlatma noktası: {pos}, baktığın yöne bakıyor. Oyuncular burada süzülmeye başlar."
+  past-start: "<red>Başlangıç halkasından en az {min} m önce dur (oyuncuların geldiği tarafta)."
+  no-start: "<red>Önce başlangıç halkasını ekle: /games gate add start"
+exit:
+  done: "<green>{course} çıkış noktası: {pos}. Oyuncular koşudan sonra burada durur; yoksa başlangıcın hemen önüne konurlardı."
+  cleared: "<green>{course} artık kendi çıkış noktasına sahip değil; oyuncular koşudan sonra başlangıç doğma noktasında durur."
+  at-start: "<red>Başlangıç kapısından en az {min} m uzakta dur; orada bir çıkış noktası sonraki koşuyu hemen başlatırdı."
+  other-world: "<red>{course} dünyasında dur."
+check:
+  next-page: "/games checkpage {page}"
+  started: "<gray>{course} uçuş modeliyle kontrol ediliyor (roketsiz)..."
+  busy: "<yellow>Bir parkur kontrolü zaten çalışıyor. Birazdan tekrar dene."
+  ok: "<green>{course}: her halkaya model ulaşabiliyor. Emin olmak için kendin uç."
+  failed: "<red>{course} kontrolü başarısız; sunucu günlüğüne bak."
+  header: "<yellow>{course}: uçuş modelinden {n} uyarı (bir model, oyuncu değil):"
+  unreachable: "<red>· Halka {n}, önceki halkadan roketsiz erişilemiyor."
+  edge: "<yellow>· Halka {n} yalnızca kenarında erişiliyor (merkezden {value} blok)."
+  slow: "<yellow>· Halka {n} sonrası oyuncular yavaş: {value} m/s (15 altı)."
+  climbs-forever: "<yellow>· Halka {n} kadar: geri getirme halkaları art arda; böyle bir zincir oyuncuları uçmadan yükseltir."
+protect:
+  denied: "<red>Bu bir minigame parkuru. Yalnızca onu düzenleyen yöneticiler burada blokları değiştirebilir."
+kit-save: "Kiti kaydet"
+kit-discard: "Değişiklikleri at"
+kit-conflict: "Kit değişti. İncelemek için düzenleyiciyi yeniden aç."
+waiting-place: "{arena} · Sıra #{n} · {left} oynuyor"
+counted: "Dereceli"
+practice: "Antrenman"
+off-floor-warning: "Zemine geri dön · {s}sn"
+boundary-warning: "{course} parkuruna dön · {s}sn"
+limit-warning: "{time} · Sınır {limit} · {s}sn kaldı"
+rearm-hint: "Başlangıçtan iki bloktan fazla uzağa bir saniye yürü."
+interaction-hint: "Parkur kuralları bu etkileşimi kapatır."
+checkpoint-missed: "{n}. kontrol noktasına dön."
+kit-too-large: "Arena kiti kullanılabilir envanter yuvalarını aşıyor."
+floor-progress: "{arena} taranıyor · {n}%"
+preset-invalid: "Ön ayarla aynı moddaki mevcut bir parkuru seç."
+rematch-on: "Bir tur daha için sıraya gireceksin."
+rematch-off: "Rövanş iptal edildi."
+course-staged: "{course} için değişiklikler hazırlandı. Aktif koşucular: {n}. /games publish {course} ile yayınla."
+publish-pending: "{course} için yayınlanacak değişiklik yok. Aktif koşucular: {n}."
+course-published: "{course} yayınlandı."
+gate-location: "Kapı {n} · {pos}"
+hud-quiet: "Sessiz HUD"
+hud-normal: "Normal HUD"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Düşme"
+reset-ground: "Zemin"
+reset-water: "Su"
+reset-trap: "Tuzak"
+reset-wall: "Duvar"
+reset-manual: "Sıfırla"
+floor-stale: "{arena} zemini değişti. İncele ve /games spleef floor çalıştır."
+region-preview: "Köşeler {a} / {b} · {size} blok"
+vote-hint: "/games start ile oy ver."
+invalid-materials: "Geçersiz zemin malzemeleri: {names}"
+import-unavailable: "Geçmiş, boş bir arena ve okunabilir bir arşiv gerektirir."
+unsafe-gates: "Güvensiz kapı ya da doğma konumları: {positions}"
+run-restarted: "{course} yeniden başlatıldı."
+stats-threshold: "Bu sıralama eşiği arena kapasitesini aşıyor. Her tur antrenman olacak."
+recovery-pending: "Kayıtlı durumun kurtarma bekliyor. Yetkililer /games reload ile yeniden deneyebilir."
+practice-finish: "Antrenman · {course} · {time}"
+wand-full: "Değnek için bir envanter yuvası boşalt."
+start:
+  world-unavailable: "Parkur dünyası geçici olarak kullanılamıyor."
+  started: "<green>{course} üzerinde koşu başladı. Hadi!"
+  armed: "<yellow>{course}: sayacı başlatmak için başlangıcı geç."
+  in-run: "<red>Zaten bir koşudasın. /games leave bitirir."
+  course-closed: "<red>{course} kapalı."
+  draft-not-admin: "<red>{course} hâlâ yapım aşamasında."
+  vetoed: "<red>Koşu burada başlatılamadı."
+  no-start-gate: "<red>{course} için önce bir başlangıç ve bir bitiş gerekir."
+  save-failed: "<red>Eşyaların kaydedilemedi, bu yüzden koşu başlamadı. Hiçbir şey değişmedi."
+  in-vehicle: "<red>Önce araçtan in, sonra koşuyu başlat."
+  dead: "<red>Önce yeniden doğ, sonra koşuyu başlat."
+  no-glider: "<red>{course} sana süzülecek bir şey vermiyor, bu yüzden başlayamaz. Bir yönetici “Parkur elitrası”nı açmalı ya da kite elitra koymalı."
+  in-arena: "<red>Bir spleef arenasında bekliyorsun ya da oynuyorsun. Önce /games leave."
+run:
+  started: "<green>Hadi! Sayaç çalışıyor."
+  checkpoint: "<aqua>Kontrol noktası {n} <gray>{time}"
+  finish: "<gold>{course} {time} sürede bitti <gray>({resets} sıfırlama) <gold>Sıra {rank}"
+  finish-unranked: "<gold>{course} {time} sürede bitti <gray>({resets} sıfırlama)"
+  new-best: "<green>Yeni kişisel rekor!"
+  aborted: "<yellow>Koşu bitti: {reason}. Eşyaların geri geldi."
+  timer: "<white>{time} <gray>· {course} · sıfırlama {resets}"
+  split-ahead: "<white>{time} <gray>· kontrol noktası {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· kontrol noktası {n} <red>{split}"
+  armed-bar: "<yellow>{course}: başlangıcı geç"
+  ring-missed: "<red>Halka {n} kaçırıldı: onu geçene kadar sonraki halkalar sayılmaz. Geri uç ya da /games reset."
+reason:
+  course-closed: "{course} kapatıldı"
+  left: "ayrıldın"
+  quit: "oturumu kapattın"
+  region: "parkurdan çıktın"
+  time-limit: "süre doldu"
+  foreign-teleport: "ışınlandın"
+  world-change: "dünya değiştirdin"
+  gamemode: "oyun modun değişti"
+  disable: "minigame'ler durdu"
+  rules-changed: "parkur kuralları değişti"
+  death: "öldün"
+  course-removed: "parkur kaldırıldı ya da dosyasında hata var"
+reload:
+  done: "<green>Parkur dosyaları ve skor tabloları yeniden okundu: {courses} parkur. Biten koşular: {aborted}."
+  changed: "<yellow>Kapılar ya da süre kuralları değişti (yeni skor tablosu): {list}"
+  broken: "<red>{n} parkur dosyasında hata var ve yüklenmedi. Konsol onları adlandırır."
+menu:
+  title: "Minigames"
+  desc: "Zıpla ve koş parkurları, süreler ve skor tabloları"
+  courses: "Parkurlar"
+  empty: "Henüz açık parkur yok."
+  best: "En iyin: {time}"
+  no-best: "Henüz süre yok"
+  players: "{n} oynuyor"
+  play: "Oynamak için tıkla"
+  gone: "Bu parkur artık açık değil."
+  chat-header: "<gold>Açık parkurlar (/games play COURSE):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} oynuyor"
+course:
+  remove-time: "Bir süreyi kaldır:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Bu süre kaldırılsın mı?"
+  remove-time-confirm: "{player} oyuncusunun {course} süresi skor tablosundan kaldırılır."
+  remove-time-done: "<green>{player} oyuncusunun {course} süresi kaldırıldı."
+  remove-time-gone: "<red>O süre artık skor tablosunda değil."
+  menu-title: "Parkur"
+  unknown: "Bu parkur artık yok."
+  title: "Parkur {course}"
+  subtitle: "{state} · {gates} kapı · düzen {version}"
+  rules: "Kurallar"
+  gates: "Kapılar"
+  no-gates: "Henüz kapı yok."
+  gate-line: "{n}. {kind}"
+  gate-tp: "Işınlan"
+  gate-move: "Buraya taşı"
+  gate-delete: "Sil"
+  actions: "Eylemler"
+  test: "Deneme koşusu"
+  open: "Aç"
+  close: "Kapat"
+  cannot-open: "Parkur için önce bir bölge, bir başlangıç ve bir bitiş gerekir."
+  no-glider: "Oyuncuların süzülecek bir şeyi olmazdı: “Parkur elitrası”nı aç ya da önce kite elitra koy."
+  reset-board: "Skor tablosunu sıfırla"
+  reset-confirm-title: "Skor tablosu sıfırlansın mı?"
+  reset-confirm: "{course} parkurunun tüm süreleri kaldırılır."
+  reset-done: "{course} skor tablosu sıfırlandı."
+  kit-count: "Kitteki eşyalar: {n}"
+  effects-count: "Ayarlı efektler: {n}"
+  kit-title: "{course} kiti"
+  kit-saved: "<green>Kit kaydedildi: {n} eşya."
+  layout-changed: "<yellow>Bu değişiklik süreleri etkiler: yeni bir skor tablosu başlar (düzen {version}). Eskisi saklanır."
+  elytra: "Elytra"
+  boost: "Hız"
+  strength: "Güç"
+  strength-desc: "Tick başına blok"
+  check: "Parkuru kontrol et"
+  check-desc: "Parkuru uçuş modeliyle uçar ve ulaşması zor ya da imkânsız halkalar için uyarır"
+  chest:
+    "on": "AÇIK"
+    "off": "KAPALI"
+    hint-toggle: "Tıkla: değiştir"
+    hint-choice: "Sol tık: sonraki · sağ tık: önceki"
+    hint-number: "Sol tık: +{step} · sağ tık: −{step} · shift ile: on adım"
+    hint-text: "Ekran menüsünde (kaynak paketiyle) ya da parkur dosyasında değiştir"
+    hint-kit: "Tıkla: kiti düzenle"
+    hint-effects: "Tıkla: mevcut efektlerini al"
+    hint-gate: "Sol tık: ışınlan · sağ tık: buraya taşı · shift + sağ tık: sil"
+    hint-boost: "Sol/sağ tık: tür · shift + sol/sağ tık: güç ±0,05"
+    hint-twice: "Onaylamak için iki kez tıkla"
+    confirm: "Onaylamak için tekrar tıkla"
+    confirm-delete: "Silmek için tekrar shift + sağ tık"
+    previous: "Önceki sayfa"
+    next: "Sonraki sayfa"
+    page: "Sayfa {page} / {pages}"
+  spleef: "Spleef"
+  iceball: "Buz topu savaşı"
+  arena: "Arena"
+rules:
+  elytra:
+    name: "Elitra serbest"
+    desc: "Oyuncular elitra ile süzülebilir"
+  fireworks:
+    name: "Havai fişek hızı serbest"
+    desc: "Oyuncular roketlerle hızlanabilir"
+  effects:
+    name: "Efektler"
+    desc: "Koşu sırasında temizlenir ve engellenir ya da parkurun sabit seti"
+    values:
+      cleared: "Temizlenir"
+      fixed: "Sabit set"
+  pearls:
+    name: "Ender incileri serbest"
+    desc: "Ender incileri ve nakarat meyveleri oyuncuları ışınlayabilir"
+  riptide:
+    name: "Girdap serbest"
+    desc: "Kitteki girdap üç dişli mızrakları büyülerini korur"
+  damage:
+    name: "Hasar"
+    desc: "Koşu sırasında hasar; ölümcül hasar oyuncuyu kontrol noktasına geri koyar"
+    values:
+      "off": "<red>KAPALI"
+      fall_only: "Yalnızca düşme hasarı"
+      "on": "<green>AÇIK"
+  pvp:
+    name: "PvP"
+    desc: "Parkurdaki oyuncular birbirine vurabilir"
+  pushing:
+    name: "İtme"
+    desc: "Kapalı: koşucular itilmez ve kimseyi itmez (ana skor tablosu ve başka takım olmaması gerekir)"
+    not-active: "Bu oyuncu için etkin değil: başka bir eklenti skor tablosu takımlarını yönetiyor."
+  interact-redstone:
+    name: "Düğmeler ve kollar"
+    desc: "Oyuncular düğmeleri ve kolları kullanabilir; basınç plakaları her zaman çalışır"
+  hide-players:
+    name: "Diğer oyuncuları gizle"
+    desc: "Koşucular diğer oyuncuları görmez"
+  any-order:
+    name: "Kontrol noktaları herhangi bir sırada"
+    desc: "Kontrol noktaları herhangi bir sırada sayılır; bitiş hepsini ister"
+  reset-penalty-millis:
+    name: "Sıfırlama başına ceza (ms)"
+    desc: "Her sıfırlama için süreye eklenen milisaniye"
+  time-limit-seconds:
+    name: "Süre sınırı (sn)"
+    desc: "Süre dolunca koşu biter; 0 = sınır yok"
+  start-by-walking:
+    name: "Yürüyerek başla"
+    desc: "Başlangıçtan yürümek koşuyu başlatır; kapalı = yalnızca menü ya da komutla"
+  restart-on-start:
+    name: "Başlangıçta yeniden başlat"
+    desc: "Koşu sırasında başlangıcı tekrar geçmek koşuyu yeniden başlatır"
+  allowed-commands:
+    name: "İzinli komutlar"
+    desc: "Oyuncuların koşu sırasında kullanabileceği komutlar, ; ile ayrılır"
+  finish-mode:
+    name: "Bitiş komutları çalışır"
+    desc: "İlk bitişte, her yeni kişisel rekorda ya da her bitişte"
+    values:
+      first: "İlk bitiş"
+      best: "Kişisel rekor"
+      every: "Her bitiş"
+  finish-cooldown-seconds:
+    name: "Bitiş komutu bekleme süresi (sn)"
+    desc: "Bitiş komutlarının iki çalıştırması arasındaki saniye (her bitiş)"
+  finish-commands:
+    name: "Bitiş komutları"
+    desc: "Bitişte konsol komutları, {player} oyuncudur; ; ile ayrılır"
+  kit:
+    name: "Kit"
+    desc: "Oyuncuların koşu için aldığı eşyalar; düzenlemek için tıkla"
+  fixed-effects:
+    name: "Sabit efektler"
+    desc: "Mevcut efektlerini parkurun sabit seti olarak kullanmak için tıkla"
+elytra-rules:
+  boost-cap:
+    name: "Hız sınırı (tick başına blok)"
+    desc: "Hiçbir halka hızı oyuncuları bundan hızlı yapmaz; 1 = 20 m/s, varsayılan 3,0"
+  start-speed:
+    name: "Başlangıç hızı (tick başına blok)"
+    desc: "Fırlatma noktasında ve sıfırlamadan sonra bakış yönünde hız; varsayılan 1,5 (30 m/s)"
+  course-elytra:
+    name: "Parkur elitrası"
+    desc: "Oyuncular koşu için kırılmaz bir elitra alır (sonunda geri alınır)"
+  fireworks:
+    name: "Havai fişekler"
+    desc: "Roket hızı: yasak, serbest ya da yalnızca başlangıçta verilen parkur roketleri"
+    values:
+      forbidden: "Yasak"
+      allowed: "Serbest"
+      course: "Yalnızca parkur roketleri"
+  rockets:
+    name: "Parkur roketleri"
+    desc: "Oyuncuların başlangıçta kaç parkur roketi aldığı"
+  rocket-power:
+    name: "Roket uçuş gücü"
+    desc: "Parkur roketlerinin uçuş süresi, 1 ile 3"
+  ground:
+    name: "Zemine dokunma"
+    desc: "Son halkaya sıfırla ya da serbest (zıplayarak tekrar havalan)"
+    values:
+      reset: "Sıfırla"
+      allowed: "Serbest"
+  water:
+    name: "Su ve lav"
+    desc: "Suya ya da lava dokunma: son halkaya sıfırla ya da serbest"
+    values:
+      reset: "Sıfırla"
+      allowed: "Serbest"
+  traps:
+    name: "Örümcek ağları ve tozlaşmış kar"
+    desc: "Örümcek ağları, tozlaşmış kar ve meyve çalıları: oyuncuların kaçınması gereken tuzaklar ya da sıfırlama"
+    values:
+      trap: "Tuzaklar"
+      reset: "Sıfırla"
+  wall-penalty-millis:
+    name: "Duvara çarpma cezası (ms)"
+    desc: "Duvara çarpmak hasar vermez ve son halkaya sıfırlar; bu süre eklenir"
+  movement-items:
+    name: "Rüzgâr yükleri, gürzler, mızraklar"
+    desc: "Kullanıcısını iten eşyalar: rüzgâr yükleri, gürz patlamaları ve mızrak atılımları"
+  foreign-pushes:
+    name: "Başkalarından itmeler"
+    desc: "Başkalarından geri tepme ve diğer eklentilerden itmeler (parkur hızları her zaman çalışır)"
+commands:
+  games:
+    description: "Minigames: zıpla ve koş parkurları ve en iyi süreleri (/games, /minigames, /vminigames)"
+    aliases: []
+    sub:
+      play:
+        name: play
+        aliases: []
+        description: "Bir parkurda koşu başlat"
+        args:
+          course: COURSE
+      leave:
+        name: leave
+        aliases: []
+        description: "Koşunu bitir; eşyaların geri gelir"
+      reset:
+        name: reset
+        aliases: []
+        description: "Son kontrol noktana dön"
+      top:
+        name: top
+        aliases: []
+        description: "Bir parkurun en iyi süreleri"
+        args:
+          course: COURSE
+      create:
+        name: create
+        aliases: []
+        description: "Parkur oluştur (yönetici)"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: edit
+        aliases: []
+        description: "Parkur düzenle: menü, kapılar, bölge (yönetici)"
+        args:
+          course: COURSE
+      wand:
+        name: wand
+        aliases: []
+        description: "Bölge köşelerini işaretlemek için değneği al (yönetici)"
+      gate:
+        name: gate
+        aliases: []
+        description: "Düzenlediğin parkurun kapılarını ekle ya da kaldır (yönetici)"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Durduğun yere, baktığın yöne bir kapı ekle"
+            args:
+              kind: KIND
+              shape: SHAPE
+              a: SIZE
+              b: HEIGHT
+          remove:
+            name: remove
+            aliases: []
+            description: "Bir kapıyı numarasıyla kaldır"
+            args:
+              n: NUMBER
+      region:
+        name: region
+        aliases: []
+        description: "Bölgeyi iki değnek köşesinden ayarla (yönetici)"
+      floor:
+        name: floor
+        aliases: []
+        description: "Altında oyuncuların sıfırlandığı yüksekliği ayarla (yönetici)"
+        args:
+          y: Y
+      open:
+        name: open
+        aliases: []
+        description: "Bir parkuru oyunculara aç (yönetici)"
+        args:
+          course: COURSE
+      close:
+        name: close
+        aliases: []
+        description: "Bir parkuru kapat (yönetici)"
+        args:
+          course: COURSE
+      delete:
+        name: delete
+        aliases: []
+        description: "Bir parkuru sil (yönetici)"
+        args:
+          course: COURSE
+          confirmation: "confirm"
+      reload:
+        name: reload
+        aliases: []
+        description: "Parkur dosyalarını ve skor tablolarını yeniden oku (yönetici)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Düzenlediğin elitra parkurundaki bir halkanın ayarları (yönetici)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Bir halkanın hızını ayarla: tür ve güç, tick başına blok"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Düzenlediğin parkurda koşudan sonra oyuncuların duracağı yeri ayarla (yönetici; clear = başlangıç doğma noktası)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Bulunduğun yerde elitra parkurunun fırlatma noktasını ve yönünü ayarla (yönetici)"
+      test:
+        name: test
+        aliases: []
+        description: "Taslakta da deneme koşusu (yönetici)"
+        args:
+          course: COURSE
+      join:
+        name: "join"
+        aliases: []
+        description: "Bir spleef arenasının sırasına katıl"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "Beklediğin arenanın turunu başlatmak için oy ver"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Düzenlediğin spleef arenasını kur (yönetici)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Bölgede zemini ara ve kaydet"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Arenanın doğma noktaları"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Durduğun yere bir doğma noktası ekle"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Bir doğma noktasını numarasıyla kaldır"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Her doğma noktasını kaldır"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Baktığın tabelayı katılma tabelası yap (tekrar: artık değil)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Bir arenanın turunu şimdi bitir; herkes eşyalarını geri alır"
+            args:
+              arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Düzenlediğin buz topu arenasını kur (yönetici)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Arenanın doğma noktaları"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Durduğun yere bir doğma noktası ekle (takım: 0 = hepsi)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Bir noktayı numarasıyla kaldır"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Her noktayı kaldır"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Arenanın doldurma noktaları"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Durduğun yere bir doldurma noktası ekle (takım: 0 = hepsi)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Bir noktayı numarasıyla kaldır"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Her noktayı kaldır"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Düzenlediğin arenanın tur türü: elimination ya da highscore"
+            args:
+              mode: "MODE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Bir arenanın turunu şimdi bitir; herkes eşyalarını geri alır"
+            args:
+              arena: "ARENA"
+    values:
+      elimination: "eleme"
+      highscore: "highscore"
+      confirm: "onayla"
+      parkour: parkur
+      elytra: elytra
+      spleef: spleef
+      iceball: iceball
+      minecart: vagon
+      start: baslangic
+      checkpoint: kontrol
+      finish: bitis
+      plate: plaka
+      wall: duvar
+      ring: halka
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>{arena} için bekliyorsun: sırada {n} kişi, tur {min} kişiden başlar. /games start daha erken başlatmak için oy verir, /games leave sıradan çıkarır."
+  unqueued: "<gray>{arena} sırasından ayrıldın."
+  left: "<gray>{arena} turundan ayrıldın; eşyaların geri geldi."
+  countdown-started: "<yellow>{arena} turu {s} saniye içinde başlıyor."
+  countdown-bar: "<yellow>{arena}: tur {s} sn içinde başlıyor"
+  countdown-cancelled: "<gray>{arena} geri sayımı durdu: çok az oyuncu bekliyor."
+  round-started: "<green>Hadi! {arena} üzerinde {n} oyuncu. Diğerlerinin altındaki zemini kır; ayakta kalan son kişi kazanır."
+  test-started: "<green>{arena} deneme turu: blokları kır, bitirmek için düş. Hiçbir şey sayılmaz."
+  you-out: "<red>Elendin ({reason})."
+  out: "<gray>{name} elendi. {left} kaldı."
+  why:
+    fall: "düştün"
+    region: "arenadan çıktın"
+    off-floor: "zeminin dışında çok uzun durdun"
+    death: "öldün"
+    left: "ayrıldın"
+    quit: "sunucudan ayrıldı"
+  winner: "<gold>{name}, {arena} üzerinde kazandı!"
+  draw: "<gold>{arena} üzerinde beraberlik: {name}."
+  void: "<gray>{arena} turu kazananı olmadan bitti."
+  test-ended: "<gray>{arena} deneme turu bitti."
+  bar: "<white>{left} kaldı <gray>· <yellow>zemin {s} sn içinde yok oluyor"
+  bar-decay: "<white>{left} kaldı <gray>· <red>zemin yok oluyor!"
+  join:
+    queued: "<green>{arena} için bekliyorsun."
+    already-queued: "<gray>Zaten {arena} için bekliyorsun ya da orada oynuyorsun."
+    in-other-arena: "<red>Başka bir arena için bekliyorsun ya da orada oynuyorsun. Önce /games leave."
+    in-run: "<red>Bir koşudasın. Önce /games leave bitirir."
+    feature-off: "<red>Bu özellik bu sunucuda kapalı."
+    not-an-arena: "<red>{arena} bir spleef arenası değil."
+    closed: "<red>{arena} kapalı."
+    draft-not-admin: "<red>{arena} henüz açık değil."
+    no-floor: "<red>{arena} için henüz kayıtlı zemin yok."
+    full: "<red>{arena} sırası dolu."
+    dead: "<red>Ölüyken olmaz."
+    in-vehicle: "<red>Önce araçtan in."
+    busy: "<red>{arena} üzerinde bir tur sürüyor ya da oyuncular bekliyor; deneme turu boş arena ister."
+  vote:
+    voted: "<green>Oyun sayıldı. Şimdi başlatmak için {n} oy daha gerekli."
+    starting: "<green>Tur başlıyor."
+    not-queued: "<red>Bir arena için beklemiyorsun. /games join ARENA"
+    not-waiting: "<gray>Bir tur zaten sürüyor; sonrakini bekliyorsun."
+  not-an-arena: "<red>{course} bir spleef arenası değil."
+  cannot-open: "<red>{arena} için önce bir bölge gerekir (değnek köşeleri, /games region)."
+  no-floor: "<red>{arena} için kayıtlı zemin yok: onu inşa et, sonra /games spleef floor."
+  stopped: "<gray>{arena} turu bitirildi; herkes eşyalarını geri aldı."
+  floor:
+    busy: "<red>{arena} üzerinde bir tur sürüyor; zemini turlar arasında kaydet."
+    no-region: "<red>{arena} için önce bir bölge gerekir (değnek köşeleri, /games region)."
+    none: "<red>{arena} bölgesinde zemin bloğu ({materials}) yok."
+    region-too-big: "<red>Bölge aramak için çok büyük ({n} bloktan fazla); küçült."
+    too-big: "<red>Zemin çok büyük (katmanlarında {n} bloktan fazla)."
+    palette: "<red>Zemin katmanları {n} farklı bloktan fazlasını içeriyor; daha az tür kullan."
+    saved: "<green>{arena} zemini kaydedildi: {layers} katmanda {n} zemin bloğu. Oyuncular Y {y} altında elenir (/games floor değiştirir)."
+  top:
+    header: "<gold>{arena} üzerinde en çok galibiyet:"
+    empty: "<gray>Henüz galibiyet yok."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} galibiyet <gray>({rounds} tur)"
+  spawn:
+    added: "<green>{n}. doğma noktası {pos} konumunda."
+    removed: "<gray>{n}. doğma noktası kaldırıldı."
+    cleared: "<gray>{arena} doğma noktaları kaldırıldı; oyuncular zemine dağılır."
+    no-such: "<red>{n}. doğma noktası yok."
+    outside: "<red>{arena} bölgesinin içinde dur."
+  sign:
+    title: "[Spleef]"
+    queue: "{n}/{min} bekliyor"
+    running: "{n} oynuyor"
+    join: "Katılmak için tıkla"
+    closed: "Kapalı"
+    look: "<red>Bir tabelaya bak (en fazla 6 blok uzakta)."
+    added: "<green>{pos} konumundaki tabela {arena} arenasına katılır."
+    removed: "<gray>{pos} konumundaki tabela artık {arena} arenasına katılmaz."
+  menu:
+    floor: "Zemin: {layers} katmanda {n} blok, Y {y} altında elenir"
+    no-floor: "Henüz kayıtlı zemin yok"
+    save-floor: "Zemini kaydet"
+    save-floor-desc: "Bölgede zemin bloklarını arar ve zemini şu anki hâliyle kaydeder"
+    round: "Şimdi: {state} · {queue} bekliyor · {alive} oynuyor"
+    no-spawns: "Doğma noktası yok: oyuncular üst katmana dağılır"
+    spawn-line: "Doğma noktası {n}: {pos}"
+    spawn-add: "Buraya doğma noktası ekle"
+    spawn-add-desc: "Durduğun yere, baktığın yöne"
+    hint-spawn: "Sol tık: ışınlan · iki kez shift + sağ tık: sil"
+    test: "Deneme turu"
+    test-desc: "Arenayı tek başına oyna; hiçbir şey sayılmaz"
+    stop: "Turu bitir"
+    reset-stats: "İstatistikleri sıfırla"
+    reset-stats-confirm: "{arena} üzerindeki her galibiyet ve tur silinsin mi?"
+    reset-stats-done: "{arena} istatistikleri sıfırlandı."
+    wins: "Galibiyetlerin: {n}"
+    queue: "{n}/{min} bekliyor"
+    running: "Tur: {n} kaldı, {queue} bekliyor"
+    join: "Sıraya girmek için tıkla"
+    title: "Arena {arena}"
+    subtitle: "{state} · {spawns} doğma noktası"
+  state:
+    waiting: "bekliyor"
+    countdown: "geri sayım"
+    running: "tur sürüyor"
+    ended: "tur bitti"
+    restoring: "zemin geri yükleniyor"
+  created: "<green>{course} arenası taslak olarak oluşturuldu. Zemini inşa et, çevresindeki bölgeyi değnekle işaretle (/games wand, sonra /games region) ve zemini kaydet (/games spleef floor)."
+  lose-height: "<green>Y {y} altındaki oyuncular elenir."
+spleef-rules:
+  min-players:
+    name: "Başlamak için oyuncu"
+    desc: "Geri sayımı başlatan sıradaki oyuncular"
+  max-players:
+    name: "Tur başına oyuncu"
+    desc: "Fazlası sonraki turu bekler"
+  countdown-seconds:
+    name: "Geri sayım"
+    desc: "Bir turun başlamasından önceki saniye"
+  decay-seconds:
+    name: "Zemin şundan sonra yok olur"
+    desc: "Başlangıçtan sonra zeminin kenardan katman katman yok olmaya başladığı saniye (0 = hemen)"
+  ring-seconds:
+    name: "Halka süresi"
+    desc: "Yok olan zeminin halka başına saniyesi (bir halkanın blokları rastgele sırayla gider)"
+  floor-materials:
+    name: "Zemin blokları"
+    desc: "Zeminin yapıldığı blok türleri, ; ile ayrılır (kum gibi düşen bloklar yasak). Değişiklikten sonra zemini tekrar kaydet"
+  snowballs:
+    name: "Kartopları"
+    desc: "Kitteki kartopları; bir vuruş bir zemin bloğunu kırar"
+  stats-min-players:
+    name: "İstatistikler şundan itibaren"
+    desc: "Bir turun galibiyet ve tur olarak sayılması için gereken oyuncu"
+  off-floor-seconds:
+    name: "Zemin dışında kalma süresi"
+    desc: "Bir oyuncunun elenmeden önce zemin olmayan bir blokta (kenar) durabileceği saniye"
+
+qol:
+  denied: "Oynamak için izne ihtiyacın var."
+  delete: "{course} parkurunu silmek etkin oyunu bitirir ve parkuru ve kayıtlı arena zeminlerini kaldırır. /games delete {course} confirm ile onayla."
+  request-delete: "Önce /games delete {course} ile silmeyi iste."
+  idle: "Durdurulacak tur yok."
+  stop: "{arena} turu herkes için bitirilsin mi?"
+  reset: "Kontrol noktasına sıfırla"
+  leave-run: "Koşudan ayrıl"
+  vote: "Başlatmak için oy ver"
+  leave-queue: "Sıradan ayrıl"
+  stop-watching: "İzlemeyi bırak"
+  leave-round: "Turdan ayrıl"
+  play: "Oyna"
+  boards: "Sıralamalar"
+  manage: "Yönet"
+  hub: "Merkez"
+  back-hub: "Merkeze dön"
+  create: "Parkur oluştur"
+  gate: "Buraya kapı ekle"
+  radius: "Halka yarıçapı"
+  width: "Duvar genişliği"
+  height: "Duvar yüksekliği"
+  add: "Ekle"
+  remove: "Kaldır"
+  back: "Geri"
+  next: "Sonraki"
+  entry: "Kayıt"
+  edit: "Kayıtları düzenle"
+  hud-desc: "Oynarken daha az eylem çubuğu mesajı"
+iceball:
+  created: "<green>{course} buz topu arenası oluşturuldu. Köşelerini değnekle işaretle ve /games region kullan, sonra menüsünde doğma ve doldurma noktaları ekle."
+  not-an-arena: "<red>{course} bir buz topu arenası değil."
+  no-spawns: "<red>{arena} için en az bir doğma noktası gerekir."
+  spawn:
+    added: "<green>{n}. doğma noktası {pos} konumunda (takım {team}; 0 = herkes)."
+  refill:
+    added: "<green>{n}. doldurma noktası {pos} konumunda (takım {team}; 0 = herkes)."
+    removed: "<gray>{n}. doldurma noktası kaldırıldı."
+    cleared: "<gray>{arena} arenasının her doldurma noktası kaldırıldı."
+  join:
+    joined: "<green>{arena} içindesin."
+    already-joined: "<gray>Zaten {arena} içindesin."
+    in-other-arena: "<red>Başka bir arenadasın. Önce /games leave."
+    in-run: "<red>Bir koşudasın. Önce /games leave bitirir."
+    feature-off: "<red>Bu özellik bu sunucuda kapalı."
+    not-an-arena: "<red>{arena} bir buz topu arenası değil."
+    closed: "<red>{arena} kapalı."
+    draft-not-admin: "<red>{arena} henüz açık değil."
+    no-spawns: "<red>{arena} için henüz doğma noktası yok."
+    full: "<red>{arena} dolu."
+    running: "<gray>{arena} içinde bir tur sürüyor; en geç {s} sn içinde biter."
+    dead: "<red>Ölüyken olmaz."
+    in-vehicle: "<red>Önce araçtan in."
+    busy: "<red>{arena} seni şimdi alamaz (orada oyuncular bekliyor ya da durumun kaydedilemedi)."
+  state:
+    waiting: "bekliyor"
+    countdown: "geri sayım"
+    running: "sürüyor"
+    ended: "bitti"
+  team:
+    1: "Kırmızı"
+    2: "Mavi"
+    3: "Yeşil"
+    4: "Sarı"
+    5: "Camgöbeği"
+    6: "Pembe"
+    7: "Turuncu"
+    8: "Beyaz"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Hadi!"
+    team: "{team} takımındasın"
+    free-for-all: "<gray>Herkes kendi başına"
+    test: "<gray>Deneme turu: hiçbir şey sayılmaz"
+    out: "<red>Elendin"
+    wins: "<gold>{name} kazandı"
+    team-wins: "{team} takımı kazandı"
+    draw: "<gold>Beraberlik"
+    void: "<gray>Kazanan yok"
+    test-over: "<gray>Deneme turu bitti"
+    time-up: "<gray>Süre doldu"
+    score: "<gray>Skorun: <white>{score}"
+    score-best: "<gray>Skorun: <white>{score} <gray>· en iyin: {best}"
+    score-new-best: "<gold>Skor {score} · yeni kişisel rekor!"
+  why:
+    hearts: "<gray>{name} vurdu"
+    region: "<gray>Arenadan çıktın"
+    death: "<gray>Öldün"
+    left: "<gray>Ayrıldın"
+    quit: "<gray>Sunucudan ayrıldı"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} isabet <gray>· <aqua>{time} <gray>· {left} kişi içeride"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(takım {left}) · <white>{hits} isabet <gray>· <aqua>{time}"
+  bar-watching: "<gray>İzliyorsun · {left} kişi içeride · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} oyuncu · yeterli kişi olunca tur başlar"
+  bar-countdown: "<aqua>{arena} <gray>· tur {s} sn içinde başlıyor"
+  bar-score: "<white>Skor {score} <gray>· sıra {place}/{of} · lider {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>sen {score} <gray>· {time}"
+  bar-score-watching: "<gray>İzliyorsun · skorun {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>{arena} en iyi skorlar"
+    week-header: "<gold>Bu hafta"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Henüz skor yok."
+  mode:
+    set: "<green>{arena} artık {mode} turları oynuyor (bir sonraki turdan itibaren)."
+    unknown: "<red>Bilinmeyen tur türü {mode}: elimination ya da highscore."
+  menu:
+    title: "Buz topu arenası {arena}"
+    subtitle: "{state} · {spawns} doğma noktası · {refills} doldurma noktası"
+    round: "Tur: {state} · {joined} bekliyor · {alive} içeride"
+    running: "{n} içeride · {s} sn kaldı"
+    no-spawns: "Henüz doğma noktası yok."
+    no-refills: "Henüz doldurma noktası yok. Oyuncuların yalnızca başlangıçtaki buz topları olur."
+    spawn-line: "Doğma noktası {n} · {pos}"
+    refill-line: "Doldurma {n} · {pos}"
+    team: "Takım"
+    team-desc: "0 = herkes için; 1 ile 8 = takım turlarında yalnızca bu takım"
+    spawn-add: "Buraya doğma noktası"
+    spawn-add-desc: "Oyuncular burada başlar; takımlarda noktanın takım numarasını ayarla"
+    refill-add: "Buraya doldurma noktası"
+    refill-add-desc: "Buraya adım atan oyuncular buz topu alır; doluyken kar taneleri gösterir"
+    hint-spot: "Tıkla: ışınlan · sağ tık: sonraki takım · iki kez shift + sağ: kaldır"
+iceball-rules:
+  mode:
+    name: "Tur türü"
+    desc: "Eleme: kalpler candır, içeride kalan son kişi kazanır. Highscore: kimse elenmez, her vuruş puan getirir, sayaç bitince en iyi skor kazanır"
+    values:
+      elimination: "Eleme"
+      highscore: "Highscore"
+  hit-points:
+    name: "Vuruş başına puan"
+    desc: "Highscore: bir rakibe tek vuruşun getirdiği puan"
+  auto-refill-seconds:
+    name: "Otomatik doldurma (sn)"
+    desc: "Her bu kadar saniyede bir buz topu, başlangıç miktarına kadar; 0 = kapalı"
+  hearts:
+    name: "Kalpler"
+    desc: "Her oyuncunun canı; tur sırasında hiçbir şey iyileştirmez"
+  hit-hearts:
+    name: "Vuruş başına kalp"
+    desc: "Bir rakip vuruşunun maliyeti (yarım kalpler mümkün)"
+  projectiles:
+    name: "Başlangıçta buz topları"
+    desc: "Her oyuncunun başladığı buz topları (26.4 öncesi kartopları)"
+  refill-amount:
+    name: "Doldurma başına buz topu"
+    desc: "Bir doldurma noktasının verdiği"
+  refill-seconds:
+    name: "Doldurma süresi (sn)"
+    desc: "Boşaltılmış bir doldurma noktasının yeniden dolması için gereken süre"
+  round-seconds:
+    name: "Tur süresi (sn)"
+    desc: "Sonunda en çok kalbi kalan, sonra en çok isabeti olan kazanır"
+  countdown-seconds:
+    name: "Geri sayım (sn)"
+    desc: "Tur başlamadan önceki geri sayım"
+  min-players:
+    name: "Başlamak için oyuncu"
+    desc: "Geri sayımı başlatan arenadaki oyuncular"
+  max-players:
+    name: "Tur başına oyuncu"
+    desc: "Tur bitene kadar daha fazlası katılamaz"
+  teams:
+    name: "Takımlar"
+    desc: "0 = herkes kendi başına; 2 ile 8 takım, başlangıçta eşit dağıtılır"
+  stats-min-players:
+    name: "Dereceli tur için oyuncu"
+    desc: "Daha az oyuncu: tur antrenman olur ve galibiyet saymaz"

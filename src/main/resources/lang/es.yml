@@ -1,0 +1,947 @@
+feature-off: "<red>Esta función está desactivada en este servidor."
+not-available-yet: "no disponible en esta versión"
+switches:
+  parkour: "Recorridos de parkour con puntos de control y tiempos"
+  leaderboards: "Mejores tiempos por recorrido, rankings y placeholders"
+  menu-tile: "Casilla de minijuegos en el menú principal"
+  finish-commands: "Comandos de consola que ejecuta un recorrido al terminarlo un jugador"
+  hide-players: "Los recorridos pueden ocultar a otros jugadores"
+  elytra: "Recorridos de élitros con anillos, anillos de impulso y punto de lanzamiento"
+  spleef: "Arenas de spleef con cola, rondas, un suelo que se regenera y victorias"
+  minecart: "Recorridos en vagoneta (no disponible en esta versión)"
+  spleef-spectators: "Los eliminados ven el resto de la ronda como espectadores"
+  join-signs: "Carteles que muestran la cola de una arena y te unen con un clic"
+  iceball: "Arenas de bolas de hielo: corazones como vidas, recargas, equipos y temporizador"
+switch-names:
+  parkour: "Parkour"
+  leaderboards: "Rankings"
+  menu-tile: "Casilla del menú"
+  finish-commands: "Comandos al final"
+  hide-players: "Ocultar jugadores"
+  elytra: "Recorridos élitros"
+  spleef: "Spleef"
+  minecart: "Recorridos vagoneta"
+  spleef-spectators: "Espectadores spleef"
+  join-signs: "Carteles de unión"
+  iceball: "Bolas de hielo"
+unknown-course: "<red>No existe el recorrido “{course}”."
+save-failed: "<red>Error al guardar; mira el registro del servidor."
+console-menu: "<gray>El menú es para jugadores. Prueba /games top COURSE."
+leave:
+  none: "<gray>No estás en una carrera."
+top:
+  header: "<gold>Mejores tiempos en {course}:"
+  empty: "<gray>Aún no hay tiempos."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>El id de un recorrido tiene de 1 a 32 caracteres: a-z, 0-9, _ y -."
+  mode-unavailable: "<red>Este modo de juego no está disponible en esta versión."
+  exists: "<red>El recorrido {course} ya existe."
+  done: "<green>Recorrido {course} creado como borrador. Marca la región con la vara (/games wand, luego /games region) y añade puertas (/games gate add start)."
+edit:
+  done: "<green>Estás editando {course}. Los comandos de puerta, región y suelo se aplican a él."
+  none: "<red>Elige primero un recorrido: /games edit COURSE"
+wand:
+  name: "Vara de recorrido"
+  given: "<green>Clic izquierdo: primera esquina. Clic derecho: segunda esquina. Luego /games region."
+  corner: "<gray>Esquina {n}: {pos}"
+gate:
+  added: "<green>{kind} añadido como puerta {n}."
+  no-such: "<red>No existe la puerta {n}."
+  removed: "<yellow>Puerta {n} eliminada."
+  too-close: "<red>Demasiado cerca de la puerta {n} ({distance} m). Ponte al menos a {min} m."
+  start-exists: "<red>El recorrido ya tiene una salida."
+  need-start: "<red>Añade primero la salida: /games gate add start"
+  finish-exists: "<red>La meta es la última puerta. Quítala primero para añadir más puertas."
+region:
+  need-corners: "<red>Marca primero ambas esquinas con la vara (/games wand)."
+  done: "<green>Región de {course}: de {min} a {max}."
+floor:
+  done: "<green>Los jugadores por debajo de Y {y} vuelven a su último punto de control."
+state:
+  cannot-open: "<red>{course} necesita una región, una salida y una meta antes de abrirse."
+  no-glider: "<red>{course} no da a los jugadores nada para planear. Activa la regla “Élitros del recorrido” en /games edit o pon unos élitros en el kit y luego ábrelo."
+  open: "<green>{course} está abierto."
+  closed: "<yellow>{course} está cerrado."
+delete:
+  done: "<yellow>{course} se ha eliminado. El archivo se guarda en courses/deleted."
+kind:
+  start: "Salida"
+  checkpoint: "Punto control"
+  finish: "Meta"
+state-name:
+  draft: "borrador"
+  open: "abierto"
+  closed: "cerrado"
+rule:
+  pearls: "<red>Las perlas de ender y la fruta coral no están permitidas en este recorrido."
+  command: "<red>Este comando no está permitido durante una carrera. /games leave termina la carrera."
+elytra:
+  item-refused: "<red>Este recorrido no permite ese objeto durante la carrera."
+boost:
+  none: "Ninguno"
+  facing: "Según el anillo"
+  look: "Según la vista"
+  restore: "Restaurar vel. mínima"
+ring:
+  boost-set: "<green>Anillo {n}: impulso {kind}, {strength} bloques por tick."
+  not-elytra: "<red>Esto solo funciona en recorridos de élitros."
+  not-a-ring: "<red>La puerta {n} no es un anillo."
+launch:
+  done: "<green>Punto de lanzamiento de {course}: {pos}, mirando hacia donde miras. Aquí los jugadores empiezan a planear."
+  past-start: "<red>Ponte al menos {min} m antes del anillo de salida (del lado por el que llegan los jugadores)."
+  no-start: "<red>Añade primero el anillo de salida: /games gate add start"
+exit:
+  done: "<green>Punto de salida de {course}: {pos}. Los jugadores aparecen aquí tras una carrera cuando si no quedarían justo delante de la salida."
+  cleared: "<green>{course} ya no tiene punto de salida propio; tras una carrera los jugadores aparecen en la salida."
+  at-start: "<red>Ponte al menos a {min} m de la puerta de salida; un punto de salida ahí iniciaría la siguiente carrera al instante."
+  other-world: "<red>Ponte en el mundo de {course}."
+check:
+  next-page: "/games checkpage {page}"
+  started: "<gray>Comprobando {course} con el modelo de vuelo (sin cohetes)..."
+  busy: "<yellow>Ya hay una comprobación en curso. Inténtalo de nuevo en un momento."
+  ok: "<green>{course}: el modelo alcanza todos los anillos. Vuela tú mismo para asegurarte."
+  failed: "<red>La comprobación de {course} falló; mira el registro del servidor."
+  header: "<yellow>{course}: {n} avisos del modelo de vuelo (un modelo, no un jugador):"
+  unreachable: "<red>· El anillo {n} no se alcanza desde el anterior sin un cohete."
+  edge: "<yellow>· El anillo {n} solo se alcanza por el borde (a {value} bloques del centro)."
+  slow: "<yellow>· Tras el anillo {n} los jugadores van lentos: {value} m/s (menos de 15)."
+  climbs-forever: "<yellow>· Hasta el anillo {n}: anillos de restauración suben seguidos; esa cadena eleva sin volar."
+protect:
+  denied: "<red>Esto es un recorrido de minijuego. Solo los admins que lo editan pueden cambiar bloques aquí."
+kit-save: "Guardar kit"
+kit-discard: "Descartar"
+kit-conflict: "El kit ha cambiado. Vuelve a abrir el editor para revisarlo."
+waiting-place: "{arena} · Cola #{n} · {left} jugando"
+counted: "Clasificada"
+practice: "Práctica"
+off-floor-warning: "Vuelve al suelo · {s}s"
+boundary-warning: "Vuelve a {course} · {s}s"
+limit-warning: "{time} · Límite {limit} · quedan {s}s"
+rearm-hint: "Aléjate más de dos bloques de la salida durante un segundo."
+interaction-hint: "Las reglas del recorrido desactivan esta interacción."
+checkpoint-missed: "Vuelve al punto de control {n}."
+kit-too-large: "El kit de la arena supera los huecos de inventario disponibles."
+floor-progress: "Escaneando {arena} · {n}%"
+preset-invalid: "Elige un recorrido existente del mismo modo que la plantilla."
+rematch-on: "Entrarás en la cola para otra ronda."
+rematch-off: "Revancha cancelada."
+course-staged: "Cambios preparados para {course}. Corredores activos: {n}. Publica con /games publish {course}."
+publish-pending: "No hay cambios listos para publicar en {course}. Corredores activos: {n}."
+course-published: "{course} publicado."
+gate-location: "Puerta {n} · {pos}"
+hud-quiet: "HUD discreto"
+hud-normal: "HUD normal"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Caída"
+reset-ground: "Suelo"
+reset-water: "Agua"
+reset-trap: "Trampa"
+reset-wall: "Pared"
+reset-manual: "Reinicio"
+floor-stale: "El suelo de {arena} ha cambiado. Revísalo y ejecuta /games spleef floor."
+region-preview: "Esquinas {a} / {b} · {size} bloques"
+vote-hint: "Vota con /games start."
+invalid-materials: "Materiales de suelo no válidos: {names}"
+import-unavailable: "El historial requiere una arena vacía y un archivo legible."
+unsafe-gates: "Posiciones de puerta o aparición inseguras: {positions}"
+run-restarted: "{course} reiniciado."
+stats-threshold: "Este umbral de ranking supera la capacidad de la arena. Todas las rondas serán de práctica."
+recovery-pending: "Tu estado guardado está pendiente de recuperación. El staff puede reintentarlo con /games reload."
+practice-finish: "Práctica · {course} · {time}"
+wand-full: "Libera un hueco del inventario para la vara."
+start:
+  world-unavailable: "Mundo del recorrido no disponible temporalmente."
+  started: "<green>Carrera en {course} iniciada. ¡Ya!"
+  armed: "<yellow>{course}: cruza la salida para iniciar el cronómetro."
+  in-run: "<red>Ya estás en una carrera. /games leave la termina."
+  course-closed: "<red>{course} está cerrado."
+  draft-not-admin: "<red>{course} todavía está en construcción."
+  vetoed: "<red>La carrera no ha podido empezar aquí."
+  no-start-gate: "<red>{course} necesita primero una salida y una meta."
+  save-failed: "<red>No se han podido guardar tus cosas, así que la carrera no ha empezado. No se ha cambiado nada."
+  in-vehicle: "<red>Bájate primero del vehículo y luego inicia la carrera."
+  dead: "<red>Reaparece primero y luego inicia la carrera."
+  no-glider: "<red>{course} no te da nada para planear, así que no puede empezar. Un admin debe activar “Élitros del recorrido” o poner unos élitros en el kit."
+  in-arena: "<red>Estás esperando o jugando en una arena de spleef. Primero /games leave."
+run:
+  started: "<green>¡Ya! El cronómetro corre."
+  checkpoint: "<aqua>Punto de control {n} <gray>{time}"
+  finish: "<gold>{course} terminado en {time} <gray>({resets} reinicios) <gold>Puesto {rank}"
+  finish-unranked: "<gold>{course} terminado en {time} <gray>({resets} reinicios)"
+  new-best: "<green>¡Nuevo récord personal!"
+  aborted: "<yellow>Carrera terminada: {reason}. Has recuperado tus cosas."
+  timer: "<white>{time} <gray>· {course} · reinicios {resets}"
+  split-ahead: "<white>{time} <gray>· punto de control {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· punto de control {n} <red>{split}"
+  armed-bar: "<yellow>{course}: cruza la salida"
+  ring-missed: "<red>Anillo {n} fallado: los siguientes no cuentan hasta que lo pases. Vuelve atrás o /games reset."
+reason:
+  course-closed: "{course} se ha cerrado"
+  left: "has salido"
+  quit: "te has desconectado"
+  region: "has salido del recorrido"
+  time-limit: "se acabó el tiempo"
+  foreign-teleport: "te han teletransportado"
+  world-change: "has cambiado de mundo"
+  gamemode: "tu modo de juego ha cambiado"
+  disable: "los minijuegos se han detenido"
+  rules-changed: "las reglas del recorrido han cambiado"
+  death: "has muerto"
+  course-removed: "el recorrido se ha eliminado o su archivo tiene un error"
+reload:
+  done: "<green>Archivos de recorridos y rankings releídos: {courses} recorridos. Carreras terminadas: {aborted}."
+  changed: "<yellow>Puertas o reglas de tiempo cambiadas (nuevo ranking): {list}"
+  broken: "<red>{n} archivos de recorrido tienen errores y no se han cargado. La consola los nombra."
+menu:
+  title: "Minijuegos"
+  desc: "Recorridos de parkour, tiempos y rankings"
+  courses: "Recorridos"
+  empty: "Aún no hay recorridos abiertos."
+  best: "Tu mejor: {time}"
+  no-best: "Aún sin tiempo"
+  players: "{n} jugando"
+  play: "Clic para jugar"
+  gone: "Este recorrido ya no está abierto."
+  chat-header: "<gold>Recorridos abiertos (/games play COURSE):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} jugando"
+course:
+  remove-time: "Quitar un tiempo:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "¿Quitar este tiempo?"
+  remove-time-confirm: "El tiempo de {player} en {course} se quita del ranking."
+  remove-time-done: "<green>Se ha quitado el tiempo de {player} en {course}."
+  remove-time-gone: "<red>Ese tiempo ya no está en el ranking."
+  menu-title: "Recorrido"
+  unknown: "Este recorrido ya no existe."
+  title: "Recorrido {course}"
+  subtitle: "{state} · {gates} puertas · diseño {version}"
+  rules: "Reglas"
+  gates: "Puertas"
+  no-gates: "Aún no hay puertas."
+  gate-line: "{n}. {kind}"
+  gate-tp: "Teletransportar"
+  gate-move: "Mover aquí"
+  gate-delete: "Eliminar"
+  actions: "Acciones"
+  test: "Prueba"
+  open: "Abrir"
+  close: "Cerrar"
+  cannot-open: "El recorrido necesita primero una región, una salida y una meta."
+  no-glider: "Los jugadores no tendrían nada para planear: activa antes “Élitros del recorrido” o pon unos élitros en el kit."
+  reset-board: "Reiniciar ranking"
+  reset-confirm-title: "¿Reiniciar el ranking?"
+  reset-confirm: "Se quitan todos los tiempos de {course}."
+  reset-done: "Se ha reiniciado el ranking de {course}."
+  kit-count: "Objetos en el kit: {n}"
+  effects-count: "Efectos fijados: {n}"
+  kit-title: "Kit de {course}"
+  kit-saved: "<green>Kit guardado: {n} objetos."
+  layout-changed: "<yellow>Este cambio afecta a los tiempos: empieza un nuevo ranking (diseño {version}). El antiguo se conserva."
+  elytra: "Élitros"
+  boost: "Impulso"
+  strength: "Fuerza"
+  strength-desc: "Bloques por tick"
+  check: "Comprobar recorrido"
+  check-desc: "Vuela el recorrido con un modelo de vuelo y avisa de anillos difíciles o imposibles de alcanzar"
+  chest:
+    "on": "SÍ"
+    "off": "NO"
+    hint-toggle: "Clic: cambiar"
+    hint-choice: "Clic izquierdo: siguiente · clic derecho: anterior"
+    hint-number: "Clic izquierdo: +{step} · clic derecho: −{step} · con shift: diez pasos"
+    hint-text: "Cámbialo en el menú de pantalla (con el paquete de recursos) o en el archivo del recorrido"
+    hint-kit: "Clic: editar el kit"
+    hint-effects: "Clic: usar tus efectos actuales"
+    hint-gate: "Clic izquierdo: teletransportar · clic derecho: mover aquí · shift + clic derecho: eliminar"
+    hint-boost: "Clic izq./der.: tipo · shift + clic izq./der.: fuerza ±0.05"
+    hint-twice: "Haz clic dos veces para confirmar"
+    confirm: "Haz clic otra vez para confirmar"
+    confirm-delete: "Shift + clic derecho otra vez para eliminar"
+    previous: "Página anterior"
+    next: "Página siguiente"
+    page: "Página {page} de {pages}"
+  spleef: "Spleef"
+  iceball: "Bolas de hielo"
+  arena: "Arena"
+rules:
+  elytra:
+    name: "Élitros permitidos"
+    desc: "Los jugadores pueden planear con élitros"
+  fireworks:
+    name: "Impulso con cohetes"
+    desc: "Los jugadores pueden impulsarse con cohetes"
+  effects:
+    name: "Efectos"
+    desc: "Se quitan y bloquean durante la carrera, o un conjunto fijo del recorrido"
+    values:
+      cleared: "Quitados"
+      fixed: "Conjunto fijo"
+  pearls:
+    name: "Perlas de ender permitidas"
+    desc: "Las perlas de ender y la fruta coral pueden teletransportar a los jugadores"
+  riptide:
+    name: "Propulsión acuática"
+    desc: "Los tridentes con propulsión acuática del kit conservan el encantamiento"
+  damage:
+    name: "Daño"
+    desc: "Daño durante la carrera; el daño mortal devuelve al jugador al punto de control"
+    values:
+      "off": "<red>NO"
+      fall_only: "Solo daño de caída"
+      "on": "<green>SÍ"
+  pvp:
+    name: "PvP"
+    desc: "Los jugadores del recorrido pueden golpearse entre sí"
+  pushing:
+    name: "Empujones"
+    desc: "Desactivado: los corredores no son empujados ni empujan (requiere el marcador principal y ningún otro equipo)"
+    not-active: "No activo para este jugador: otro plugin gestiona los equipos del marcador."
+  interact-redstone:
+    name: "Botones y palancas"
+    desc: "Los jugadores pueden usar botones y palancas; las placas de presión siempre funcionan"
+  hide-players:
+    name: "Ocultar jugadores"
+    desc: "Los corredores no ven a otros jugadores"
+  any-order:
+    name: "Puntos en cualquier orden"
+    desc: "Los puntos de control cuentan en cualquier orden; la meta los necesita todos"
+  reset-penalty-millis:
+    name: "Penalización por reinicio (ms)"
+    desc: "Milisegundos que se suman al tiempo por cada reinicio"
+  time-limit-seconds:
+    name: "Límite de tiempo (s)"
+    desc: "La carrera termina cuando se acaba el tiempo; 0 = sin límite"
+  start-by-walking:
+    name: "Empezar caminando"
+    desc: "Cruzar la salida inicia una carrera; desactivado = solo por menú o comando"
+  restart-on-start:
+    name: "Reiniciar en la salida"
+    desc: "Volver a cruzar la salida durante una carrera la reinicia"
+  allowed-commands:
+    name: "Comandos permitidos"
+    desc: "Comandos que los jugadores pueden usar durante una carrera, separados por ;"
+  finish-mode:
+    name: "Comandos de meta"
+    desc: "En la primera llegada, en cada nuevo récord personal o en cada llegada"
+    values:
+      first: "Primera llegada"
+      best: "Récord personal"
+      every: "Cada llegada"
+  finish-cooldown-seconds:
+    name: "Espera de comandos de meta (s)"
+    desc: "Segundos entre dos ejecuciones de los comandos de meta (cada llegada)"
+  finish-commands:
+    name: "Comandos de meta"
+    desc: "Comandos de consola al llegar, {player} es el jugador; separados por ;"
+  kit:
+    name: "Kit"
+    desc: "Objetos que reciben los jugadores para la carrera; clic para editar"
+  fixed-effects:
+    name: "Efectos fijos"
+    desc: "Clic para usar tus efectos actuales como conjunto fijo del recorrido"
+elytra-rules:
+  boost-cap:
+    name: "Velocidad máx. (bloques por tick)"
+    desc: "Ningún anillo de impulso hace a los jugadores más rápidos; 1 = 20 m/s, por defecto 3.0"
+  start-speed:
+    name: "Velocidad inicial (bloques por tick)"
+    desc: "Velocidad en el punto de lanzamiento y tras un reinicio, en la dirección de vista; por defecto 1.5 (30 m/s)"
+  course-elytra:
+    name: "Élitros del recorrido"
+    desc: "Los jugadores reciben élitros irrompibles para la carrera (se retiran al final)"
+  fireworks:
+    name: "Cohetes"
+    desc: "Impulsos con cohetes: prohibidos, permitidos o solo los cohetes del recorrido dados al inicio"
+    values:
+      forbidden: "Prohibidos"
+      allowed: "Permitidos"
+      course: "Solo del recorrido"
+  rockets:
+    name: "Cohetes del recorrido"
+    desc: "Cuántos cohetes del recorrido reciben los jugadores al inicio"
+  rocket-power:
+    name: "Potencia de vuelo"
+    desc: "Duración de vuelo de los cohetes del recorrido, de 1 a 3"
+  ground:
+    name: "Tocar el suelo"
+    desc: "Reinicio al último anillo, o permitido (despega de nuevo saltando)"
+    values:
+      reset: "Reinicio"
+      allowed: "Permitido"
+  water:
+    name: "Agua y lava"
+    desc: "Tocar agua o lava: reinicio al último anillo, o permitido"
+    values:
+      reset: "Reinicio"
+      allowed: "Permitido"
+  traps:
+    name: "Telarañas y nieve en polvo"
+    desc: "Telarañas, nieve en polvo y arbustos de bayas: trampas a evitar, o un reinicio"
+    values:
+      trap: "Trampas"
+      reset: "Reinicio"
+  wall-penalty-millis:
+    name: "Penalización por pared (ms)"
+    desc: "Chocar con una pared no hace daño y reinicia al último anillo; se suma este tiempo"
+  movement-items:
+    name: "Cargas de viento, mazos, lanzas"
+    desc: "Objetos que empujan a su usuario: cargas de viento, golpes de mazo y embestidas de lanza"
+  foreign-pushes:
+    name: "Empujones de otros"
+    desc: "Retroceso de otros y empujones de otros plugins (los impulsos del recorrido siempre funcionan)"
+commands:
+  games:
+    description: "Minijuegos: recorridos de saltos y sus mejores tiempos (/games, /minigames, /vminigames)"
+    aliases: []
+    sub:
+      play:
+        name: play
+        aliases: []
+        description: "Empieza una partida en un recorrido"
+        args:
+          course: COURSE
+      leave:
+        name: leave
+        aliases: []
+        description: "Termina tu partida; recuperas tus cosas"
+      reset:
+        name: reset
+        aliases: []
+        description: "Vuelve a tu último punto de control"
+      top:
+        name: top
+        aliases: []
+        description: "Mejores tiempos de un recorrido"
+        args:
+          course: COURSE
+      create:
+        name: create
+        aliases: []
+        description: "Crea un recorrido (admin)"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: edit
+        aliases: []
+        description: "Edita un recorrido: menú, puertas, región (admin)"
+        args:
+          course: COURSE
+      wand:
+        name: wand
+        aliases: []
+        description: "Obtén la varita para marcar las esquinas de la región (admin)"
+      gate:
+        name: gate
+        aliases: []
+        description: "Añade o quita puertas del recorrido que editas (admin)"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Añade una puerta donde estás, orientada hacia donde miras"
+            args:
+              kind: KIND
+              shape: SHAPE
+              a: SIZE
+              b: HEIGHT
+          remove:
+            name: remove
+            aliases: []
+            description: "Quita una puerta por su número"
+            args:
+              n: NUMBER
+      region:
+        name: region
+        aliases: []
+        description: "Fija la región con las dos esquinas de la varita (admin)"
+      floor:
+        name: floor
+        aliases: []
+        description: "Fija la altura bajo la cual los jugadores se reinician (admin)"
+        args:
+          y: Y
+      open:
+        name: open
+        aliases: []
+        description: "Abre un recorrido a los jugadores (admin)"
+        args:
+          course: COURSE
+      close:
+        name: close
+        aliases: []
+        description: "Cierra un recorrido (admin)"
+        args:
+          course: COURSE
+      delete:
+        name: delete
+        aliases: []
+        description: "Borra un recorrido (admin)"
+        args:
+          course: COURSE
+          confirmation: "confirm"
+      reload:
+        name: reload
+        aliases: []
+        description: "Vuelve a leer los archivos de recorridos y las clasificaciones (admin)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Ajustes de un anillo del recorrido de élitros que editas (admin)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Fija el impulso de un anillo: tipo y fuerza en bloques por tick"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Fija dónde quedan los jugadores tras una partida en el recorrido que editas (admin; clear = punto de salida)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Fija el punto de lanzamiento y la orientación del recorrido de élitros donde estás (admin)"
+      test:
+        name: test
+        aliases: []
+        description: "Partida de prueba, también en un borrador (admin)"
+        args:
+          course: COURSE
+      join:
+        name: "join"
+        aliases: []
+        description: "Entra en la cola de una arena de spleef"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "Vota para empezar la ronda de la arena que esperas"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Configura la arena de spleef que editas (admin)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Busca el suelo en la región y lo guarda"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Puntos de aparición de la arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Añade un punto de aparición donde estás"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Quita un punto de aparición por su número"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Quita todos los puntos de aparición"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Convierte el cartel que miras en cartel de entrada (otra vez: deja de serlo)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Termina ya la ronda de una arena; todos recuperan sus cosas"
+            args:
+              arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Configura la arena de bolas de hielo que editas (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Puntos de aparición de la arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Añade un punto de aparición donde estás (equipo: 0 = todos)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Quita un punto por su número"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Quita todos los puntos"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Puntos de recarga de la arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Añade un punto de recarga donde estás (equipo: 0 = todos)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Quita un punto por su número"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Quita todos los puntos"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Tipo de ronda de la arena que editas: eliminación o puntuación"
+            args:
+              mode: "MODE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Termina ya la ronda de una arena; todos recuperan sus cosas"
+            args:
+              arena: "ARENA"
+    values:
+      elimination: "eliminacion"
+      highscore: "puntuacion"
+      confirm: "confirmar"
+      parkour: parkour
+      elytra: elitros
+      spleef: spleef
+      iceball: iceball
+      minecart: vagoneta
+      start: salida
+      checkpoint: control
+      finish: meta
+      plate: placa
+      wall: muro
+      ring: anillo
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>Esperas en {arena}: {n} en la cola, una ronda empieza a partir de {min}. /games start vota para empezar antes, /games leave sale de la cola."
+  unqueued: "<gray>Saliste de la cola de {arena}."
+  left: "<gray>Saliste de la ronda en {arena}; tus cosas han vuelto."
+  countdown-started: "<yellow>La ronda en {arena} empieza en {s} segundos."
+  countdown-bar: "<yellow>{arena}: la ronda empieza en {s} s"
+  countdown-cancelled: "<gray>La cuenta atrás en {arena} se detuvo: esperan muy pocos jugadores."
+  round-started: "<green>¡Ya! {n} jugadores en {arena}. Rompe el suelo bajo los demás; gana el último en pie."
+  test-started: "<green>Ronda de prueba en {arena}: rompe bloques, cae para terminarla. Nada cuenta."
+  you-out: "<red>Estás eliminado ({reason})."
+  out: "<gray>{name} está eliminado. Quedan {left}."
+  why:
+    fall: "te caíste"
+    region: "saliste de la arena"
+    off-floor: "estuviste fuera del suelo demasiado tiempo"
+    death: "moriste"
+    left: "te fuiste"
+    quit: "salió del servidor"
+  winner: "<gold>¡{name} gana en {arena}!"
+  draw: "<gold>Empate en {arena}: {name}."
+  void: "<gray>La ronda en {arena} terminó sin ganador."
+  test-ended: "<gray>La ronda de prueba en {arena} ha terminado."
+  bar: "<white>Quedan {left} <gray>· <yellow>el suelo desaparece en {s} s"
+  bar-decay: "<white>Quedan {left} <gray>· <red>¡el suelo desaparece!"
+  join:
+    queued: "<green>Esperas en {arena}."
+    already-queued: "<gray>Ya esperas en {arena} o juegas en ella."
+    in-other-arena: "<red>Esperas o juegas en otra arena. Primero /games leave."
+    in-run: "<red>Estás en una partida. /games leave la termina primero."
+    feature-off: "<red>Esta función está desactivada en este servidor."
+    not-an-arena: "<red>{arena} no es una arena de spleef."
+    closed: "<red>{arena} está cerrada."
+    draft-not-admin: "<red>{arena} aún no está abierta."
+    no-floor: "<red>{arena} aún no tiene suelo guardado."
+    full: "<red>La cola de {arena} está llena."
+    dead: "<red>No mientras estés muerto."
+    in-vehicle: "<red>Primero baja del vehículo."
+    busy: "<red>Hay una ronda o jugadores esperando en {arena}; una ronda de prueba necesita la arena vacía."
+  vote:
+    voted: "<green>Tu voto cuenta. Faltan {n} para empezar ya."
+    starting: "<green>La ronda empieza."
+    not-queued: "<red>No esperas en ninguna arena. /games join ARENA"
+    not-waiting: "<gray>Ya hay una ronda en curso; esperas a la siguiente."
+  not-an-arena: "<red>{course} no es una arena de spleef."
+  cannot-open: "<red>{arena} necesita primero una región (esquinas con la varita, /games region)."
+  no-floor: "<red>{arena} no tiene suelo guardado: constrúyelo y luego /games spleef floor."
+  stopped: "<gray>La ronda en {arena} se terminó; todos recuperaron sus cosas."
+  floor:
+    busy: "<red>Hay una ronda en {arena}; guarda el suelo entre rondas."
+    no-region: "<red>{arena} necesita primero una región (esquinas con la varita, /games region)."
+    none: "<red>No hay bloques de suelo ({materials}) en la región de {arena}."
+    region-too-big: "<red>La región es demasiado grande para buscar (más de {n} bloques); hazla más pequeña."
+    too-big: "<red>El suelo es demasiado grande (más de {n} bloques en sus capas)."
+    palette: "<red>Las capas del suelo tienen más de {n} bloques distintos; usa menos tipos."
+    saved: "<green>Suelo de {arena} guardado: {n} bloques de suelo en {layers} capas. Los jugadores quedan eliminados bajo Y {y} (/games floor lo cambia)."
+  top:
+    header: "<gold>Más victorias en {arena}:"
+    empty: "<gray>Aún no hay victorias."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} victorias <gray>({rounds} rondas)"
+  spawn:
+    added: "<green>Punto de aparición {n} en {pos}."
+    removed: "<gray>Punto de aparición {n} quitado."
+    cleared: "<gray>Puntos de aparición de {arena} quitados; los jugadores se reparten por el suelo."
+    no-such: "<red>No existe el punto de aparición {n}."
+    outside: "<red>Ponte dentro de la región de {arena}."
+  sign:
+    title: "[Spleef]"
+    queue: "{n}/{min} esperan"
+    running: "{n} jugando"
+    join: "Clic para entrar"
+    closed: "Cerrada"
+    look: "<red>Mira un cartel (a 6 bloques como máximo)."
+    added: "<green>El cartel en {pos} lleva a {arena}."
+    removed: "<gray>El cartel en {pos} ya no lleva a {arena}."
+  menu:
+    floor: "Suelo: {n} bloques en {layers} capas, eliminado bajo Y {y}"
+    no-floor: "Aún no hay suelo guardado"
+    save-floor: "Guardar suelo"
+    save-floor-desc: "Busca los bloques de suelo en la región y guarda el suelo tal como está ahora"
+    round: "Ahora: {state} · {queue} esperan · {alive} jugando"
+    no-spawns: "Sin puntos de aparición: los jugadores se reparten por la capa superior"
+    spawn-line: "Aparición {n}: {pos}"
+    spawn-add: "Añadir aparición aquí"
+    spawn-add-desc: "Donde estás, mirando hacia donde miras"
+    hint-spawn: "Clic izquierdo: teletransporte · Mayús + clic derecho dos veces: borrar"
+    test: "Ronda de prueba"
+    test-desc: "Juega la arena solo; nada cuenta"
+    stop: "Terminar ronda"
+    reset-stats: "Reiniciar estadísticas"
+    reset-stats-confirm: "¿Borrar todas las victorias y rondas de {arena}?"
+    reset-stats-done: "Estadísticas de {arena} reiniciadas."
+    wins: "Tus victorias: {n}"
+    queue: "{n}/{min} esperan"
+    running: "Ronda: quedan {n}, {queue} esperan"
+    join: "Clic para entrar en la cola"
+    title: "Arena {arena}"
+    subtitle: "{state} · {spawns} puntos de aparición"
+  state:
+    waiting: "esperando"
+    countdown: "cuenta atrás"
+    running: "ronda en curso"
+    ended: "ronda terminada"
+    restoring: "restaurando el suelo"
+  created: "<green>Arena {course} creada como borrador. Construye el suelo, marca la región a su alrededor con la varita (/games wand, luego /games region) y guarda el suelo (/games spleef floor)."
+  lose-height: "<green>Los jugadores bajo Y {y} quedan eliminados."
+spleef-rules:
+  min-players:
+    name: "Jugadores para empezar"
+    desc: "Jugadores en la cola que inician la cuenta atrás"
+  max-players:
+    name: "Jugadores por ronda"
+    desc: "Los demás esperan a la siguiente ronda"
+  countdown-seconds:
+    name: "Cuenta atrás"
+    desc: "Segundos antes de que empiece una ronda"
+  decay-seconds:
+    name: "El suelo desaparece tras"
+    desc: "Segundos tras el inicio en que el suelo empieza a desaparecer desde el borde, capa por capa (0 = en seguida)"
+  ring-seconds:
+    name: "Tiempo por anillo"
+    desc: "Segundos por anillo del suelo que desaparece (los bloques de un anillo van en orden aleatorio)"
+  floor-materials:
+    name: "Bloques de suelo"
+    desc: "Tipos de bloque del suelo, separados por ; (no se permiten bloques que caen, como la arena). Guarda el suelo otra vez tras un cambio"
+  snowballs:
+    name: "Bolas de nieve"
+    desc: "Bolas de nieve en el kit; un impacto rompe un bloque del suelo"
+  stats-min-players:
+    name: "Estadísticas desde"
+    desc: "Jugadores que necesita una ronda para contar victorias y rondas"
+  off-floor-seconds:
+    name: "Tiempo fuera del suelo"
+    desc: "Segundos que un jugador puede estar en un bloque que no es suelo (el borde) antes de quedar eliminado"
+
+qol:
+  denied: "Necesitas permiso para jugar."
+  delete: "Borrar {course} termina el juego activo y quita el recorrido y el suelo de arena guardado. Confirma con /games delete {course} confirm."
+  request-delete: "Primero solicita el borrado con /games delete {course}."
+  idle: "No hay ninguna ronda que detener."
+  stop: "¿Terminar la ronda en {arena} para todos?"
+  reset: "Volver al control"
+  leave-run: "Dejar partida"
+  vote: "Votar inicio"
+  leave-queue: "Salir de cola"
+  stop-watching: "Dejar de ver"
+  leave-round: "Salir de ronda"
+  play: "Jugar"
+  boards: "Clasificación"
+  manage: "Gestionar"
+  hub: "Inicio"
+  back-hub: "Volver al inicio"
+  create: "Crear recorrido"
+  gate: "Añadir puerta aquí"
+  radius: "Radio del anillo"
+  width: "Ancho del muro"
+  height: "Alto del muro"
+  add: "Añadir"
+  remove: "Quitar"
+  back: "Atrás"
+  next: "Siguiente"
+  entry: "Entrada"
+  edit: "Editar entradas"
+  hud-desc: "Menos mensajes en la barra de acción mientras juegas"
+iceball:
+  created: "<green>Arena de bolas de hielo {course} creada. Marca sus esquinas con la varita y usa /games region, luego añade puntos de aparición y de recarga en su menú."
+  not-an-arena: "<red>{course} no es una arena de bolas de hielo."
+  no-spawns: "<red>{arena} necesita al menos un punto de aparición."
+  spawn:
+    added: "<green>Punto de aparición {n} en {pos} (equipo {team}; 0 = todos)."
+  refill:
+    added: "<green>Punto de recarga {n} en {pos} (equipo {team}; 0 = todos)."
+    removed: "<gray>Punto de recarga {n} quitado."
+    cleared: "<gray>Todos los puntos de recarga de {arena} quitados."
+  join:
+    joined: "<green>Estás en {arena}."
+    already-joined: "<gray>Ya estás en {arena}."
+    in-other-arena: "<red>Estás en otra arena. Primero /games leave."
+    in-run: "<red>Estás en una partida. /games leave la termina primero."
+    feature-off: "<red>Esta función está desactivada en este servidor."
+    not-an-arena: "<red>{arena} no es una arena de bolas de hielo."
+    closed: "<red>{arena} está cerrada."
+    draft-not-admin: "<red>{arena} aún no está abierta."
+    no-spawns: "<red>{arena} aún no tiene puntos de aparición."
+    full: "<red>{arena} está llena."
+    running: "<gray>Hay una ronda en {arena}; termina en {s} s como mucho."
+    dead: "<red>No mientras estés muerto."
+    in-vehicle: "<red>Primero baja del vehículo."
+    busy: "<red>{arena} no puede admitirte ahora (hay jugadores esperando o no se pudo guardar tu estado)."
+  state:
+    waiting: "esperando"
+    countdown: "cuenta atrás"
+    running: "en curso"
+    ended: "terminada"
+  team:
+    1: "Rojo"
+    2: "Azul"
+    3: "Verde"
+    4: "Amarillo"
+    5: "Aguamarina"
+    6: "Rosa"
+    7: "Naranja"
+    8: "Blanco"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>¡Ya!"
+    team: "Eres del equipo {team}"
+    free-for-all: "<gray>Cada jugador por su cuenta"
+    test: "<gray>Ronda de prueba: nada cuenta"
+    out: "<red>Eliminado"
+    wins: "<gold>{name} gana"
+    team-wins: "Gana el equipo {team}"
+    draw: "<gold>Empate"
+    void: "<gray>Sin ganador"
+    test-over: "<gray>Ronda de prueba terminada"
+    time-up: "<gray>Se acabó el tiempo"
+    score: "<gray>Tu puntuación: <white>{score}"
+    score-best: "<gray>Tu puntuación: <white>{score} <gray>· tu mejor: {best}"
+    score-new-best: "<gold>Puntuación {score} · ¡nuevo récord personal!"
+  why:
+    hearts: "<gray>Golpeado por {name}"
+    region: "<gray>Saliste de la arena"
+    death: "<gray>Moriste"
+    left: "<gray>Te fuiste"
+    quit: "<gray>Salió del servidor"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} impactos <gray>· <aqua>{time} <gray>· {left} dentro"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(equipo {left}) · <white>{hits} impactos <gray>· <aqua>{time}"
+  bar-watching: "<gray>Mirando · {left} dentro · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} jugadores · la ronda empieza cuando haya suficientes"
+  bar-countdown: "<aqua>{arena} <gray>· la ronda empieza en {s} s"
+  bar-score: "<white>Puntos {score} <gray>· puesto {place}/{of} · líder {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>tú {score} <gray>· {time}"
+  bar-score-watching: "<gray>Mirando · tu puntuación {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Mejores puntuaciones en {arena}"
+    week-header: "<gold>Esta semana"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Aún no hay puntuaciones."
+  mode:
+    set: "<green>{arena} juega ahora rondas de {mode} (desde la próxima ronda)."
+    unknown: "<red>Tipo de ronda desconocido {mode}: eliminacion o puntuacion."
+  menu:
+    title: "Arena de bolas de hielo {arena}"
+    subtitle: "{state} · {spawns} puntos de aparición · {refills} puntos de recarga"
+    round: "Ronda: {state} · {joined} esperan · {alive} dentro"
+    running: "{n} dentro · quedan {s} s"
+    no-spawns: "Aún no hay puntos de aparición."
+    no-refills: "Aún no hay puntos de recarga. Los jugadores solo tienen las bolas de hielo del inicio."
+    spawn-line: "Aparición {n} · {pos}"
+    refill-line: "Recarga {n} · {pos}"
+    team: "Equipo"
+    team-desc: "0 = para todos; 1 a 8 = solo este equipo en rondas por equipos"
+    spawn-add: "Aparición aquí"
+    spawn-add-desc: "Los jugadores empiezan aquí; con equipos, fija el número de equipo del punto"
+    refill-add: "Recarga aquí"
+    refill-add-desc: "Quien pisa aquí recibe bolas de hielo; muestra copos de nieve mientras está lleno"
+    hint-spot: "Clic: teletransporte · clic derecho: siguiente equipo · Mayús + derecho dos veces: quitar"
+iceball-rules:
+  mode:
+    name: "Tipo de ronda"
+    desc: "Eliminación: los corazones son vidas, gana el último que queda. Puntuación: nadie queda eliminado, cada impacto puntúa, gana la mejor puntuación al acabar el tiempo"
+    values:
+      elimination: "Eliminación"
+      highscore: "Puntuación"
+  hit-points:
+    name: "Puntos por impacto"
+    desc: "Puntuación: lo que vale un impacto a un rival"
+  auto-refill-seconds:
+    name: "Recarga automática (s)"
+    desc: "Una bola de hielo cada tantos segundos, hasta la cantidad inicial; 0 = desactivado"
+  hearts:
+    name: "Corazones"
+    desc: "Vidas de cada jugador; nada las cura durante una ronda"
+  hit-hearts:
+    name: "Corazones por impacto"
+    desc: "Lo que cuesta un impacto de un rival (se admiten medios corazones)"
+  projectiles:
+    name: "Bolas de hielo al inicio"
+    desc: "Bolas de hielo (bolas de nieve antes de 26.4) con las que empieza cada jugador"
+  refill-amount:
+    name: "Bolas por recarga"
+    desc: "Lo que da un punto de recarga"
+  refill-seconds:
+    name: "Tiempo de recarga (s)"
+    desc: "Cuánto tarda un punto de recarga vacío en llenarse de nuevo"
+  round-seconds:
+    name: "Duración de ronda (s)"
+    desc: "Al final ganan los que conservan más corazones, luego los de más impactos"
+  countdown-seconds:
+    name: "Cuenta atrás (s)"
+    desc: "Cuenta atrás antes de que empiece la ronda"
+  min-players:
+    name: "Jugadores para empezar"
+    desc: "Jugadores en la arena que inician la cuenta atrás"
+  max-players:
+    name: "Jugadores por ronda"
+    desc: "No pueden entrar más hasta que termine la ronda"
+  teams:
+    name: "Equipos"
+    desc: "0 = cada jugador por su cuenta; de 2 a 8 equipos, repartidos por igual al inicio"
+  stats-min-players:
+    name: "Jugadores para ronda clasificada"
+    desc: "Menos jugadores: la ronda es de práctica y no cuenta victorias"

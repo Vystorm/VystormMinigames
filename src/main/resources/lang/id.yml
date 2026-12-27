@@ -1,0 +1,947 @@
+feature-off: "<red>Fitur ini dimatikan di server ini."
+not-available-yet: "tidak tersedia di versi ini"
+switches:
+  parkour: "Rute lompat dan lari dengan checkpoint dan waktu"
+  leaderboards: "Waktu terbaik per rute, daftar teratas, dan placeholder"
+  menu-tile: "Ubin Minigames di menu utama"
+  finish-commands: "Perintah konsol yang dijalankan rute saat pemain finis"
+  hide-players: "Rute boleh menyembunyikan pemain lain dari pelari"
+  elytra: "Rute elitron dengan cincin, cincin dorong, dan titik peluncuran"
+  spleef: "Arena spleef dengan antrean, ronde, lantai yang kembali, dan kemenangan"
+  minecart: "Rute kereta tambang (tidak tersedia di versi ini)"
+  spleef-spectators: "Pemain yang gugur menonton sisa ronde sebagai penonton"
+  join-signs: "Papan yang menampilkan antrean arena dan bergabung dengan satu klik"
+  iceball: "Arena bola es: hati sebagai nyawa, titik isi ulang, tim, dan timer ronde"
+switch-names:
+  parkour: "Lompat dan lari"
+  leaderboards: "Papan peringkat"
+  menu-tile: "Ubin menu utama"
+  finish-commands: "Perintah finis"
+  hide-players: "Menyembunyikan pemain lain"
+  elytra: "Rute elitron"
+  spleef: "Spleef"
+  minecart: "Rute kereta tambang"
+  spleef-spectators: "Penonton spleef"
+  join-signs: "Papan gabung"
+  iceball: "Pertarungan bola es"
+unknown-course: "<red>Tidak ada rute “{course}”."
+save-failed: "<red>Gagal menyimpan; lihat log server."
+console-menu: "<gray>Menu ini untuk pemain. Coba /games top COURSE."
+leave:
+  none: "<gray>Kamu tidak sedang dalam lari."
+top:
+  header: "<gold>Waktu terbaik di {course}:"
+  empty: "<gray>Belum ada waktu."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>ID rute terdiri dari 1 sampai 32 karakter: a-z, 0-9, _ dan -."
+  mode-unavailable: "<red>Mode permainan ini tidak tersedia di versi ini."
+  exists: "<red>Rute {course} sudah ada."
+  done: "<green>Rute {course} dibuat sebagai draf. Tandai wilayah dengan tongkat (/games wand, lalu /games region) dan tambahkan gerbang (/games gate add start)."
+edit:
+  done: "<green>Kamu mengedit {course}. Perintah gerbang, wilayah, dan lantai sekarang berlaku untuknya."
+  none: "<red>Pilih rute dulu: /games edit COURSE"
+wand:
+  name: "Tongkat rute"
+  given: "<green>Klik kiri: sudut pertama. Klik kanan: sudut kedua. Lalu /games region."
+  corner: "<gray>Sudut {n}: {pos}"
+gate:
+  added: "<green>{kind} ditambahkan sebagai gerbang {n}."
+  no-such: "<red>Tidak ada gerbang {n}."
+  removed: "<yellow>Gerbang {n} dihapus."
+  too-close: "<red>Terlalu dekat dengan gerbang {n} ({distance} m). Berdirilah minimal {min} m jauhnya."
+  start-exists: "<red>Rute sudah punya start."
+  need-start: "<red>Tambahkan start dulu: /games gate add start"
+  finish-exists: "<red>Finis adalah gerbang terakhir. Hapus dulu untuk menambah gerbang."
+region:
+  need-corners: "<red>Tandai kedua sudut dengan tongkat dulu (/games wand)."
+  done: "<green>Wilayah {course}: {min} sampai {max}."
+floor:
+  done: "<green>Pemain di bawah Y {y} dikembalikan ke checkpoint terakhir."
+state:
+  cannot-open: "<red>{course} butuh wilayah, start, dan finis sebelum bisa dibuka."
+  no-glider: "<red>{course} tidak memberi pemain apa pun untuk meluncur. Aktifkan aturan “Elitron rute” di /games edit atau taruh elitron di kit, lalu buka."
+  open: "<green>{course} dibuka."
+  closed: "<yellow>{course} ditutup."
+delete:
+  done: "<yellow>{course} dihapus. File disimpan di courses/deleted."
+kind:
+  start: "Start"
+  checkpoint: "Checkpoint"
+  finish: "Finis"
+state-name:
+  draft: "draf"
+  open: "buka"
+  closed: "tutup"
+rule:
+  pearls: "<red>Mutiara Ender dan buah korus tidak diizinkan di rute ini."
+  command: "<red>Perintah ini tidak diizinkan saat lari. /games leave mengakhiri lari."
+elytra:
+  item-refused: "<red>Rute ini tidak mengizinkan item itu saat lari."
+boost:
+  none: "Tidak ada"
+  facing: "Searah cincin"
+  look: "Searah pandangan"
+  restore: "Pulihkan kecepatan minimum"
+ring:
+  boost-set: "<green>Cincin {n}: dorongan {kind}, {strength} blok per tick."
+  not-elytra: "<red>Ini hanya berfungsi di rute elitron."
+  not-a-ring: "<red>Gerbang {n} bukan cincin."
+launch:
+  done: "<green>Titik peluncuran {course}: {pos}, menghadap ke arah pandanganmu. Pemain mulai meluncur di sini."
+  past-start: "<red>Berdirilah minimal {min} m sebelum cincin start (di sisi asal pemain)."
+  no-start: "<red>Tambahkan cincin start dulu: /games gate add start"
+exit:
+  done: "<green>Titik keluar {course}: {pos}. Pemain berdiri di sini setelah lari, jika tidak mereka akan dikembalikan tepat di depan start."
+  cleared: "<green>{course} tidak punya titik keluar sendiri lagi; pemain berdiri di spawn start setelah lari."
+  at-start: "<red>Berdirilah minimal {min} m dari gerbang start; titik keluar di sana akan langsung memulai lari berikutnya."
+  other-world: "<red>Berdirilah di dunia {course}."
+check:
+  next-page: "/games checkpage {page}"
+  started: "<gray>Memeriksa {course} dengan model penerbangan (tanpa roket)..."
+  busy: "<yellow>Pemeriksaan rute sedang berjalan. Coba lagi sebentar lagi."
+  ok: "<green>{course}: setiap cincin bisa dicapai oleh model. Terbangi sendiri untuk memastikan."
+  failed: "<red>Pemeriksaan {course} gagal; lihat log server."
+  header: "<yellow>{course}: {n} peringatan dari model penerbangan (sebuah model, bukan pemain):"
+  unreachable: "<red>· Cincin {n} tidak bisa dicapai dari cincin sebelumnya tanpa roket."
+  edge: "<yellow>· Cincin {n} hanya dicapai di tepinya ({value} blok dari tengah)."
+  slow: "<yellow>· Setelah cincin {n} pemain lambat: {value} m/s (di bawah 15)."
+  climbs-forever: "<yellow>· Hingga cincin {n}: cincin pemulih berderet; rantai seperti itu mengangkat pemain tanpa terbang."
+protect:
+  denied: "<red>Ini rute minigame. Hanya admin yang mengeditnya yang bisa mengubah blok di sini."
+kit-save: "Simpan kit"
+kit-discard: "Buang perubahan"
+kit-conflict: "Kit berubah. Buka ulang editor untuk meninjaunya."
+waiting-place: "{arena} · Antrean #{n} · {left} bermain"
+counted: "Peringkat"
+practice: "Latihan"
+off-floor-warning: "Kembali ke lantai · {s}d"
+boundary-warning: "Kembali ke {course} · {s}d"
+limit-warning: "{time} · Batas {limit} · sisa {s}d"
+rearm-hint: "Berjalanlah lebih dari dua blok dari start selama satu detik."
+interaction-hint: "Aturan rute menonaktifkan interaksi ini."
+checkpoint-missed: "Kembali ke checkpoint {n}."
+kit-too-large: "Kit arena melebihi slot inventaris yang tersedia."
+floor-progress: "Memindai {arena} · {n}%"
+preset-invalid: "Pilih rute yang ada dengan mode yang sama dengan preset."
+rematch-on: "Kamu akan antre untuk ronde lagi."
+rematch-off: "Pertandingan ulang dibatalkan."
+course-staged: "Perubahan disiapkan untuk {course}. Pelari aktif: {n}. Terbitkan dengan /games publish {course}."
+publish-pending: "Tidak ada perubahan siap terbit untuk {course}. Pelari aktif: {n}."
+course-published: "{course} diterbitkan."
+gate-location: "Gerbang {n} · {pos}"
+hud-quiet: "HUD tenang"
+hud-normal: "HUD normal"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Jatuh"
+reset-ground: "Tanah"
+reset-water: "Air"
+reset-trap: "Jebakan"
+reset-wall: "Dinding"
+reset-manual: "Reset"
+floor-stale: "Lantai {arena} berubah. Tinjau dan jalankan /games spleef floor."
+region-preview: "Sudut {a} / {b} · {size} blok"
+vote-hint: "Beri suara dengan /games start."
+invalid-materials: "Bahan lantai tidak valid: {names}"
+import-unavailable: "Riwayat butuh arena kosong dan arsip yang bisa dibaca."
+unsafe-gates: "Posisi gerbang atau spawn tidak aman: {positions}"
+run-restarted: "{course} dimulai ulang."
+stats-threshold: "Ambang peringkat ini melebihi kapasitas arena. Setiap ronde akan jadi latihan."
+recovery-pending: "Statusmu yang tersimpan menunggu pemulihan. Staf bisa mencoba lagi dengan /games reload."
+practice-finish: "Latihan · {course} · {time}"
+wand-full: "Kosongkan satu slot inventaris untuk tongkat."
+start:
+  world-unavailable: "Dunia rute sementara tidak tersedia."
+  started: "<green>Lari di {course} dimulai. Mulai!"
+  armed: "<yellow>{course}: lewati start untuk memulai timer."
+  in-run: "<red>Kamu sudah dalam lari. /games leave mengakhirinya."
+  course-closed: "<red>{course} ditutup."
+  draft-not-admin: "<red>{course} masih dibangun."
+  vetoed: "<red>Lari tidak bisa dimulai di sini."
+  no-start-gate: "<red>{course} butuh start dan finis dulu."
+  save-failed: "<red>Barangmu tidak bisa disimpan, jadi lari tidak dimulai. Tidak ada yang berubah."
+  in-vehicle: "<red>Turun dari kendaraan dulu, lalu mulai lari."
+  dead: "<red>Respawn dulu, lalu mulai lari."
+  no-glider: "<red>{course} tidak memberimu apa pun untuk meluncur, jadi tidak bisa dimulai. Admin harus mengaktifkan “Elitron rute” atau menaruh elitron di kit."
+  in-arena: "<red>Kamu menunggu atau bermain di arena spleef. /games leave dulu."
+run:
+  started: "<green>Mulai! Timer berjalan."
+  checkpoint: "<aqua>Checkpoint {n} <gray>{time}"
+  finish: "<gold>Selesai {course} dalam {time} <gray>({resets} reset) <gold>Peringkat {rank}"
+  finish-unranked: "<gold>Selesai {course} dalam {time} <gray>({resets} reset)"
+  new-best: "<green>Rekor pribadi baru!"
+  aborted: "<yellow>Lari berakhir: {reason}. Barangmu kembali."
+  timer: "<white>{time} <gray>· {course} · reset {resets}"
+  split-ahead: "<white>{time} <gray>· checkpoint {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· checkpoint {n} <red>{split}"
+  armed-bar: "<yellow>{course}: lewati start"
+  ring-missed: "<red>Cincin {n} terlewat: cincin berikutnya tidak dihitung sampai kamu melewatinya. Terbang kembali atau /games reset."
+reason:
+  course-closed: "{course} ditutup"
+  left: "kamu pergi"
+  quit: "kamu keluar dari game"
+  region: "kamu meninggalkan rute"
+  time-limit: "waktu habis"
+  foreign-teleport: "kamu diteleportasi"
+  world-change: "kamu pindah dunia"
+  gamemode: "mode permainanmu berubah"
+  disable: "minigame berhenti"
+  rules-changed: "aturan rute berubah"
+  death: "kamu mati"
+  course-removed: "rute dihapus atau filenya bermasalah"
+reload:
+  done: "<green>File rute dan papan peringkat dibaca ulang: {courses} rute. Lari berakhir: {aborted}."
+  changed: "<yellow>Gerbang atau aturan waktu berubah (papan peringkat baru): {list}"
+  broken: "<red>{n} file rute bermasalah dan tidak dimuat. Konsol menyebutkannya."
+menu:
+  title: "Minigames"
+  desc: "Rute lompat dan lari, waktu, dan papan peringkat"
+  courses: "Rute"
+  empty: "Belum ada rute terbuka."
+  best: "Terbaikmu: {time}"
+  no-best: "Belum ada waktu"
+  players: "{n} bermain"
+  play: "Klik untuk bermain"
+  gone: "Rute ini tidak terbuka lagi."
+  chat-header: "<gold>Rute terbuka (/games play COURSE):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>{n} bermain"
+course:
+  remove-time: "Hapus sebuah waktu:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Hapus waktu ini?"
+  remove-time-confirm: "Waktu {player} di {course} dihapus dari papan peringkat."
+  remove-time-done: "<green>Waktu {player} di {course} dihapus."
+  remove-time-gone: "<red>Waktu itu sudah tidak ada di papan peringkat."
+  menu-title: "Rute"
+  unknown: "Rute ini sudah tidak ada."
+  title: "Rute {course}"
+  subtitle: "{state} · {gates} gerbang · tata letak {version}"
+  rules: "Aturan"
+  gates: "Gerbang"
+  no-gates: "Belum ada gerbang."
+  gate-line: "{n}. {kind}"
+  gate-tp: "Teleportasi"
+  gate-move: "Pindahkan ke sini"
+  gate-delete: "Hapus"
+  actions: "Aksi"
+  test: "Lari uji"
+  open: "Buka"
+  close: "Tutup"
+  cannot-open: "Rute butuh wilayah, start, dan finis dulu."
+  no-glider: "Pemain tidak punya apa pun untuk meluncur: aktifkan “Elitron rute” atau taruh elitron di kit dulu."
+  reset-board: "Reset papan peringkat"
+  reset-confirm-title: "Reset papan peringkat?"
+  reset-confirm: "Semua waktu {course} dihapus."
+  reset-done: "Papan peringkat {course} direset."
+  kit-count: "Item di kit: {n}"
+  effects-count: "Efek diatur: {n}"
+  kit-title: "Kit {course}"
+  kit-saved: "<green>Kit disimpan: {n} item."
+  layout-changed: "<yellow>Perubahan ini memengaruhi waktu: papan peringkat baru dimulai (tata letak {version}). Yang lama disimpan."
+  elytra: "Elitron"
+  boost: "Dorongan"
+  strength: "Kekuatan"
+  strength-desc: "Blok per tick"
+  check: "Periksa rute"
+  check-desc: "Menerbangi rute dengan model penerbangan dan memperingatkan tentang cincin yang sulit atau mustahil dicapai"
+  chest:
+    "on": "AKTIF"
+    "off": "MATI"
+    hint-toggle: "Klik: ganti"
+    hint-choice: "Klik kiri: berikutnya · klik kanan: sebelumnya"
+    hint-number: "Klik kiri: +{step} · klik kanan: −{step} · dengan shift: sepuluh langkah"
+    hint-text: "Ubah di menu layar (dengan resource pack) atau di file rute"
+    hint-kit: "Klik: edit kit"
+    hint-effects: "Klik: ambil efekmu saat ini"
+    hint-gate: "Klik kiri: teleportasi · klik kanan: pindahkan ke sini · shift + klik kanan: hapus"
+    hint-boost: "Klik kiri/kanan: jenis · shift + klik kiri/kanan: kekuatan ±0,05"
+    hint-twice: "Klik dua kali untuk konfirmasi"
+    confirm: "Klik lagi untuk konfirmasi"
+    confirm-delete: "Shift + klik kanan lagi untuk menghapus"
+    previous: "Halaman sebelumnya"
+    next: "Halaman berikutnya"
+    page: "Halaman {page} dari {pages}"
+  spleef: "Spleef"
+  iceball: "Pertarungan bola es"
+  arena: "Arena"
+rules:
+  elytra:
+    name: "Elitron diizinkan"
+    desc: "Pemain boleh meluncur dengan elitron"
+  fireworks:
+    name: "Dorongan kembang api diizinkan"
+    desc: "Pemain boleh mendorong diri dengan roket"
+  effects:
+    name: "Efek"
+    desc: "Dihapus dan diblokir saat lari, atau set tetap dari rute"
+    values:
+      cleared: "Dihapus"
+      fixed: "Set tetap"
+  pearls:
+    name: "Mutiara Ender diizinkan"
+    desc: "Mutiara Ender dan buah korus boleh meneleportasi pemain"
+  riptide:
+    name: "Riptide diizinkan"
+    desc: "Trisula riptide dari kit tetap memiliki pesonanya"
+  damage:
+    name: "Kerusakan"
+    desc: "Kerusakan saat lari; kerusakan mematikan mengembalikan pemain ke checkpoint"
+    values:
+      "off": "<red>MATI"
+      fall_only: "Hanya kerusakan jatuh"
+      "on": "<green>AKTIF"
+  pvp:
+    name: "PvP"
+    desc: "Pemain di rute boleh saling memukul"
+  pushing:
+    name: "Mendorong"
+    desc: "Mati: pelari tidak didorong dan tidak mendorong siapa pun (butuh scoreboard utama dan tanpa tim lain)"
+    not-active: "Tidak aktif untuk pemain ini: plugin lain mengelola tim scoreboard."
+  interact-redstone:
+    name: "Tombol dan tuas"
+    desc: "Pemain boleh memakai tombol dan tuas; pelat tekan selalu berfungsi"
+  hide-players:
+    name: "Sembunyikan pemain lain"
+    desc: "Pelari tidak melihat pemain lain"
+  any-order:
+    name: "Checkpoint dalam urutan bebas"
+    desc: "Checkpoint dihitung dalam urutan apa pun; finis butuh semuanya"
+  reset-penalty-millis:
+    name: "Penalti per reset (ms)"
+    desc: "Milidetik yang ditambahkan ke waktu setiap reset"
+  time-limit-seconds:
+    name: "Batas waktu (d)"
+    desc: "Lari berakhir saat waktu habis; 0 = tanpa batas"
+  start-by-walking:
+    name: "Mulai dengan berjalan"
+    desc: "Berjalan melewati start memulai lari; mati = hanya lewat menu atau perintah"
+  restart-on-start:
+    name: "Mulai ulang di start"
+    desc: "Melewati start lagi saat lari memulainya dari awal"
+  allowed-commands:
+    name: "Perintah yang diizinkan"
+    desc: "Perintah yang boleh dipakai pemain saat lari, dipisah dengan ;"
+  finish-mode:
+    name: "Perintah finis dijalankan"
+    desc: "Pada finis pertama, pada setiap rekor pribadi baru, atau pada setiap finis"
+    values:
+      first: "Finis pertama"
+      best: "Rekor pribadi"
+      every: "Setiap finis"
+  finish-cooldown-seconds:
+    name: "Jeda perintah finis (d)"
+    desc: "Detik di antara dua eksekusi perintah finis (setiap finis)"
+  finish-commands:
+    name: "Perintah finis"
+    desc: "Perintah konsol saat finis, {player} adalah pemainnya; dipisah dengan ;"
+  kit:
+    name: "Kit"
+    desc: "Item yang didapat pemain untuk lari; klik untuk mengedit"
+  fixed-effects:
+    name: "Efek tetap"
+    desc: "Klik untuk memakai efekmu saat ini sebagai set tetap rute"
+elytra-rules:
+  boost-cap:
+    name: "Batas kecepatan (blok per tick)"
+    desc: "Tidak ada dorongan cincin yang membuat pemain lebih cepat dari ini; 1 = 20 m/d, bawaan 3,0"
+  start-speed:
+    name: "Kecepatan awal (blok per tick)"
+    desc: "Kecepatan di titik peluncuran dan setelah reset, searah hadap; bawaan 1,5 (30 m/d)"
+  course-elytra:
+    name: "Elitron rute"
+    desc: "Pemain mendapat elitron tak rusak untuk lari (diambil di akhir)"
+  fireworks:
+    name: "Kembang api"
+    desc: "Dorongan roket: dilarang, diizinkan, atau hanya roket rute yang diberikan di awal"
+    values:
+      forbidden: "Dilarang"
+      allowed: "Diizinkan"
+      course: "Hanya roket rute"
+  rockets:
+    name: "Roket rute"
+    desc: "Berapa roket rute yang didapat pemain di awal"
+  rocket-power:
+    name: "Daya terbang roket"
+    desc: "Durasi terbang roket rute, 1 sampai 3"
+  ground:
+    name: "Menyentuh tanah"
+    desc: "Reset ke cincin terakhir, atau diizinkan (lepas landas lagi dengan melompat)"
+    values:
+      reset: "Reset"
+      allowed: "Diizinkan"
+  water:
+    name: "Air dan lava"
+    desc: "Menyentuh air atau lava: reset ke cincin terakhir, atau diizinkan"
+    values:
+      reset: "Reset"
+      allowed: "Diizinkan"
+  traps:
+    name: "Sarang laba-laba dan salju bubuk"
+    desc: "Sarang laba-laba, salju bubuk, dan semak beri: jebakan yang harus dihindari pemain, atau reset"
+    values:
+      trap: "Jebakan"
+      reset: "Reset"
+  wall-penalty-millis:
+    name: "Penalti benturan dinding (ms)"
+    desc: "Benturan dinding tidak merusak dan mereset ke cincin terakhir; waktu ini ditambahkan"
+  movement-items:
+    name: "Muatan angin, gada, tombak"
+    desc: "Item yang mendorong penggunanya: muatan angin, ledakan gada, dan tusukan tombak"
+  foreign-pushes:
+    name: "Dorongan dari orang lain"
+    desc: "Hentakan dari orang lain dan dorongan dari plugin lain (dorongan rute selalu berfungsi)"
+commands:
+  games:
+    description: "Minigames: rute lompat dan lari serta waktu terbaiknya (/games, /minigames, /vminigames)"
+    aliases: []
+    sub:
+      play:
+        name: play
+        aliases: []
+        description: "Mulai lari di sebuah rute"
+        args:
+          course: COURSE
+      leave:
+        name: leave
+        aliases: []
+        description: "Akhiri larimu; barangmu kembali"
+      reset:
+        name: reset
+        aliases: []
+        description: "Kembali ke checkpoint terakhirmu"
+      top:
+        name: top
+        aliases: []
+        description: "Waktu terbaik sebuah rute"
+        args:
+          course: COURSE
+      create:
+        name: create
+        aliases: []
+        description: "Buat rute (admin)"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: edit
+        aliases: []
+        description: "Edit rute: menu, gerbang, wilayah (admin)"
+        args:
+          course: COURSE
+      wand:
+        name: wand
+        aliases: []
+        description: "Ambil tongkat untuk menandai sudut wilayah (admin)"
+      gate:
+        name: gate
+        aliases: []
+        description: "Tambah atau hapus gerbang rute yang kamu edit (admin)"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Tambah gerbang di tempatmu berdiri, menghadap arah pandanganmu"
+            args:
+              kind: KIND
+              shape: SHAPE
+              a: SIZE
+              b: HEIGHT
+          remove:
+            name: remove
+            aliases: []
+            description: "Hapus gerbang berdasarkan nomornya"
+            args:
+              n: NUMBER
+      region:
+        name: region
+        aliases: []
+        description: "Atur wilayah dari dua sudut tongkat (admin)"
+      floor:
+        name: floor
+        aliases: []
+        description: "Atur ketinggian di bawahnya pemain direset (admin)"
+        args:
+          y: Y
+      open:
+        name: open
+        aliases: []
+        description: "Buka rute untuk pemain (admin)"
+        args:
+          course: COURSE
+      close:
+        name: close
+        aliases: []
+        description: "Tutup rute (admin)"
+        args:
+          course: COURSE
+      delete:
+        name: delete
+        aliases: []
+        description: "Hapus rute (admin)"
+        args:
+          course: COURSE
+          confirmation: "confirm"
+      reload:
+        name: reload
+        aliases: []
+        description: "Baca ulang file rute dan papan peringkat (admin)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Pengaturan cincin pada rute elitron yang kamu edit (admin)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Atur dorongan cincin: jenis dan kekuatan dalam blok per tick"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Atur tempat pemain berdiri setelah lari di rute yang kamu edit (admin; clear = spawn start)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Atur titik peluncuran dan arah rute elitron di tempatmu berada (admin)"
+      test:
+        name: test
+        aliases: []
+        description: "Lari uji, juga pada draf (admin)"
+        args:
+          course: COURSE
+      join:
+        name: "join"
+        aliases: []
+        description: "Masuk antrean arena spleef"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "Beri suara untuk memulai ronde arena yang kamu tunggu"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Atur arena spleef yang kamu edit (admin)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Cari lantai di wilayah dan simpan"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Titik spawn arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Tambah titik spawn di tempatmu berdiri"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Hapus titik spawn berdasarkan nomornya"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Hapus semua titik spawn"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Jadikan papan yang kamu lihat papan gabung (lagi: tidak lagi)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Akhiri ronde arena sekarang; semua mendapat barangnya kembali"
+            args:
+              arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Atur arena bola es yang kamu edit (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Titik spawn arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Tambah titik spawn di tempatmu berdiri (tim: 0 = semua)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Hapus titik berdasarkan nomornya"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Hapus semua titik"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Titik isi ulang arena"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Tambah titik isi ulang di tempatmu berdiri (tim: 0 = semua)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Hapus titik berdasarkan nomornya"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Hapus semua titik"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Jenis ronde arena yang kamu edit: elimination atau highscore"
+            args:
+              mode: "MODE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Akhiri ronde arena sekarang; semua mendapat barangnya kembali"
+            args:
+              arena: "ARENA"
+    values:
+      elimination: "eliminasi"
+      highscore: "highscore"
+      confirm: "konfirmasi"
+      parkour: parkour
+      elytra: elytra
+      spleef: spleef
+      iceball: iceball
+      minecart: keretatambang
+      start: start
+      checkpoint: checkpoint
+      finish: finis
+      plate: pelat
+      wall: dinding
+      ring: cincin
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>Kamu menunggu {arena}: {n} dalam antrean, ronde dimulai dari {min}. /games start memberi suara untuk mulai lebih cepat, /games leave keluar dari antrean."
+  unqueued: "<gray>Kamu meninggalkan antrean {arena}."
+  left: "<gray>Kamu meninggalkan ronde di {arena}; barangmu kembali."
+  countdown-started: "<yellow>Ronde di {arena} dimulai dalam {s} detik."
+  countdown-bar: "<yellow>{arena}: ronde dimulai dalam {s} d"
+  countdown-cancelled: "<gray>Hitung mundur di {arena} berhenti: terlalu sedikit pemain menunggu."
+  round-started: "<green>Mulai! {n} pemain di {arena}. Hancurkan lantai di bawah yang lain; yang terakhir berdiri menang."
+  test-started: "<green>Ronde uji di {arena}: hancurkan blok, jatuh untuk mengakhiri. Tidak ada yang dihitung."
+  you-out: "<red>Kamu gugur ({reason})."
+  out: "<gray>{name} gugur. Sisa {left}."
+  why:
+    fall: "kamu jatuh"
+    region: "kamu meninggalkan arena"
+    off-floor: "kamu berdiri di luar lantai terlalu lama"
+    death: "kamu mati"
+    left: "kamu pergi"
+    quit: "keluar dari server"
+  winner: "<gold>{name} menang di {arena}!"
+  draw: "<gold>Seri di {arena}: {name}."
+  void: "<gray>Ronde di {arena} berakhir tanpa pemenang."
+  test-ended: "<gray>Ronde uji di {arena} selesai."
+  bar: "<white>Sisa {left} <gray>· <yellow>lantai menghilang dalam {s} d"
+  bar-decay: "<white>Sisa {left} <gray>· <red>lantai menghilang!"
+  join:
+    queued: "<green>Kamu menunggu {arena}."
+    already-queued: "<gray>Kamu sudah menunggu {arena} atau bermain di sana."
+    in-other-arena: "<red>Kamu menunggu atau bermain di arena lain. /games leave dulu."
+    in-run: "<red>Kamu sedang lari. /games leave mengakhirinya dulu."
+    feature-off: "<red>Fitur ini dimatikan di server ini."
+    not-an-arena: "<red>{arena} bukan arena spleef."
+    closed: "<red>{arena} ditutup."
+    draft-not-admin: "<red>{arena} belum dibuka."
+    no-floor: "<red>{arena} belum punya lantai tersimpan."
+    full: "<red>Antrean {arena} penuh."
+    dead: "<red>Tidak saat kamu mati."
+    in-vehicle: "<red>Turun dari kendaraan dulu."
+    busy: "<red>Ronde berjalan atau pemain menunggu di {arena}; ronde uji butuh arena kosong."
+  vote:
+    voted: "<green>Suaramu dihitung. Butuh {n} lagi untuk mulai sekarang."
+    starting: "<green>Ronde dimulai."
+    not-queued: "<red>Kamu tidak menunggu arena. /games join ARENA"
+    not-waiting: "<gray>Ronde sudah berjalan; kamu menunggu yang berikutnya."
+  not-an-arena: "<red>{course} bukan arena spleef."
+  cannot-open: "<red>{arena} butuh wilayah dulu (sudut tongkat, /games region)."
+  no-floor: "<red>{arena} belum punya lantai tersimpan: bangun, lalu /games spleef floor."
+  stopped: "<gray>Ronde di {arena} diakhiri; semua mendapat barangnya kembali."
+  floor:
+    busy: "<red>Ronde berjalan di {arena}; simpan lantai di antara ronde."
+    no-region: "<red>{arena} butuh wilayah dulu (sudut tongkat, /games region)."
+    none: "<red>Tidak ada blok lantai ({materials}) di wilayah {arena}."
+    region-too-big: "<red>Wilayah terlalu besar untuk dicari (lebih dari {n} blok); perkecil."
+    too-big: "<red>Lantai terlalu besar (lebih dari {n} blok di lapisannya)."
+    palette: "<red>Lapisan lantai berisi lebih dari {n} blok berbeda; pakai lebih sedikit jenis."
+    saved: "<green>Lantai {arena} disimpan: {n} blok lantai dalam {layers} lapisan. Pemain gugur di bawah Y {y} (/games floor mengubahnya)."
+  top:
+    header: "<gold>Kemenangan terbanyak di {arena}:"
+    empty: "<gray>Belum ada kemenangan."
+    line: "<gray>{rank}. <white>{name} <yellow>{wins} kemenangan <gray>({rounds} ronde)"
+  spawn:
+    added: "<green>Titik spawn {n} di {pos}."
+    removed: "<gray>Titik spawn {n} dihapus."
+    cleared: "<gray>Titik spawn {arena} dihapus; pemain disebar di lantai."
+    no-such: "<red>Tidak ada titik spawn {n}."
+    outside: "<red>Berdirilah di dalam wilayah {arena}."
+  sign:
+    title: "[Spleef]"
+    queue: "{n}/{min} menunggu"
+    running: "{n} bermain"
+    join: "Klik untuk bergabung"
+    closed: "Ditutup"
+    look: "<red>Lihat sebuah papan (hingga 6 blok jauhnya)."
+    added: "<green>Papan di {pos} bergabung ke {arena}."
+    removed: "<gray>Papan di {pos} tidak lagi bergabung ke {arena}."
+  menu:
+    floor: "Lantai: {n} blok dalam {layers} lapisan, gugur di bawah Y {y}"
+    no-floor: "Belum ada lantai tersimpan"
+    save-floor: "Simpan lantai"
+    save-floor-desc: "Mencari blok lantai di wilayah dan menyimpan lantai seperti sekarang"
+    round: "Sekarang: {state} · {queue} menunggu · {alive} bermain"
+    no-spawns: "Tanpa titik spawn: pemain disebar di lapisan atas"
+    spawn-line: "Spawn {n}: {pos}"
+    spawn-add: "Tambah spawn di sini"
+    spawn-add-desc: "Di tempatmu berdiri, menghadap arah pandanganmu"
+    hint-spawn: "Klik kiri: teleportasi · dua kali shift + klik kanan: hapus"
+    test: "Ronde uji"
+    test-desc: "Mainkan arena sendirian; tidak ada yang dihitung"
+    stop: "Akhiri ronde"
+    reset-stats: "Reset statistik"
+    reset-stats-confirm: "Hapus semua kemenangan dan ronde di {arena}?"
+    reset-stats-done: "Statistik {arena} direset."
+    wins: "Kemenanganmu: {n}"
+    queue: "{n}/{min} menunggu"
+    running: "Ronde: sisa {n}, {queue} menunggu"
+    join: "Klik untuk masuk antrean"
+    title: "Arena {arena}"
+    subtitle: "{state} · {spawns} titik spawn"
+  state:
+    waiting: "menunggu"
+    countdown: "hitung mundur"
+    running: "ronde berjalan"
+    ended: "ronde selesai"
+    restoring: "memulihkan lantai"
+  created: "<green>Arena {course} dibuat sebagai draf. Bangun lantai, tandai wilayah di sekitarnya dengan tongkat (/games wand, lalu /games region) dan simpan lantai (/games spleef floor)."
+  lose-height: "<green>Pemain di bawah Y {y} gugur."
+spleef-rules:
+  min-players:
+    name: "Pemain untuk mulai"
+    desc: "Pemain di antrean yang memulai hitung mundur"
+  max-players:
+    name: "Pemain per ronde"
+    desc: "Lebih banyak menunggu ronde berikutnya"
+  countdown-seconds:
+    name: "Hitung mundur"
+    desc: "Detik sebelum ronde dimulai"
+  decay-seconds:
+    name: "Lantai menghilang setelah"
+    desc: "Detik setelah start saat lantai mulai menghilang dari tepi, lapisan demi lapisan (0 = sekaligus)"
+  ring-seconds:
+    name: "Waktu cincin"
+    desc: "Detik per cincin lantai yang menghilang (blok sebuah cincin hilang dalam urutan acak)"
+  floor-materials:
+    name: "Blok lantai"
+    desc: "Jenis blok penyusun lantai, dipisah dengan ; (blok yang jatuh seperti pasir tidak diizinkan). Simpan lantai lagi setelah perubahan"
+  snowballs:
+    name: "Bola salju"
+    desc: "Bola salju di kit; satu pukulan menghancurkan satu blok lantai"
+  stats-min-players:
+    name: "Statistik mulai dari"
+    desc: "Pemain yang dibutuhkan ronde agar dihitung untuk kemenangan dan ronde"
+  off-floor-seconds:
+    name: "Waktu di luar lantai"
+    desc: "Detik pemain boleh berdiri di blok yang bukan lantai (tepi) sebelum gugur"
+
+qol:
+  denied: "Kamu butuh izin untuk bermain."
+  delete: "Menghapus {course} mengakhiri permainan aktif dan menghapus rute serta lantai arena yang tersimpan. Konfirmasi dengan /games delete {course} confirm."
+  request-delete: "Minta penghapusan dulu dengan /games delete {course}."
+  idle: "Tidak ada ronde untuk dihentikan."
+  stop: "Akhiri ronde di {arena} untuk semua orang?"
+  reset: "Reset ke checkpoint"
+  leave-run: "Keluar dari lari"
+  vote: "Beri suara untuk mulai"
+  leave-queue: "Keluar antrean"
+  stop-watching: "Berhenti menonton"
+  leave-round: "Keluar dari ronde"
+  play: "Main"
+  boards: "Peringkat"
+  manage: "Kelola"
+  hub: "Hub"
+  back-hub: "Kembali ke hub"
+  create: "Buat rute"
+  gate: "Tambah gerbang di sini"
+  radius: "Radius cincin"
+  width: "Lebar dinding"
+  height: "Tinggi dinding"
+  add: "Tambah"
+  remove: "Hapus"
+  back: "Kembali"
+  next: "Berikutnya"
+  entry: "Entri"
+  edit: "Edit entri"
+  hud-desc: "Lebih sedikit pesan action bar saat bermain"
+iceball:
+  created: "<green>Arena bola es {course} dibuat. Tandai sudutnya dengan tongkat dan gunakan /games region, lalu tambahkan titik spawn dan isi ulang di menunya."
+  not-an-arena: "<red>{course} bukan arena bola es."
+  no-spawns: "<red>{arena} butuh minimal satu titik spawn."
+  spawn:
+    added: "<green>Titik spawn {n} di {pos} (tim {team}; 0 = semua orang)."
+  refill:
+    added: "<green>Titik isi ulang {n} di {pos} (tim {team}; 0 = semua orang)."
+    removed: "<gray>Titik isi ulang {n} dihapus."
+    cleared: "<gray>Semua titik isi ulang {arena} dihapus."
+  join:
+    joined: "<green>Kamu ada di {arena}."
+    already-joined: "<gray>Kamu sudah ada di {arena}."
+    in-other-arena: "<red>Kamu ada di arena lain. /games leave dulu."
+    in-run: "<red>Kamu sedang lari. /games leave mengakhirinya dulu."
+    feature-off: "<red>Fitur ini dimatikan di server ini."
+    not-an-arena: "<red>{arena} bukan arena bola es."
+    closed: "<red>{arena} ditutup."
+    draft-not-admin: "<red>{arena} belum dibuka."
+    no-spawns: "<red>{arena} belum punya titik spawn."
+    full: "<red>{arena} penuh."
+    running: "<gray>Ronde berjalan di {arena}; berakhir paling lambat dalam {s} d."
+    dead: "<red>Tidak saat kamu mati."
+    in-vehicle: "<red>Turun dari kendaraan dulu."
+    busy: "<red>{arena} tidak bisa menerimamu sekarang (pemain menunggu di sana, atau statusmu tidak bisa disimpan)."
+  state:
+    waiting: "menunggu"
+    countdown: "hitung mundur"
+    running: "berjalan"
+    ended: "selesai"
+  team:
+    1: "Merah"
+    2: "Biru"
+    3: "Hijau"
+    4: "Kuning"
+    5: "Aqua"
+    6: "Merah muda"
+    7: "Oranye"
+    8: "Putih"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Mulai!"
+    team: "Kamu di tim {team}"
+    free-for-all: "<gray>Setiap pemain untuk dirinya sendiri"
+    test: "<gray>Ronde uji: tidak ada yang dihitung"
+    out: "<red>Gugur"
+    wins: "<gold>{name} menang"
+    team-wins: "Tim {team} menang"
+    draw: "<gold>Seri"
+    void: "<gray>Tanpa pemenang"
+    test-over: "<gray>Ronde uji selesai"
+    time-up: "<gray>Waktu habis"
+    score: "<gray>Skormu: <white>{score}"
+    score-best: "<gray>Skormu: <white>{score} <gray>· terbaikmu: {best}"
+    score-new-best: "<gold>Skor {score} · rekor pribadi baru!"
+  why:
+    hearts: "<gray>Terkena {name}"
+    region: "<gray>Kamu meninggalkan arena"
+    death: "<gray>Kamu mati"
+    left: "<gray>Kamu pergi"
+    quit: "<gray>Keluar dari server"
+  bar: "<red>❤ {hearts} <gray>· <white>{hits} pukulan <gray>· <aqua>{time} <gray>· {left} masuk"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(tim {left}) · <white>{hits} pukulan <gray>· <aqua>{time}"
+  bar-watching: "<gray>Menonton · {left} masuk · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· {n}/{min} pemain · ronde dimulai saat cukup pemain"
+  bar-countdown: "<aqua>{arena} <gray>· ronde dimulai dalam {s} d"
+  bar-score: "<white>Skor {score} <gray>· peringkat {place}/{of} · teratas {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>kamu {score} <gray>· {time}"
+  bar-score-watching: "<gray>Menonton · skormu {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Skor terbaik di {arena}"
+    week-header: "<gold>Minggu ini"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Belum ada skor."
+  mode:
+    set: "<green>{arena} sekarang memainkan ronde {mode} (mulai ronde berikutnya)."
+    unknown: "<red>Jenis ronde {mode} tidak dikenal: elimination atau highscore."
+  menu:
+    title: "Arena bola es {arena}"
+    subtitle: "{state} · {spawns} titik spawn · {refills} titik isi ulang"
+    round: "Ronde: {state} · {joined} menunggu · {alive} masuk"
+    running: "{n} masuk · sisa {s} d"
+    no-spawns: "Belum ada titik spawn."
+    no-refills: "Belum ada titik isi ulang. Pemain hanya punya bola es awal."
+    spawn-line: "Spawn {n} · {pos}"
+    refill-line: "Isi ulang {n} · {pos}"
+    team: "Tim"
+    team-desc: "0 = untuk semua orang; 1 sampai 8 = hanya tim ini di ronde tim"
+    spawn-add: "Titik spawn di sini"
+    spawn-add-desc: "Pemain mulai di sini; pada ronde tim, atur nomor tim titik"
+    refill-add: "Titik isi ulang di sini"
+    refill-add-desc: "Pemain yang melangkah ke sini mendapat bola es; menampilkan kepingan salju saat penuh"
+    hint-spot: "Klik: teleportasi · klik kanan: tim berikutnya · dua kali shift + kanan: hapus"
+iceball-rules:
+  mode:
+    name: "Jenis ronde"
+    desc: "Eliminasi: hati adalah nyawa, yang terakhir bertahan menang. Highscore: tidak ada yang gugur, setiap pukulan memberi skor, skor terbaik di akhir timer menang"
+    values:
+      elimination: "Eliminasi"
+      highscore: "Highscore"
+  hit-points:
+    name: "Poin per pukulan"
+    desc: "Highscore: skor satu pukulan ke lawan"
+  auto-refill-seconds:
+    name: "Isi ulang otomatis (d)"
+    desc: "Satu bola es setiap sekian detik, hingga jumlah awal; 0 = mati"
+  hearts:
+    name: "Hati"
+    desc: "Nyawa setiap pemain; tidak ada yang menyembuhkan selama ronde"
+  hit-hearts:
+    name: "Hati per pukulan"
+    desc: "Harga satu pukulan lawan (setengah hati mungkin)"
+  projectiles:
+    name: "Bola es di awal"
+    desc: "Bola es (bola salju sebelum 26.4) yang dimiliki setiap pemain di awal"
+  refill-amount:
+    name: "Bola es per isi ulang"
+    desc: "Yang diberikan titik isi ulang"
+  refill-seconds:
+    name: "Waktu isi ulang (d)"
+    desc: "Berapa lama titik isi ulang yang kosong terisi lagi"
+  round-seconds:
+    name: "Waktu ronde (d)"
+    desc: "Di akhir, hati tersisa terbanyak menang, lalu pukulan terbanyak"
+  countdown-seconds:
+    name: "Hitung mundur (d)"
+    desc: "Hitung mundur sebelum ronde dimulai"
+  min-players:
+    name: "Pemain untuk mulai"
+    desc: "Pemain di arena yang memulai hitung mundur"
+  max-players:
+    name: "Pemain per ronde"
+    desc: "Lebih banyak tidak bisa bergabung sampai ronde selesai"
+  teams:
+    name: "Tim"
+    desc: "0 = setiap pemain untuk dirinya sendiri; 2 sampai 8 tim, dibagi rata di awal"
+  stats-min-players:
+    name: "Pemain untuk ronde peringkat"
+    desc: "Pemain lebih sedikit: ronde menjadi latihan dan tidak menghitung kemenangan"

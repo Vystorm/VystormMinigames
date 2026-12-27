@@ -27,7 +27,7 @@ import org.mockito.Mockito;
 
 /** The course menu rendered to the document Core sends (PanelTesting: texts come back as their keys). */
 class CourseMenuTest {
-    static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el");
     @TempDir Path dir;
     private MockedStatic<Bukkit> bukkit;
     FakeHost host;
@@ -115,9 +115,13 @@ class CourseMenuTest {
     }
 
     /** Core's toggle values in the list rows (Core lang {@code features.state-off/on}): red OFF, green ON. */
-    static final java.util.Map<String, List<String>> CORE_OFF_ON = java.util.Map.of(
-            "en", List.of("OFF", "ON"), "de", List.of("AUS", "AN"), "fr", List.of("NON", "OUI"), "it", List.of("OFF", "ON"),
-            "pt_br", List.of("OFF", "ON"), "ru", List.of("ВЫКЛ", "ВКЛ"), "zh_cn", List.of("关", "开"));
+    static final java.util.Map<String, List<String>> CORE_OFF_ON = java.util.Map.ofEntries(
+            java.util.Map.entry("en", List.of("OFF", "ON")), java.util.Map.entry("de", List.of("AUS", "AN")), java.util.Map.entry("fr", List.of("NON", "OUI")),
+            java.util.Map.entry("es", List.of("NO", "SÍ")), java.util.Map.entry("it", List.of("OFF", "ON")), java.util.Map.entry("pt_br", List.of("OFF", "ON")),
+            java.util.Map.entry("ru", List.of("ВЫКЛ", "ВКЛ")), java.util.Map.entry("zh_cn", List.of("关", "开")),
+            java.util.Map.entry("nl", List.of("UIT", "AAN")), java.util.Map.entry("pl", List.of("WYŁ.", "WŁ.")), java.util.Map.entry("id", List.of("MATI", "AKTIF")),
+            java.util.Map.entry("ja", List.of("オフ", "オン")), java.util.Map.entry("ko", List.of("꺼짐", "켜짐")), java.util.Map.entry("tr", List.of("KAPALI", "AÇIK")),
+            java.util.Map.entry("vi", List.of("TẮT", "BẬT")), java.util.Map.entry("el", List.of("ΑΝΕΝΕΡΓΟ", "ΕΝΕΡΓΟ")));
 
     @Test void choiceValues_offAndOnLookLikeCoresToggleValues_andEveryOtherValueKeepsTheChoiceColour() {
         List<String[]> enums = new java.util.ArrayList<>();   // {lang key prefix, enum constant}

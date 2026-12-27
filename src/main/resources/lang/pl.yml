@@ -1,0 +1,947 @@
+feature-off: "<red>Ta funkcja jest wyłączona na tym serwerze."
+not-available-yet: "niedostępne w tej wersji"
+switches:
+  parkour: "Trasy skakania i biegania z punktami kontrolnymi i czasami"
+  leaderboards: "Najlepsze czasy na trasę, listy najlepszych i placeholdery"
+  menu-tile: "Kafelek Minigames w menu głównym"
+  finish-commands: "Komendy konsoli wykonywane przez trasę, gdy gracz ukończy"
+  hide-players: "Trasy mogą ukrywać innych graczy przed biegaczami"
+  elytra: "Trasy z elytrami: pierścienie, pierścienie przyspieszające i punkt startowy"
+  spleef: "Areny spleef z kolejką, rundami, podłogą, która wraca, i zwycięstwami"
+  minecart: "Trasy z wagonikami (niedostępne w tej wersji)"
+  spleef-spectators: "Odpadnięci gracze oglądają resztę rundy jako obserwatorzy"
+  join-signs: "Tabliczki pokazujące kolejkę areny i dołączające do niej kliknięciem"
+  iceball: "Areny śnieżkowe: serca jako życia, punkty uzupełniania, drużyny i licznik rundy"
+switch-names:
+  parkour: "Skakanie i bieganie"
+  leaderboards: "Rankingi"
+  menu-tile: "Kafelek w menu głównym"
+  finish-commands: "Komendy mety"
+  hide-players: "Ukrywanie innych graczy"
+  elytra: "Trasy z elytrami"
+  spleef: "Spleef"
+  minecart: "Trasy z wagonikami"
+  spleef-spectators: "Obserwatorzy spleef"
+  join-signs: "Tabliczki dołączania"
+  iceball: "Bitwa na kule lodowe"
+unknown-course: "<red>Nie ma trasy „{course}”."
+save-failed: "<red>Zapis się nie udał; zobacz log serwera."
+console-menu: "<gray>Menu jest dla graczy. Spróbuj /games top COURSE."
+leave:
+  none: "<gray>Nie jesteś w przebiegu."
+top:
+  header: "<gold>Najlepsze czasy na {course}:"
+  empty: "<gray>Nie ma jeszcze czasów."
+  line: "<gray>{rank}. <white>{name} <yellow>{time}"
+create:
+  bad-id: "<red>Identyfikator trasy ma od 1 do 32 znaków: a-z, 0-9, _ i -."
+  mode-unavailable: "<red>Ten tryb gry jest niedostępny w tej wersji."
+  exists: "<red>Trasa {course} już istnieje."
+  done: "<green>Trasa {course} utworzona jako szkic. Zaznacz obszar różdżką (/games wand, potem /games region) i dodaj bramy (/games gate add start)."
+edit:
+  done: "<green>Edytujesz {course}. Komendy bram, obszaru i podłogi dotyczą teraz tej trasy."
+  none: "<red>Najpierw wybierz trasę: /games edit COURSE"
+wand:
+  name: "Różdżka trasy"
+  given: "<green>LPM: pierwszy róg. PPM: drugi róg. Potem /games region."
+  corner: "<gray>Róg {n}: {pos}"
+gate:
+  added: "<green>{kind} dodano jako bramę {n}."
+  no-such: "<red>Nie ma bramy {n}."
+  removed: "<yellow>Brama {n} usunięta."
+  too-close: "<red>Za blisko bramy {n} ({distance} m). Stań co najmniej {min} m dalej."
+  start-exists: "<red>Trasa ma już start."
+  need-start: "<red>Najpierw dodaj start: /games gate add start"
+  finish-exists: "<red>Meta jest ostatnią bramą. Usuń ją, aby dodać więcej bram."
+region:
+  need-corners: "<red>Najpierw zaznacz oba rogi różdżką (/games wand)."
+  done: "<green>Obszar {course}: {min} do {max}."
+floor:
+  done: "<green>Gracze poniżej Y {y} wracają do ostatniego punktu kontrolnego."
+state:
+  cannot-open: "<red>{course} potrzebuje obszaru, startu i mety, aby się otworzyć."
+  no-glider: "<red>{course} nie daje graczom niczego do szybowania. Włącz regułę „Elytry trasy” w /games edit lub daj elytry w zestawie, potem otwórz."
+  open: "<green>{course} jest otwarta."
+  closed: "<yellow>{course} jest zamknięta."
+delete:
+  done: "<yellow>{course} została usunięta. Plik zostaje w courses/deleted."
+kind:
+  start: "Start"
+  checkpoint: "Punkt kontrolny"
+  finish: "Meta"
+state-name:
+  draft: "szkic"
+  open: "otwarta"
+  closed: "zamknięta"
+rule:
+  pearls: "<red>Perły Endermana i owoce refrenusu są niedozwolone na tej trasie."
+  command: "<red>Ta komenda jest niedozwolona w trakcie przebiegu. /games leave kończy przebieg."
+elytra:
+  item-refused: "<red>Ta trasa nie pozwala na ten przedmiot w trakcie przebiegu."
+boost:
+  none: "Brak"
+  facing: "Wzdłuż pierścienia"
+  look: "Wzdłuż widoku"
+  restore: "Przywróć minimalną prędkość"
+ring:
+  boost-set: "<green>Pierścień {n}: przyspieszenie {kind}, {strength} bloków na tick."
+  not-elytra: "<red>To działa tylko na trasach z elytrami."
+  not-a-ring: "<red>Brama {n} nie jest pierścieniem."
+launch:
+  done: "<green>Punkt startowy {course}: {pos}, w kierunku twojego spojrzenia. Gracze zaczynają tu szybować."
+  past-start: "<red>Stań co najmniej {min} m przed pierścieniem startowym (po stronie, z której przychodzą gracze)."
+  no-start: "<red>Najpierw dodaj pierścień startowy: /games gate add start"
+exit:
+  done: "<green>Punkt wyjścia {course}: {pos}. Gracze stoją tu po przebiegu, zamiast wracać tuż przed start."
+  cleared: "<green>{course} nie ma już własnego punktu wyjścia; gracze stoją po przebiegu w spawnie startu."
+  at-start: "<red>Stań co najmniej {min} m od bramy startowej; punkt wyjścia tam od razu rozpocząłby kolejny przebieg."
+  other-world: "<red>Stań w świecie trasy {course}."
+check:
+  next-page: "/games checkpage {page}"
+  started: "<gray>Sprawdzam {course} modelem lotu (bez rakiet)..."
+  busy: "<yellow>Sprawdzanie trasy już trwa. Spróbuj za chwilę."
+  ok: "<green>{course}: model dosięga każdego pierścienia. Przeleć trasę sam, aby mieć pewność."
+  failed: "<red>Sprawdzenie {course} nie powiodło się; zobacz log serwera."
+  header: "<yellow>{course}: {n} ostrzeżeń od modelu lotu (model, nie gracz):"
+  unreachable: "<red>· Pierścienia {n} nie da się osiągnąć z poprzedniego bez rakiety."
+  edge: "<yellow>· Pierścień {n} osiąga się tylko przy jego krawędzi ({value} bloków od środka)."
+  slow: "<yellow>· Po pierścieniu {n} gracze są wolni: {value} m/s (poniżej 15)."
+  climbs-forever: "<yellow>· Do pierścienia {n}: pierścienie przywracające idą pod rząd; taki łańcuch unosi graczy bez latania."
+protect:
+  denied: "<red>To trasa minigry. Tylko admini edytujący ją mogą tu zmieniać bloki."
+kit-save: "Zapisz zestaw"
+kit-discard: "Odrzuć zmiany"
+kit-conflict: "Zestaw się zmienił. Otwórz edytor ponownie, aby go przejrzeć."
+waiting-place: "{arena} · Kolejka #{n} · gra: {left}"
+counted: "Rankingowa"
+practice: "Trening"
+off-floor-warning: "Wróć na podłogę · {s}s"
+boundary-warning: "Wróć do {course} · {s}s"
+limit-warning: "{time} · Limit {limit} · zostało {s}s"
+rearm-hint: "Odejdź od startu na ponad dwa bloki na sekundę."
+interaction-hint: "Reguły trasy wyłączają tę interakcję."
+checkpoint-missed: "Wróć do punktu kontrolnego {n}."
+kit-too-large: "Zestaw areny przekracza dostępne sloty ekwipunku."
+floor-progress: "Skanowanie {arena} · {n}%"
+preset-invalid: "Wybierz istniejącą trasę tego samego trybu co preset."
+rematch-on: "Staniesz w kolejce na kolejną rundę."
+rematch-off: "Rewanż anulowany."
+course-staged: "Zmiany przygotowane dla {course}. Aktywni biegacze: {n}. Opublikuj przez /games publish {course}."
+publish-pending: "Brak zmian gotowych do publikacji dla {course}. Aktywni biegacze: {n}."
+course-published: "Opublikowano {course}."
+gate-location: "Brama {n} · {pos}"
+hud-quiet: "Cichy HUD"
+hud-normal: "Zwykły HUD"
+reset-feedback: "{reason} → #{n} · +{time}"
+reset-fall: "Upadek"
+reset-ground: "Ziemia"
+reset-water: "Woda"
+reset-trap: "Pułapka"
+reset-wall: "Ściana"
+reset-manual: "Reset"
+floor-stale: "Podłoga areny {arena} się zmieniła. Przejrzyj ją i uruchom /games spleef floor."
+region-preview: "Rogi {a} / {b} · {size} bloków"
+vote-hint: "Głosuj przez /games start."
+invalid-materials: "Nieprawidłowe materiały podłogi: {names}"
+import-unavailable: "Historia wymaga pustej areny i czytelnego archiwum."
+unsafe-gates: "Niebezpieczne pozycje bram lub spawnu: {positions}"
+run-restarted: "Zrestartowano {course}."
+stats-threshold: "Ten próg rankingu przekracza pojemność areny. Każda runda będzie treningiem."
+recovery-pending: "Twój zapisany stan czeka na odzyskanie. Personel może ponowić przez /games reload."
+practice-finish: "Trening · {course} · {time}"
+wand-full: "Zwolnij jeden slot ekwipunku na różdżkę."
+start:
+  world-unavailable: "Świat trasy chwilowo niedostępny."
+  started: "<green>Przebieg na {course} rozpoczęty. Start!"
+  armed: "<yellow>{course}: przekrocz start, aby włączyć stoper."
+  in-run: "<red>Jesteś już w przebiegu. /games leave go kończy."
+  course-closed: "<red>{course} jest zamknięta."
+  draft-not-admin: "<red>{course} jest jeszcze w budowie."
+  vetoed: "<red>Przebieg nie mógł się tu zacząć."
+  no-start-gate: "<red>{course} potrzebuje najpierw startu i mety."
+  save-failed: "<red>Nie udało się zapisać twoich rzeczy, więc przebieg się nie zaczął. Nic nie zmieniono."
+  in-vehicle: "<red>Najpierw wysiądź z pojazdu, potem zacznij przebieg."
+  dead: "<red>Najpierw się odrodź, potem zacznij przebieg."
+  no-glider: "<red>{course} nie daje ci niczego do szybowania, więc nie może się zacząć. Admin musi włączyć „Elytry trasy” albo dać elytry w zestawie."
+  in-arena: "<red>Czekasz na arenie spleef lub na niej grasz. Najpierw /games leave."
+run:
+  started: "<green>Start! Stoper działa."
+  checkpoint: "<aqua>Punkt kontrolny {n} <gray>{time}"
+  finish: "<gold>Ukończono {course} w {time} <gray>({resets} resetów) <gold>Miejsce {rank}"
+  finish-unranked: "<gold>Ukończono {course} w {time} <gray>({resets} resetów)"
+  new-best: "<green>Nowy rekord osobisty!"
+  aborted: "<yellow>Przebieg zakończony: {reason}. Twoje rzeczy wróciły."
+  timer: "<white>{time} <gray>· {course} · resety {resets}"
+  split-ahead: "<white>{time} <gray>· punkt kontrolny {n} <green>{split}"
+  split-behind: "<white>{time} <gray>· punkt kontrolny {n} <red>{split}"
+  armed-bar: "<yellow>{course}: przekrocz start"
+  ring-missed: "<red>Pominięto pierścień {n}: kolejne pierścienie nie liczą się, dopóki go nie miniesz. Wróć lotem lub /games reset."
+reason:
+  course-closed: "{course} została zamknięta"
+  left: "wyszedłeś"
+  quit: "wylogowałeś się"
+  region: "opuściłeś trasę"
+  time-limit: "czas minął"
+  foreign-teleport: "zostałeś teleportowany"
+  world-change: "zmieniłeś świat"
+  gamemode: "zmienił się twój tryb gry"
+  disable: "minigry się zatrzymały"
+  rules-changed: "reguły trasy się zmieniły"
+  death: "zginąłeś"
+  course-removed: "trasa została usunięta lub jej plik ma błąd"
+reload:
+  done: "<green>Pliki tras i rankingi wczytane ponownie: {courses} tras. Zakończone przebiegi: {aborted}."
+  changed: "<yellow>Bramy lub reguły czasu się zmieniły (nowy ranking): {list}"
+  broken: "<red>{n} plików tras ma błędy i nie zostało wczytanych. Konsola je wymienia."
+menu:
+  title: "Minigames"
+  desc: "Trasy skakania i biegania, czasy i rankingi"
+  courses: "Trasy"
+  empty: "Nie ma jeszcze otwartych tras."
+  best: "Twój najlepszy: {time}"
+  no-best: "Brak czasu"
+  players: "gra: {n}"
+  play: "Kliknij, aby grać"
+  gone: "Ta trasa nie jest już otwarta."
+  chat-header: "<gold>Otwarte trasy (/games play COURSE):"
+  chat-line: "<gray>· <white>{name} <dark_gray>({course}) <gray>gra: {n}"
+course:
+  remove-time: "Usuń czas:"
+  remove-time-entry: "#{rank} {player} {time}"
+  remove-time-title: "Usunąć ten czas?"
+  remove-time-confirm: "Czas gracza {player} na {course} zostanie usunięty z rankingu."
+  remove-time-done: "<green>Czas gracza {player} na {course} został usunięty."
+  remove-time-gone: "<red>Tego czasu nie ma już w rankingu."
+  menu-title: "Trasa"
+  unknown: "Ta trasa już nie istnieje."
+  title: "Trasa {course}"
+  subtitle: "{state} · bramy: {gates} · układ {version}"
+  rules: "Reguły"
+  gates: "Bramy"
+  no-gates: "Nie ma jeszcze bram."
+  gate-line: "{n}. {kind}"
+  gate-tp: "Teleportuj"
+  gate-move: "Przenieś tutaj"
+  gate-delete: "Usuń"
+  actions: "Akcje"
+  test: "Przebieg próbny"
+  open: "Otwórz"
+  close: "Zamknij"
+  cannot-open: "Trasa potrzebuje najpierw obszaru, startu i mety."
+  no-glider: "Gracze nie mieliby czym szybować: włącz „Elytry trasy” lub najpierw daj elytry w zestawie."
+  reset-board: "Resetuj ranking"
+  reset-confirm-title: "Zresetować ranking?"
+  reset-confirm: "Wszystkie czasy {course} zostaną usunięte."
+  reset-done: "Ranking {course} został zresetowany."
+  kit-count: "Przedmioty w zestawie: {n}"
+  effects-count: "Ustawione efekty: {n}"
+  kit-title: "Zestaw {course}"
+  kit-saved: "<green>Zestaw zapisany: {n} przedmiotów."
+  layout-changed: "<yellow>Ta zmiana wpływa na czasy: zaczyna się nowy ranking (układ {version}). Stary zostaje zachowany."
+  elytra: "Elytry"
+  boost: "Przyspieszenie"
+  strength: "Siła"
+  strength-desc: "Bloków na tick"
+  check: "Sprawdź trasę"
+  check-desc: "Przelatuje trasę modelem lotu i ostrzega o pierścieniach trudnych lub niemożliwych do osiągnięcia"
+  chest:
+    "on": "WŁ."
+    "off": "WYŁ."
+    hint-toggle: "Klik: przełącz"
+    hint-choice: "LPM: dalej · PPM: wstecz"
+    hint-number: "LPM: +{step} · PPM: −{step} · z shiftem: dziesięć kroków"
+    hint-text: "Zmień to w menu ekranowym (z paczką zasobów) lub w pliku trasy"
+    hint-kit: "Klik: edytuj zestaw"
+    hint-effects: "Klik: weź swoje obecne efekty"
+    hint-gate: "LPM: teleportuj · PPM: przenieś tutaj · shift + PPM: usuń"
+    hint-boost: "LPM/PPM: rodzaj · shift + LPM/PPM: siła ±0,05"
+    hint-twice: "Kliknij dwa razy, aby potwierdzić"
+    confirm: "Kliknij ponownie, aby potwierdzić"
+    confirm-delete: "Shift + PPM ponownie, aby usunąć"
+    previous: "Poprzednia strona"
+    next: "Następna strona"
+    page: "Strona {page} z {pages}"
+  spleef: "Spleef"
+  iceball: "Bitwa na kule lodowe"
+  arena: "Arena"
+rules:
+  elytra:
+    name: "Elytry dozwolone"
+    desc: "Gracze mogą szybować na elytrach"
+  fireworks:
+    name: "Przyspieszenie fajerwerkiem dozwolone"
+    desc: "Gracze mogą przyspieszać rakietami"
+  effects:
+    name: "Efekty"
+    desc: "Usuwane i blokowane w trakcie przebiegu albo stały zestaw trasy"
+    values:
+      cleared: "Usunięte"
+      fixed: "Stały zestaw"
+  pearls:
+    name: "Perły Endermana dozwolone"
+    desc: "Perły Endermana i owoce refrenusu mogą teleportować graczy"
+  riptide:
+    name: "Torpeda dozwolona"
+    desc: "Trójzęby z torpedą z zestawu zachowują zaklęcie"
+  damage:
+    name: "Obrażenia"
+    desc: "Obrażenia w trakcie przebiegu; śmiertelne obrażenia cofają gracza do punktu kontrolnego"
+    values:
+      "off": "<red>WYŁ."
+      fall_only: "Tylko od upadku"
+      "on": "<green>WŁ."
+  pvp:
+    name: "PvP"
+    desc: "Gracze na trasie mogą się bić"
+  pushing:
+    name: "Popychanie"
+    desc: "Wył.: biegacze nie są popychani i nikogo nie popychają (wymaga głównej tablicy wyników i braku innej drużyny)"
+    not-active: "Nieaktywne dla tego gracza: inna wtyczka zarządza drużynami tablicy wyników."
+  interact-redstone:
+    name: "Przyciski i dźwignie"
+    desc: "Gracze mogą używać przycisków i dźwigni; płyty naciskowe działają zawsze"
+  hide-players:
+    name: "Ukryj innych graczy"
+    desc: "Biegacze nie widzą innych graczy"
+  any-order:
+    name: "Punkty kontrolne w dowolnej kolejności"
+    desc: "Punkty kontrolne liczą się w dowolnej kolejności; meta wymaga wszystkich"
+  reset-penalty-millis:
+    name: "Kara za reset (ms)"
+    desc: "Milisekundy doliczane do czasu za każdy reset"
+  time-limit-seconds:
+    name: "Limit czasu (s)"
+    desc: "Przebieg kończy się, gdy czas minie; 0 = bez limitu"
+  start-by-walking:
+    name: "Start przez wejście"
+    desc: "Przejście przez start zaczyna przebieg; wył. = tylko menu lub komenda"
+  restart-on-start:
+    name: "Restart na starcie"
+    desc: "Ponowne przekroczenie startu w trakcie przebiegu zaczyna go od nowa"
+  allowed-commands:
+    name: "Dozwolone komendy"
+    desc: "Komendy, których gracze mogą używać w trakcie przebiegu, oddzielone ;"
+  finish-mode:
+    name: "Wykonanie komend mety"
+    desc: "Przy pierwszej mecie, przy każdym nowym rekordzie osobistym lub przy każdej mecie"
+    values:
+      first: "Pierwsza meta"
+      best: "Rekord osobisty"
+      every: "Każda meta"
+  finish-cooldown-seconds:
+    name: "Odstęp komend mety (s)"
+    desc: "Sekundy między dwoma wykonaniami komend mety (każda meta)"
+  finish-commands:
+    name: "Komendy mety"
+    desc: "Komendy konsoli po mecie, {player} to gracz; oddzielone ;"
+  kit:
+    name: "Zestaw"
+    desc: "Przedmioty, które gracze dostają na przebieg; kliknij, aby edytować"
+  fixed-effects:
+    name: "Stałe efekty"
+    desc: "Kliknij, aby użyć swoich obecnych efektów jako stałego zestawu trasy"
+elytra-rules:
+  boost-cap:
+    name: "Limit prędkości (bloków na tick)"
+    desc: "Żadne przyspieszenie pierścienia nie rozpędza graczy bardziej; 1 = 20 m/s, domyślnie 3,0"
+  start-speed:
+    name: "Prędkość startowa (bloków na tick)"
+    desc: "Prędkość w punkcie startowym i po resecie, w kierunku patrzenia; domyślnie 1,5 (30 m/s)"
+  course-elytra:
+    name: "Elytry trasy"
+    desc: "Gracze dostają niezniszczalne elytry na przebieg (zabierane na końcu)"
+  fireworks:
+    name: "Fajerwerki"
+    desc: "Przyspieszenie rakietami: zakazane, dozwolone albo tylko rakiety trasy dawane na starcie"
+    values:
+      forbidden: "Zakazane"
+      allowed: "Dozwolone"
+      course: "Tylko rakiety trasy"
+  rockets:
+    name: "Rakiety trasy"
+    desc: "Ile rakiet trasy gracze dostają na starcie"
+  rocket-power:
+    name: "Siła lotu rakiet"
+    desc: "Czas lotu rakiet trasy, od 1 do 3"
+  ground:
+    name: "Dotknięcie ziemi"
+    desc: "Reset do ostatniego pierścienia albo dozwolone (ponowny start przez skok)"
+    values:
+      reset: "Reset"
+      allowed: "Dozwolone"
+  water:
+    name: "Woda i lawa"
+    desc: "Dotknięcie wody lub lawy: reset do ostatniego pierścienia albo dozwolone"
+    values:
+      reset: "Reset"
+      allowed: "Dozwolone"
+  traps:
+    name: "Pajęczyny i sypki śnieg"
+    desc: "Pajęczyny, sypki śnieg i krzaki jagód: pułapki, których gracze muszą unikać, albo reset"
+    values:
+      trap: "Pułapki"
+      reset: "Reset"
+  wall-penalty-millis:
+    name: "Kara za uderzenie w ścianę (ms)"
+    desc: "Uderzenie w ścianę nie rani i cofa do ostatniego pierścienia; ten czas jest doliczany"
+  movement-items:
+    name: "Ładunki wiatru, buławy, włócznie"
+    desc: "Przedmioty, które popychają użytkownika: ładunki wiatru, uderzenia buzdyganem i pchnięcia włócznią"
+  foreign-pushes:
+    name: "Popchnięcia od innych"
+    desc: "Odrzut od innych i popchnięcia od innych wtyczek (przyspieszenia trasy zawsze działają)"
+commands:
+  games:
+    description: "Minigames: trasy skakania i biegania oraz ich najlepsze czasy (/games, /minigames, /vminigames)"
+    aliases: []
+    sub:
+      play:
+        name: play
+        aliases: []
+        description: "Zacznij przebieg na trasie"
+        args:
+          course: COURSE
+      leave:
+        name: leave
+        aliases: []
+        description: "Zakończ swój przebieg; twoje rzeczy wracają"
+      reset:
+        name: reset
+        aliases: []
+        description: "Wróć do ostatniego punktu kontrolnego"
+      top:
+        name: top
+        aliases: []
+        description: "Najlepsze czasy trasy"
+        args:
+          course: COURSE
+      create:
+        name: create
+        aliases: []
+        description: "Utwórz trasę (admin)"
+        args:
+          id: ID
+          mode: MODE
+      edit:
+        name: edit
+        aliases: []
+        description: "Edytuj trasę: menu, bramy, obszar (admin)"
+        args:
+          course: COURSE
+      wand:
+        name: wand
+        aliases: []
+        description: "Weź różdżkę do zaznaczania rogów obszaru (admin)"
+      gate:
+        name: gate
+        aliases: []
+        description: "Dodaj lub usuń bramy edytowanej trasy (admin)"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Dodaj bramę tam, gdzie stoisz, w kierunku patrzenia"
+            args:
+              kind: KIND
+              shape: SHAPE
+              a: SIZE
+              b: HEIGHT
+          remove:
+            name: remove
+            aliases: []
+            description: "Usuń bramę według numeru"
+            args:
+              n: NUMBER
+      region:
+        name: region
+        aliases: []
+        description: "Ustaw obszar z dwóch rogów różdżki (admin)"
+      floor:
+        name: floor
+        aliases: []
+        description: "Ustaw wysokość, poniżej której gracze są resetowani (admin)"
+        args:
+          y: Y
+      open:
+        name: open
+        aliases: []
+        description: "Otwórz trasę dla graczy (admin)"
+        args:
+          course: COURSE
+      close:
+        name: close
+        aliases: []
+        description: "Zamknij trasę (admin)"
+        args:
+          course: COURSE
+      delete:
+        name: delete
+        aliases: []
+        description: "Usuń trasę (admin)"
+        args:
+          course: COURSE
+          confirmation: "confirm"
+      reload:
+        name: reload
+        aliases: []
+        description: "Wczytaj ponownie pliki tras i rankingi (admin)"
+      ring:
+        name: ring
+        aliases: []
+        description: "Ustawienia pierścienia na edytowanej trasie z elytrami (admin)"
+        sub:
+          boost:
+            name: boost
+            aliases: []
+            description: "Ustaw przyspieszenie pierścienia: rodzaj i siła w blokach na tick"
+            args:
+              n: NUMBER
+              kind: KIND
+              strength: STRENGTH
+      exit:
+        name: exit
+        aliases: []
+        description: "Ustaw, gdzie gracze stoją po przebiegu na edytowanej trasie (admin; clear = spawn startu)"
+        args:
+          action: ACTION
+      launch:
+        name: launch
+        aliases: []
+        description: "Ustaw punkt startowy i kierunek trasy z elytrami tam, gdzie jesteś (admin)"
+      test:
+        name: test
+        aliases: []
+        description: "Przebieg próbny, także na szkicu (admin)"
+        args:
+          course: COURSE
+      join:
+        name: "join"
+        aliases: []
+        description: "Dołącz do kolejki areny spleef"
+        args:
+          arena: "ARENA"
+      start:
+        name: "start"
+        aliases: []
+        description: "Zagłosuj za startem rundy areny, na którą czekasz"
+      spleef:
+        name: "spleef"
+        aliases: []
+        description: "Skonfiguruj edytowaną arenę spleef (admin)"
+        sub:
+          floor:
+            name: "floor"
+            aliases: []
+            description: "Przeszukaj obszar w poszukiwaniu podłogi i zapisz ją"
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Punkty spawnu areny"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Dodaj punkt spawnu tam, gdzie stoisz"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Usuń punkt spawnu według numeru"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Usuń każdy punkt spawnu"
+          sign:
+            name: "sign"
+            aliases: []
+            description: "Zmień tabliczkę, na którą patrzysz, w tabliczkę dołączania (ponownie: już nie)"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Zakończ rundę areny teraz; każdy dostaje swoje rzeczy z powrotem"
+            args:
+              arena: "ARENA"
+      iceball:
+        name: "iceball"
+        aliases: []
+        description: "Skonfiguruj edytowaną arenę śnieżkową (admin)"
+        sub:
+          spawn:
+            name: "spawn"
+            aliases: []
+            description: "Punkty spawnu areny"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Dodaj punkt spawnu tam, gdzie stoisz (drużyna: 0 = wszystkie)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Usuń punkt według numeru"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Usuń każdy punkt"
+          refill:
+            name: "refill"
+            aliases: []
+            description: "Punkty uzupełniania areny"
+            sub:
+              add:
+                name: "add"
+                aliases: []
+                description: "Dodaj punkt uzupełniania tam, gdzie stoisz (drużyna: 0 = wszystkie)"
+                args:
+                  team: "TEAM"
+              remove:
+                name: "remove"
+                aliases: []
+                description: "Usuń punkt według numeru"
+                args:
+                  n: "NUMBER"
+              clear:
+                name: "clear"
+                aliases: []
+                description: "Usuń każdy punkt"
+          mode:
+            name: "mode"
+            aliases: []
+            description: "Rodzaj rundy edytowanej areny: elimination lub highscore"
+            args:
+              mode: "MODE"
+          stop:
+            name: "stop"
+            aliases: []
+            description: "Zakończ rundę areny teraz; każdy dostaje swoje rzeczy z powrotem"
+            args:
+              arena: "ARENA"
+    values:
+      elimination: "eliminacja"
+      highscore: "highscore"
+      confirm: "potwierdz"
+      parkour: parkour
+      elytra: elytry
+      spleef: spleef
+      iceball: iceball
+      minecart: wagonik
+      start: start
+      checkpoint: punkt
+      finish: meta
+      plate: plyta
+      wall: sciana
+      ring: pierscien
+      none: none
+      facing: facing
+      look: look
+      restore: restore
+spleef:
+  queued: "<green>Czekasz na {arena}: {n} w kolejce, runda zacznie się od {min}. /games start głosuje za wcześniejszym startem, /games leave opuszcza kolejkę."
+  unqueued: "<gray>Opuściłeś kolejkę areny {arena}."
+  left: "<gray>Opuściłeś rundę na {arena}; twoje rzeczy wróciły."
+  countdown-started: "<yellow>Runda na {arena} zacznie się za {s} s."
+  countdown-bar: "<yellow>{arena}: runda zaczyna się za {s} s"
+  countdown-cancelled: "<gray>Odliczanie na {arena} zatrzymane: czeka zbyt mało graczy."
+  round-started: "<green>Start! Graczy na {arena}: {n}. Rozbijaj podłogę pod innymi; wygrywa ostatni, który zostanie."
+  test-started: "<green>Runda próbna na {arena}: rozbijaj bloki, spadnij, aby zakończyć. Nic się nie liczy."
+  you-out: "<red>Odpadasz ({reason})."
+  out: "<gray>{name} odpada. Zostało: {left}."
+  why:
+    fall: "spadłeś"
+    region: "opuściłeś arenę"
+    off-floor: "za długo stałeś poza podłogą"
+    death: "zginąłeś"
+    left: "wyszedłeś"
+    quit: "opuścił serwer"
+  winner: "<gold>{name} wygrywa na {arena}!"
+  draw: "<gold>Remis na {arena}: {name}."
+  void: "<gray>Runda na {arena} skończyła się bez zwycięzcy."
+  test-ended: "<gray>Runda próbna na {arena} dobiegła końca."
+  bar: "<white>Zostało: {left} <gray>· <yellow>podłoga znika za {s} s"
+  bar-decay: "<white>Zostało: {left} <gray>· <red>podłoga znika!"
+  join:
+    queued: "<green>Czekasz na {arena}."
+    already-queued: "<gray>Już czekasz na {arena} lub na niej grasz."
+    in-other-arena: "<red>Czekasz na innej arenie lub na niej grasz. Najpierw /games leave."
+    in-run: "<red>Jesteś w przebiegu. Najpierw /games leave go kończy."
+    feature-off: "<red>Ta funkcja jest wyłączona na tym serwerze."
+    not-an-arena: "<red>{arena} nie jest areną spleef."
+    closed: "<red>{arena} jest zamknięta."
+    draft-not-admin: "<red>{arena} nie jest jeszcze otwarta."
+    no-floor: "<red>{arena} nie ma jeszcze zapisanej podłogi."
+    full: "<red>Kolejka areny {arena} jest pełna."
+    dead: "<red>Nie, gdy jesteś martwy."
+    in-vehicle: "<red>Najpierw wysiądź z pojazdu."
+    busy: "<red>Na {arena} trwa runda lub czekają gracze; runda próbna wymaga pustej areny."
+  vote:
+    voted: "<green>Twój głos się liczy. Potrzeba jeszcze {n}, aby zacząć teraz."
+    starting: "<green>Runda się zaczyna."
+    not-queued: "<red>Nie czekasz na żadną arenę. /games join ARENA"
+    not-waiting: "<gray>Runda już trwa; czekasz na następną."
+  not-an-arena: "<red>{course} nie jest areną spleef."
+  cannot-open: "<red>{arena} potrzebuje najpierw obszaru (rogi różdżką, /games region)."
+  no-floor: "<red>{arena} nie ma zapisanej podłogi: zbuduj ją, potem /games spleef floor."
+  stopped: "<gray>Runda na {arena} została zakończona; wszyscy dostali swoje rzeczy z powrotem."
+  floor:
+    busy: "<red>Na {arena} trwa runda; zapisz podłogę między rundami."
+    no-region: "<red>{arena} potrzebuje najpierw obszaru (rogi różdżką, /games region)."
+    none: "<red>Brak bloków podłogi ({materials}) w obszarze {arena}."
+    region-too-big: "<red>Obszar jest za duży do przeszukania (ponad {n} bloków); zmniejsz go."
+    too-big: "<red>Podłoga jest za duża (ponad {n} bloków w warstwach)."
+    palette: "<red>Warstwy podłogi zawierają ponad {n} różnych bloków; użyj mniej rodzajów."
+    saved: "<green>Podłoga areny {arena} zapisana: bloków podłogi {n} w {layers} warstwach. Gracze odpadają poniżej Y {y} (/games floor to zmienia)."
+  top:
+    header: "<gold>Najwięcej zwycięstw na {arena}:"
+    empty: "<gray>Nie ma jeszcze zwycięstw."
+    line: "<gray>{rank}. <white>{name} <yellow>zwycięstw: {wins} <gray>(rund: {rounds})"
+  spawn:
+    added: "<green>Punkt spawnu {n} na {pos}."
+    removed: "<gray>Punkt spawnu {n} usunięty."
+    cleared: "<gray>Punkty spawnu areny {arena} usunięte; gracze są rozrzuceni po podłodze."
+    no-such: "<red>Nie ma punktu spawnu {n}."
+    outside: "<red>Stań wewnątrz obszaru areny {arena}."
+  sign:
+    title: "[Spleef]"
+    queue: "czeka {n}/{min}"
+    running: "gra: {n}"
+    join: "Kliknij, aby dołączyć"
+    closed: "Zamknięta"
+    look: "<red>Spójrz na tabliczkę (do 6 bloków dalej)."
+    added: "<green>Tabliczka na {pos} dołącza do {arena}."
+    removed: "<gray>Tabliczka na {pos} już nie dołącza do {arena}."
+  menu:
+    floor: "Podłoga: {n} bloków w {layers} warstwach, odpadanie poniżej Y {y}"
+    no-floor: "Podłoga jeszcze nie zapisana"
+    save-floor: "Zapisz podłogę"
+    save-floor-desc: "Przeszukuje obszar w poszukiwaniu bloków podłogi i zapisuje podłogę taką, jaka jest teraz"
+    round: "Teraz: {state} · czeka {queue} · gra {alive}"
+    no-spawns: "Brak punktów spawnu: gracze są rozrzuceni po górnej warstwie"
+    spawn-line: "Spawn {n}: {pos}"
+    spawn-add: "Dodaj tu spawn"
+    spawn-add-desc: "Tam, gdzie stoisz, patrząc tam, gdzie patrzysz"
+    hint-spawn: "LPM: teleportuj · dwa razy shift + PPM: usuń"
+    test: "Runda próbna"
+    test-desc: "Zagraj na arenie sam; nic się nie liczy"
+    stop: "Zakończ rundę"
+    reset-stats: "Resetuj statystyki"
+    reset-stats-confirm: "Usunąć każde zwycięstwo i rundę na {arena}?"
+    reset-stats-done: "Statystyki areny {arena} zresetowane."
+    wins: "Twoje zwycięstwa: {n}"
+    queue: "czeka {n}/{min}"
+    running: "Runda: zostało {n}, czeka {queue}"
+    join: "Kliknij, aby dołączyć do kolejki"
+    title: "Arena {arena}"
+    subtitle: "{state} · punktów spawnu: {spawns}"
+  state:
+    waiting: "oczekiwanie"
+    countdown: "odliczanie"
+    running: "runda trwa"
+    ended: "koniec rundy"
+    restoring: "odtwarzanie podłogi"
+  created: "<green>Arena {course} utworzona jako szkic. Zbuduj podłogę, zaznacz wokół niej obszar różdżką (/games wand, potem /games region) i zapisz podłogę (/games spleef floor)."
+  lose-height: "<green>Gracze poniżej Y {y} odpadają."
+spleef-rules:
+  min-players:
+    name: "Graczy do startu"
+    desc: "Gracze w kolejce, którzy zaczynają odliczanie"
+  max-players:
+    name: "Graczy na rundę"
+    desc: "Więcej czeka na następną rundę"
+  countdown-seconds:
+    name: "Odliczanie"
+    desc: "Sekundy przed startem rundy"
+  decay-seconds:
+    name: "Podłoga znika po"
+    desc: "Sekundy po starcie, gdy podłoga zaczyna znikać od krawędzi, warstwa po warstwie (0 = od razu)"
+  ring-seconds:
+    name: "Czas pierścienia"
+    desc: "Sekundy na pierścień znikającej podłogi (bloki pierścienia znikają w losowej kolejności)"
+  floor-materials:
+    name: "Bloki podłogi"
+    desc: "Typy bloków, z których zrobiona jest podłoga, oddzielone ; (spadające bloki, jak piasek, są niedozwolone). Zapisz podłogę ponownie po zmianie"
+  snowballs:
+    name: "Śnieżki"
+    desc: "Śnieżki w zestawie; trafienie rozbija blok podłogi"
+  stats-min-players:
+    name: "Statystyki od"
+    desc: "Ilu graczy potrzeba w rundzie, by liczyła się do zwycięstw i rund"
+  off-floor-seconds:
+    name: "Czas poza podłogą"
+    desc: "Sekundy, przez które gracz może stać na bloku niebędącym podłogą (obrzeże), zanim odpadnie"
+
+qol:
+  denied: "Potrzebujesz uprawnienia, aby grać."
+  delete: "Usunięcie {course} kończy trwającą grę i usuwa trasę oraz każdą zapisaną podłogę areny. Potwierdź przez /games delete {course} confirm."
+  request-delete: "Najpierw poproś o usunięcie przez /games delete {course}."
+  idle: "Nie ma rundy do zatrzymania."
+  stop: "Zakończyć rundę na {arena} dla wszystkich?"
+  reset: "Wróć do punktu kontrolnego"
+  leave-run: "Opuść przebieg"
+  vote: "Głosuj za startem"
+  leave-queue: "Opuść kolejkę"
+  stop-watching: "Przestań oglądać"
+  leave-round: "Opuść rundę"
+  play: "Graj"
+  boards: "Rankingi"
+  manage: "Zarządzaj"
+  hub: "Hub"
+  back-hub: "Wróć do hubu"
+  create: "Utwórz trasę"
+  gate: "Dodaj bramę tutaj"
+  radius: "Promień pierścienia"
+  width: "Szerokość ściany"
+  height: "Wysokość ściany"
+  add: "Dodaj"
+  remove: "Usuń"
+  back: "Wstecz"
+  next: "Dalej"
+  entry: "Wpis"
+  edit: "Edytuj wpisy"
+  hud-desc: "Mniej komunikatów na pasku akcji podczas gry"
+iceball:
+  created: "<green>Arena śnieżkowa {course} utworzona. Zaznacz jej rogi różdżką i użyj /games region, potem dodaj punkty spawnu i uzupełniania w jej menu."
+  not-an-arena: "<red>{course} nie jest areną śnieżkową."
+  no-spawns: "<red>{arena} potrzebuje co najmniej jednego punktu spawnu."
+  spawn:
+    added: "<green>Punkt spawnu {n} na {pos} (drużyna {team}; 0 = wszyscy)."
+  refill:
+    added: "<green>Punkt uzupełniania {n} na {pos} (drużyna {team}; 0 = wszyscy)."
+    removed: "<gray>Punkt uzupełniania {n} usunięty."
+    cleared: "<gray>Wszystkie punkty uzupełniania areny {arena} usunięte."
+  join:
+    joined: "<green>Jesteś na {arena}."
+    already-joined: "<gray>Już jesteś na {arena}."
+    in-other-arena: "<red>Jesteś na innej arenie. Najpierw /games leave."
+    in-run: "<red>Jesteś w przebiegu. Najpierw /games leave go kończy."
+    feature-off: "<red>Ta funkcja jest wyłączona na tym serwerze."
+    not-an-arena: "<red>{arena} nie jest areną śnieżkową."
+    closed: "<red>{arena} jest zamknięta."
+    draft-not-admin: "<red>{arena} nie jest jeszcze otwarta."
+    no-spawns: "<red>{arena} nie ma jeszcze punktów spawnu."
+    full: "<red>{arena} jest pełna."
+    running: "<gray>Na {arena} trwa runda; kończy się najpóźniej za {s} s."
+    dead: "<red>Nie, gdy jesteś martwy."
+    in-vehicle: "<red>Najpierw wysiądź z pojazdu."
+    busy: "<red>{arena} nie może cię teraz przyjąć (czekają tam gracze albo nie udało się zapisać twojego stanu)."
+  state:
+    waiting: "oczekiwanie"
+    countdown: "odliczanie"
+    running: "trwa"
+    ended: "zakończona"
+  team:
+    1: "Czerwona"
+    2: "Niebieska"
+    3: "Zielona"
+    4: "Żółta"
+    5: "Turkusowa"
+    6: "Różowa"
+    7: "Pomarańczowa"
+    8: "Biała"
+  title:
+    countdown: "<aqua>{s}"
+    countdown-sub: "<gray>{arena}"
+    go: "<aqua>Start!"
+    team: "Jesteś w drużynie: {team}"
+    free-for-all: "<gray>Każdy sam za siebie"
+    test: "<gray>Runda próbna: nic się nie liczy"
+    out: "<red>Odpadasz"
+    wins: "<gold>{name} wygrywa"
+    team-wins: "Drużyna {team} wygrywa"
+    draw: "<gold>Remis"
+    void: "<gray>Brak zwycięzcy"
+    test-over: "<gray>Koniec rundy próbnej"
+    time-up: "<gray>Czas minął"
+    score: "<gray>Twój wynik: <white>{score}"
+    score-best: "<gray>Twój wynik: <white>{score} <gray>· twój rekord: {best}"
+    score-new-best: "<gold>Wynik {score} · nowy rekord osobisty!"
+  why:
+    hearts: "<gray>Trafił cię {name}"
+    region: "<gray>Opuściłeś arenę"
+    death: "<gray>Zginąłeś"
+    left: "<gray>Wyszedłeś"
+    quit: "<gray>Opuścił serwer"
+  bar: "<red>❤ {hearts} <gray>· <white>trafień: {hits} <gray>· <aqua>{time} <gray>· w grze: {left}"
+  bar-team: "<white>{team} <gray>· <red>❤ {hearts} <gray>(drużyna {left}) · <white>trafień: {hits} <gray>· <aqua>{time}"
+  bar-watching: "<gray>Obserwujesz · w grze: {left} · <aqua>{time}"
+  bar-waiting: "<aqua>{arena} <gray>· graczy {n}/{min} · runda zacznie się, gdy będzie dość graczy"
+  bar-countdown: "<aqua>{arena} <gray>· runda zaczyna się za {s} s"
+  bar-score: "<white>Wynik {score} <gray>· miejsce {place}/{of} · prowadzi {leader} · {time}"
+  bar-score-team: "<white>{team} {teamscore} <gray>: {other} · <white>ty {score} <gray>· {time}"
+  bar-score-watching: "<gray>Obserwujesz · twój wynik {score} · {time}"
+  time: "<aqua>{time}"
+  time-last: "<red><bold>{time}"
+  top:
+    header: "<gold>Najlepsze wyniki na {arena}"
+    week-header: "<gold>W tym tygodniu"
+    line: "<gray>{rank}. <white>{name} <aqua>{score}"
+    empty: "<gray>Nie ma jeszcze wyników."
+  mode:
+    set: "<green>{arena} gra teraz rundy {mode} (od następnej rundy)."
+    unknown: "<red>Nieznany rodzaj rundy {mode}: elimination lub highscore."
+  menu:
+    title: "Arena śnieżkowa {arena}"
+    subtitle: "{state} · punktów spawnu: {spawns} · punktów uzupełniania: {refills}"
+    round: "Runda: {state} · czeka {joined} · w grze {alive}"
+    running: "w grze {n} · zostało {s} s"
+    no-spawns: "Nie ma jeszcze punktów spawnu."
+    no-refills: "Nie ma jeszcze punktów uzupełniania. Gracze mają wtedy tylko kule lodowe ze startu."
+    spawn-line: "Spawn {n} · {pos}"
+    refill-line: "Uzupełnianie {n} · {pos}"
+    team: "Drużyna"
+    team-desc: "0 = dla wszystkich; 1 do 8 = tylko ta drużyna w rundach drużynowych"
+    spawn-add: "Punkt spawnu tutaj"
+    spawn-add-desc: "Gracze zaczynają tutaj; przy drużynach ustaw numer drużyny punktu"
+    refill-add: "Punkt uzupełniania tutaj"
+    refill-add-desc: "Gracze, którzy tu staną, dostają kule lodowe; pokazuje płatki śniegu, gdy jest pełny"
+    hint-spot: "Klik: teleportuj · PPM: następna drużyna · dwa razy shift + PPM: usuń"
+iceball-rules:
+  mode:
+    name: "Rodzaj rundy"
+    desc: "Eliminacja: serca to życia, wygrywa ostatni w grze. Highscore: nikt nie odpada, każde trafienie punktuje, wygrywa najlepszy wynik po upływie czasu"
+    values:
+      elimination: "Eliminacja"
+      highscore: "Highscore"
+  hit-points:
+    name: "Punkty za trafienie"
+    desc: "Highscore: ile daje jedno trafienie w przeciwnika"
+  auto-refill-seconds:
+    name: "Automatyczne uzupełnianie (s)"
+    desc: "Jedna kula lodowa co tyle sekund, do ilości startowej; 0 = wył."
+  hearts:
+    name: "Serca"
+    desc: "Życia każdego gracza; nic ich nie leczy w trakcie rundy"
+  hit-hearts:
+    name: "Serc za trafienie"
+    desc: "Ile kosztuje jedno trafienie przeciwnika (możliwe połówki serc)"
+  projectiles:
+    name: "Kule lodowe na starcie"
+    desc: "Kule lodowe (śnieżki przed 26.4), z którymi startuje każdy gracz"
+  refill-amount:
+    name: "Kul lodowych na uzupełnienie"
+    desc: "Ile daje punkt uzupełniania"
+  refill-seconds:
+    name: "Czas uzupełniania (s)"
+    desc: "Jak długo opróżniony punkt uzupełniania napełnia się ponownie"
+  round-seconds:
+    name: "Czas rundy (s)"
+    desc: "Na końcu wygrywa najwięcej pozostałych serc, potem najwięcej trafień"
+  countdown-seconds:
+    name: "Odliczanie (s)"
+    desc: "Odliczanie przed startem rundy"
+  min-players:
+    name: "Graczy do startu"
+    desc: "Gracze na arenie, którzy zaczynają odliczanie"
+  max-players:
+    name: "Graczy na rundę"
+    desc: "Więcej nie może dołączyć do końca rundy"
+  teams:
+    name: "Drużyny"
+    desc: "0 = każdy sam za siebie; 2 do 8 drużyn, dzielonych równo na początku"
+  stats-min-players:
+    name: "Graczy do rundy rankingowej"
+    desc: "Mniej graczy: runda jest treningiem i nie liczy zwycięstw"

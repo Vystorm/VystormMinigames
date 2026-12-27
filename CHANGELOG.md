@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — 2026-12-27
+
+- New languages: Spanish, Dutch, Polish, Indonesian, Japanese, Korean, Turkish, Vietnamese and Greek. All texts are translated, 16 languages in total. Players get the language of their Minecraft client automatically or pick one with `/language`. Vystorm Core 0.92.0 has the same languages for its own menus and the language selection.
+
 ## 0.7.0 — 2026-12-20
 
 - The game menu (`/games`) is simpler: every course shows the icon of its mode (jump and run, elytra, spleef, ice ball, minecart), the course id appears under the name only where it differs from it, and the "Click to play" line on every row is gone from the screen (the chest menu keeps it).

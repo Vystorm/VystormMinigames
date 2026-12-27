@@ -140,7 +140,7 @@ public class GamesCommandTest {
 
     @Test void commandTree_hasNoNameConflictsInSevenLanguages() throws Exception {
         Map<String, String> texts = new java.util.HashMap<>();
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) texts.put(code, Files.readString(Path.of("src/main/resources/lang/" + code + ".yml")));
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el")) texts.put(code, Files.readString(Path.of("src/main/resources/lang/" + code + ".yml")));
         CommandRegistration registration = CommandTesting.detached(EventStageTesting.plugin("VystormMinigames"), Lang.create("VystormMinigames", texts), GamesCommand.spec(command));
         assertEquals(List.of(), registration.conflicts());
     }
@@ -360,7 +360,7 @@ public class GamesCommandTest {
     }
 
     @Test void everyStartResult_hasATextInSevenLanguages() throws Exception {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el")) {
             org.bukkit.configuration.file.YamlConfiguration lang = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(Path.of("src/main/resources/lang/" + code + ".yml").toFile());
             for (at.esoren.vystormminigames.run.RunManager.StartResult r : at.esoren.vystormminigames.run.RunManager.StartResult.values()) {
                 if (r == at.esoren.vystormminigames.run.RunManager.StartResult.FEATURE_OFF) continue; // answered with feature-off
